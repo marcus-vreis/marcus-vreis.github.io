@@ -19,6 +19,9 @@ export interface Phase {
 
 export const REST = 0.62;
 
+/** Fração do acento misturada ao fundo no preenchimento da cena (sólido). */
+export const FILL_MIX = 0.09;
+
 export const SCENE_LAYERS = [
   'frame',
   'axes',

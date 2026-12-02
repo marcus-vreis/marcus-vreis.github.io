@@ -64,6 +64,27 @@ export interface SchematicSpec {
   metric: string;
 }
 
+/** Textos da cena de réplicas multi-seed. `{n}` vira o número de seeds. */
+export interface ReplicateSceneStrings {
+  code: string;
+  caption: string;
+  xLabel: string;
+  yLabel: string;
+  legendSeeds: string;
+  legendMean: string;
+  legendBand: string;
+  body: [string, string];
+  metricLabel: string;
+  ciLabel: string;
+  sourceLabel: string;
+  docsLabel: string;
+  docsHref: string;
+  linksLabel: string;
+}
+
+/** Projetos com cena na seção de projetos, pelo slug. */
+export type SceneSlug = 'visionforge';
+
 export interface PublicationItem {
   year: string;
   venue: string;
@@ -233,6 +254,7 @@ export interface UiStrings {
   nextProjectLabel: string;
   moods: Record<Mood, string>;
   schematics: Record<CharacterId, SchematicSpec>;
+  scenes: Record<SceneSlug, ReplicateSceneStrings>;
   publications: PublicationItem[];
   trajectory: TrajectoryItem[];
 }
@@ -683,6 +705,28 @@ export const UI: Record<Locale, UiStrings> = {
       bocejando: 'bocejando',
       cochilando: 'cochilando',
       dormindo: 'dormindo',
+    },
+    scenes: {
+      visionforge: {
+        code: 'FIG. 01-A // ACURÁCIA DE VALIDAÇÃO POR ÉPOCA, {n} SEEDS',
+        caption:
+          'Acurácia de validação por época de {n} treinos idênticos que só diferem na seed, com a média e o intervalo de confiança de 95 % da média (t de Student). O eixo vertical começa em 0,80; as duas primeiras épocas ficam abaixo dele.',
+        xLabel: 'época',
+        yLabel: 'acurácia de validação',
+        legendSeeds: 'uma linha por seed',
+        legendMean: 'média',
+        legendBand: 'IC 95 % da média',
+        body: [
+          'O VisionForge treina, valida e registra modelos de visão computacional numa interface local, e grava em run.json o ambiente, a seed e o schema de cada execução.',
+          'No modo de réplicas, a mesma configuração roda com várias seeds e o resultado sai como média com intervalo de confiança, em vez de uma execução isolada.',
+        ],
+        metricLabel: 'acurácia de teste, média de {n} seeds',
+        ciLabel: 'IC 95 %',
+        sourceLabel: 'dados',
+        docsLabel: 'Documentação',
+        docsHref: 'https://marcus-vreis.github.io/visionforge-site/',
+        linksLabel: 'Links do VisionForge',
+      },
     },
     schematics: {
       lente: {
@@ -1293,6 +1337,28 @@ export const UI: Record<Locale, UiStrings> = {
       bocejando: 'yawning',
       cochilando: 'napping',
       dormindo: 'asleep',
+    },
+    scenes: {
+      visionforge: {
+        code: 'FIG. 01-A // VALIDATION ACCURACY PER EPOCH, {n} SEEDS',
+        caption:
+          'Validation accuracy per epoch for {n} identical training runs that differ only in the seed, with the mean and the 95% confidence interval of the mean (Student t). The vertical axis starts at 0.80; the first two epochs fall below it.',
+        xLabel: 'epoch',
+        yLabel: 'validation accuracy',
+        legendSeeds: 'one line per seed',
+        legendMean: 'mean',
+        legendBand: '95% CI of the mean',
+        body: [
+          "VisionForge trains, validates and tracks computer vision models in a local interface, and writes each run's environment, seed and schema to run.json.",
+          'In replicate mode the same configuration runs under several seeds, and the result is reported as a mean with a confidence interval instead of a single run.',
+        ],
+        metricLabel: 'test accuracy, mean of {n} seeds',
+        ciLabel: '95% CI',
+        sourceLabel: 'data',
+        docsLabel: 'Documentation',
+        docsHref: 'https://marcus-vreis.github.io/visionforge-site/',
+        linksLabel: 'VisionForge links',
+      },
     },
     schematics: {
       lente: {
