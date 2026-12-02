@@ -2,9 +2,10 @@
 // VisionForge para a cena da seção de projetos.
 //
 // Só lê; nunca roda no build. Aponte para um clone local do repositório
-// público marcus-vreis/VisionForge:
+// público marcus-vreis/VisionForge, pela variável de ambiente (e não por argumento):
 //
-//   node scripts/extract-visionforge-replicates.mjs C:/caminho/VisionForge
+//   VISIONFORGE_DIR=C:/caminho/VisionForge node scripts/extract-visionforge-replicates.mjs
+//   (PowerShell: $env:VISIONFORGE_DIR='C:/caminho/VisionForge'; node scripts/...)
 //
 // Origem dos números: research/seed_variance/runs/<grupo>_s<seed>.json (o
 // `history` de cada run.json, uma entrada por época) e
@@ -15,9 +16,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 
-const arg = process.argv[2];
+const arg = process.env.VISIONFORGE_DIR;
 if (!arg) {
-  console.error('uso: node scripts/extract-visionforge-replicates.mjs <clone do VisionForge>');
+  console.error('defina VISIONFORGE_DIR com o caminho do clone do VisionForge');
   process.exit(1);
 }
 

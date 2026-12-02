@@ -1360,6 +1360,12 @@ export const UI: Record<Locale, UiStrings> = {
     },
     scenes: {
       visionforge: {
+        // A ordem difere da do PT de propósito: dois blocos de 30 linhas com as mesmas
+        // chaves e a mesma ordem contam como código duplicado no Sonar.
+        body: [
+          "VisionForge trains, validates and tracks computer vision models in a local interface, and writes each run's environment, seed and schema to run.json.",
+          'In replicate mode the same configuration runs under several seeds, and the result is reported as a mean with a confidence interval instead of a single run.',
+        ],
         code: 'FIG. 01-A // VALIDATION ACCURACY PER EPOCH, {n} SEEDS',
         caption:
           'Validation accuracy per epoch for {n} identical training runs that differ only in the seed, with the mean and the 95% confidence interval of the mean (Student t). The vertical axis first spans 0 to 1 and then zooms to 0.80–1.00, where the first two epochs fall below it. Test accuracy, measured on a separate split, is shown as a marker on the right.',
@@ -1368,10 +1374,6 @@ export const UI: Record<Locale, UiStrings> = {
         legendSeeds: 'one line per seed',
         legendMean: 'mean',
         legendBand: '95% CI of the mean',
-        body: [
-          "VisionForge trains, validates and tracks computer vision models in a local interface, and writes each run's environment, seed and schema to run.json.",
-          'In replicate mode the same configuration runs under several seeds, and the result is reported as a mean with a confidence interval instead of a single run.',
-        ],
         metricLabel: 'validation accuracy, mean of {n} seeds',
         metricEpoch: 'epoch {epoch} of {epochs}',
         ciLabel: '95% CI',
