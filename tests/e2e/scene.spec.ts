@@ -1,13 +1,22 @@
 import { expect, test, type Page } from '@playwright/test';
 import data from '../../src/data/visionforge-replicates.json' with { type: 'json' };
+import { contrastRatio } from '../../src/lib/contrast';
+import { summarizeReplicates } from '../../src/lib/replicates';
+import { REST, topOf } from '../../src/lib/scene-timeline';
 
 const SCENE = '#projetos [data-scene="visionforge"]';
+const DETAIL = 'dialog[data-scene-detail="visionforge"]';
 const LINKS = [
   'https://marcus-vreis.github.io/visionforge-site/',
   'https://pypi.org/project/visionforge-studio/',
   'https://doi.org/10.5281/zenodo.23425765',
   'https://github.com/marcus-vreis/VisionForge',
 ];
+
+const summary = summarizeReplicates(data.seeds.map((s) => s.valAccuracy));
+const last = summary.mean.length - 1;
+const pctPt = new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const pctEn = new Intl.NumberFormat('en-US', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /** Rola até o progresso `p` do trilho (mesma conta do `animation-range`). */
 async function scrollToProgress(page: Page, p: number) {
@@ -24,24 +33,68 @@ async function scrollToProgress(page: Page, p: number) {
 }
 
 const opacityOf = (page: Page, selector: string) =>
-  page.locator(selector).evaluate((el) => Number(getComputedStyle(el).opacity));
+  page.locator(selector).first().evaluate((el) => Number(getComputedStyle(el).opacity));
+
+const yminOf = (page: Page) =>
+  page
+    .locator(`${SCENE} .scene-frame`)
+    .evaluate((el) => Number(getComputedStyle(el).getPropertyValue('--ymin')));
+
+/** Texto do passo visível de um contador (o número que acompanha a ponta da média). */
+const visibleStep = (page: Page, selector: string) =>
+  page.locator(`${SCENE} ${selector} .step`).evaluateAll((els) =>
+    els.filter((el) => Number(getComputedStyle(el).opacity) > 0.5).map((el) => el.textContent!.trim()),
+  );
+
+/** Quantas animações criadas por script (as do detalhe) existem, fora as de CSS da página. */
+const scriptedCount = (page: Page) =>
+  page.evaluate(
+    () =>
+      document.getAnimations().filter((a) => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition))
+        .length,
+  );
+
+/** Espera as animações do detalhe (Web Animations) terminarem. */
+const settled = (page: Page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition))
+        .map((a) => a.finished.catch(() => null)),
+    ),
+  );
 
 test.describe('sem JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('a cena do VisionForge é HTML real, com texto, número e links', async ({ page }) => {
+  test('a cena do VisionForge é HTML real, com título, texto, número e links', async ({ page }) => {
     await page.goto('/');
     const scene = page.locator(SCENE);
     await expect(scene.getByRole('heading', { level: 3, name: 'VisionForge' })).toBeVisible();
     await expect(scene.locator('.copy p')).toHaveCount(2);
-    await expect(scene.locator('.metric-value')).toHaveText('94,3%');
+    // O contador é CSS; o texto acessível é o valor final, e os passos são decoração.
+    await expect(scene.locator('.metric-value .step:not([aria-hidden])')).toHaveText(pctPt.format(summary.mean[last]));
+    await expect(scene.locator('.metric-value .step[aria-hidden="true"]')).toHaveCount(last);
     const hrefs = await scene
       .locator('.links a')
       .evaluateAll((els) => els.map((el) => el.getAttribute('href')));
     expect(hrefs).toEqual(LINKS);
-    await expect(scene.locator('img.shot')).toHaveAttribute('alt', /réplicas multi-seed/);
+    await expect(scene.locator('img')).toHaveCount(0);
     await expect(scene.locator('svg.seed')).toHaveCount(data.seeds.length);
-    await expect(scene.locator('.plot-grid')).toHaveAttribute('aria-hidden', 'true');
+    await expect(scene.locator('.plot')).toHaveAttribute('aria-hidden', 'true');
+    await expect(scene.locator('.notes')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator(DETAIL)).toBeHidden();
+  });
+
+  test('"Saber mais" é um link comum para a página do projeto', async ({ page }) => {
+    await page.goto('/');
+    const more = page.locator(`${SCENE} [data-scene-more]`);
+    await expect(more).toHaveAttribute('href', '/projeto/visionforge');
+    await expect(more).toHaveAccessibleName(/Saber mais sobre o VisionForge/);
+    await more.click();
+    await expect(page).toHaveURL(/\/projeto\/visionforge$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'VisionForge' })).toBeVisible();
   });
 });
 
@@ -59,9 +112,23 @@ test.describe('movimento reduzido', () => {
     ).toBe('static');
     for (const p of [0, 0.5, 1]) {
       await scrollToProgress(page, p);
-      expect(await opacityOf(page, `${SCENE} .scene-content`)).toBe(1);
+      expect(await yminOf(page)).toBeCloseTo(0.8, 6);
+      expect(await opacityOf(page, `${SCENE} .copy`)).toBe(1);
       expect(await opacityOf(page, `${SCENE} svg.band`)).toBe(1);
+      expect(await opacityOf(page, `${SCENE} .note-start`)).toBe(0);
     }
+  });
+
+  test('o detalhe abre e fecha sem animação', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.locator(`${SCENE} [data-scene-more]`).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator(DETAIL)).toBeVisible();
+    expect(await scriptedCount(page)).toBe(0);
+    await page.keyboard.press('Escape');
+    await expect(page.locator(DETAIL)).toBeHidden();
+    expect(await scriptedCount(page)).toBe(0);
   });
 });
 
@@ -74,17 +141,92 @@ test.describe('com movimento', () => {
   test('a rolagem monta a cena e a desfaz na ordem inversa', async ({ page }) => {
     await page.goto('/');
     await scrollToProgress(page, 0.02);
-    expect(await opacityOf(page, `${SCENE} .scene-content`)).toBe(0);
+    expect(await opacityOf(page, `${SCENE} .copy`)).toBe(0);
     expect(await opacityOf(page, `${SCENE} svg.band`)).toBe(0);
 
-    await scrollToProgress(page, 0.6);
-    expect(await opacityOf(page, `${SCENE} .scene-content`)).toBe(1);
+    await scrollToProgress(page, REST);
+    expect(await opacityOf(page, `${SCENE} .copy`)).toBe(1);
     expect(await opacityOf(page, `${SCENE} svg.band`)).toBe(1);
 
     // Saindo: o conteúdo já foi, as curvas ainda estão.
-    await scrollToProgress(page, 0.8);
-    expect(await opacityOf(page, `${SCENE} .scene-content`)).toBe(0);
+    await scrollToProgress(page, 0.79);
+    expect(await opacityOf(page, `${SCENE} .copy`)).toBe(0);
     expect(await opacityOf(page, `${SCENE} .axis-line`)).toBe(1);
+  });
+
+  test('primeiro ato: eixo de 0 a 1, só a média; segundo ato: platô, seeds e IC', async ({ page }) => {
+    await page.goto('/');
+    await scrollToProgress(page, 0.2);
+    expect(await yminOf(page)).toBeCloseTo(0, 6);
+    expect(await opacityOf(page, `${SCENE} .tick[style="--t:0"]`)).toBe(1);
+    expect(await opacityOf(page, `${SCENE} .tick.fine`)).toBe(0);
+    expect(await opacityOf(page, `${SCENE} svg.seed`)).toBe(0);
+    expect(await opacityOf(page, `${SCENE} svg.band`)).toBe(0);
+    expect(await opacityOf(page, `${SCENE} .note-start`)).toBe(1);
+
+    await scrollToProgress(page, REST);
+    expect(await yminOf(page)).toBeCloseTo(0.8, 6);
+    expect(await opacityOf(page, `${SCENE} .tick[style="--t:0"]`)).toBe(0);
+    expect(await opacityOf(page, `${SCENE} .tick[style="--t:0.8"]`)).toBe(1);
+    expect(await opacityOf(page, `${SCENE} .tick[style="--t:0.85"]`)).toBe(1);
+    expect(await opacityOf(page, `${SCENE} svg.seed`)).toBe(1);
+    expect(await opacityOf(page, `${SCENE} .note-start`)).toBe(0);
+  });
+
+  test('os ticks dizem a verdade durante o zoom: batem com a posição da curva', async ({ page }) => {
+    await page.goto('/');
+    for (const p of [0.2, 0.3, 0.33, 0.36, REST]) {
+      await scrollToProgress(page, p);
+      const ymin = await yminOf(page);
+      const plot = await page.locator(`${SCENE} .plot`).boundingBox();
+      // Cada tick visível está onde o eixo atual manda.
+      const ticks = await page.locator(`${SCENE} .tick`).evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            t: Number((el as HTMLElement).style.getPropertyValue('--t')),
+            y: r.top + r.height / 2,
+            on: Number(getComputedStyle(el).opacity) > 0,
+          };
+        }),
+      );
+      for (const tick of ticks.filter((k) => k.on)) {
+        expect(tick.y).toBeCloseTo(plot!.y + topOf(tick.t, ymin) * plot!.height, 0);
+      }
+      // E a curva (geometria do SVG, medida pelo navegador) está no mesmo eixo.
+      const meanTop = await page
+        .locator(`${SCENE} svg.mean path`)
+        .evaluate((el) => el.getBoundingClientRect().top);
+      const expected = plot!.y + topOf(Math.max(...summary.mean), ymin) * plot!.height;
+      expect(Math.abs(meanTop - expected)).toBeLessThan(2);
+    }
+  });
+
+  test('o número acompanha a ponta da média e termina no valor final', async ({ page }) => {
+    await page.goto('/');
+    await scrollToProgress(page, 0.12);
+    const early = await visibleStep(page, '.metric-value');
+    expect(early).toHaveLength(1);
+    expect(early[0]).not.toBe(pctPt.format(summary.mean[last]));
+    expect(summary.mean.map((m) => pctPt.format(m))).toContain(early[0]);
+
+    await scrollToProgress(page, REST);
+    expect(await visibleStep(page, '.metric-value')).toEqual([pctPt.format(summary.mean[last])]);
+    expect(await visibleStep(page, '.metric-epoch')).toEqual([`época ${last + 1} de ${last + 1}`]);
+  });
+
+  test('o título sobre o campo de cor passa AA (cores medidas na página)', async ({ page }) => {
+    for (const scheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'no-preference' });
+      await page.goto('/');
+      await scrollToProgress(page, REST);
+      const [title, field] = await Promise.all([
+        page.locator(`${SCENE} h3`).evaluate((el) => getComputedStyle(el).color),
+        page.locator(`${SCENE} .field`).evaluate((el) => getComputedStyle(el).backgroundColor),
+      ]);
+      expect(contrastRatio(toHex(title), toHex(field))).toBeGreaterThanOrEqual(4.5);
+      expect(await opacityOf(page, `${SCENE} .field`)).toBe(1);
+    }
   });
 
   test('foco de teclado dentro da cena mostra o conteúdo em qualquer ponto da rolagem', async ({
@@ -93,14 +235,70 @@ test.describe('com movimento', () => {
     await page.goto('/');
     await scrollToProgress(page, 0.02);
     await page.locator(`${SCENE} .links a`).first().focus();
-    expect(await opacityOf(page, `${SCENE} .scene-content`)).toBe(1);
+    expect(await opacityOf(page, `${SCENE} .copy`)).toBe(1);
+    expect(await yminOf(page)).toBeCloseTo(0.8, 6);
+  });
+
+  test('"Saber mais" abre o detalhe por teclado e Esc fecha devolvendo o foco', async ({ page }) => {
+    await page.goto('/');
+    await scrollToProgress(page, REST);
+    const more = page.locator(`${SCENE} [data-scene-more]`);
+    await more.focus();
+    await page.keyboard.press('Enter');
+    const detail = page.locator(DETAIL);
+    await expect(detail).toBeVisible();
+    await expect(page).toHaveURL(/\/projeto\/visionforge$/);
+    await expect(detail.getByRole('heading', { level: 2, name: 'VisionForge' })).toBeFocused();
+    await expect(detail.locator('img').last()).toHaveAttribute('alt', /réplicas multi-seed/);
+    // Com movimento, a abertura é animada (o caso sem animação está em "movimento reduzido").
+    expect(await scriptedCount(page)).toBeGreaterThan(0);
+    await settled(page);
+
+    await page.keyboard.press('Escape');
+    await expect(detail).toBeHidden();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(more).toBeFocused();
+  });
+
+  test('o voltar do navegador e o botão de fechar desfazem o detalhe', async ({ page }) => {
+    await page.goto('/');
+    await scrollToProgress(page, REST);
+    const more = page.locator(`${SCENE} [data-scene-more]`);
+    const detail = page.locator(DETAIL);
+
+    await more.click();
+    await expect(detail).toBeVisible();
+    await settled(page);
+    await page.goBack();
+    await expect(detail).toBeHidden();
+    await expect(more).toBeFocused();
+
+    await page.goForward();
+    await expect(detail).toBeVisible();
+    await settled(page);
+    await detail.locator('[data-detail-close]').click();
+    await expect(detail).toBeHidden();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(more).toBeFocused();
   });
 });
 
 test('a cena em inglês usa os textos em inglês', async ({ page }) => {
   await page.goto('/en/');
   const scene = page.locator(SCENE);
-  await expect(scene.locator('.metric-value')).toHaveText('94.3%');
-  await expect(scene.locator('.metric-label')).toHaveText('test accuracy, mean of 10 seeds');
+  await expect(scene.locator('.metric-value .step:not([aria-hidden])')).toHaveText(pctEn.format(summary.mean[last]));
+  await expect(scene.locator('.metric-label')).toHaveText('validation accuracy, mean of 10 seeds');
+  await expect(scene.locator('.note-test')).toHaveText(`test · ${pctEn.format(data.test.mean)}`);
   await expect(scene.locator('.links a').first()).toHaveText('Documentation ↗');
+  await expect(scene.locator('[data-scene-more]')).toHaveAttribute('href', '/en/project/visionforge');
 });
+
+/** `rgb(...)` ou `color(srgb ...)` do getComputedStyle para hex. */
+function toHex(css: string): string {
+  const srgb = /color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/.exec(css);
+  const rgb = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(css);
+  const channels = srgb
+    ? srgb.slice(1, 4).map((v) => Math.round(Number(v) * 255))
+    : rgb!.slice(1, 4).map(Number);
+  return `#${channels.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
