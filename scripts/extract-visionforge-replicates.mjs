@@ -1,0 +1,67 @@
+// Extrai as curvas de validação de um grupo de réplicas multi-seed do
+// VisionForge para a cena da seção de projetos.
+//
+// Só lê; nunca roda no build. Aponte para um clone local do repositório
+// público marcus-vreis/VisionForge:
+//
+//   node scripts/extract-visionforge-replicates.mjs C:/caminho/VisionForge
+//
+// Origem dos números: research/seed_variance/runs/<grupo>_s<seed>.json (o
+// `history` de cada run.json, uma entrada por época) e
+// research/seed_variance/results/<dataset>__<modelo>.json (agregado de teste
+// calculado pelo próprio VisionForge). O commit gravado é o último que tocou
+// esses arquivos.
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const REPO = process.argv[2];
+if (!REPO) {
+  console.error('uso: node scripts/extract-visionforge-replicates.mjs <clone do VisionForge>');
+  process.exit(1);
+}
+
+const GROUP = 'seedvar_flowers102_convnext_tiny_baseline';
+const RESULTS = 'research/seed_variance/results/flowers102__convnext_tiny.json';
+const SEEDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+const OUT = 'src/data/visionforge-replicates.json';
+
+const runFiles = SEEDS.map((s) => `research/seed_variance/runs/${GROUP}_s${s}.json`);
+const round = (x) => Math.round(x * 1e4) / 1e4;
+
+const seeds = runFiles.map((file, i) => {
+  const run = JSON.parse(readFileSync(join(REPO, file), 'utf8'));
+  if (run.config.training.seed !== SEEDS[i]) throw new Error(`${file}: seed inesperada`);
+  return { seed: SEEDS[i], valAccuracy: run.history.map((h) => round(h.val_accuracy)) };
+});
+
+const results = JSON.parse(readFileSync(join(REPO, RESULTS), 'utf8'));
+const acc = results.variants.baseline.aggregates.accuracy;
+
+const commit = execFileSync('git', ['-C', REPO, 'log', '-1', '--format=%H', '--', ...runFiles, RESULTS], {
+  encoding: 'utf8',
+}).trim();
+
+const data = {
+  source: {
+    repository: 'https://github.com/marcus-vreis/VisionForge',
+    commit,
+    files: [...runFiles, RESULTS],
+    extractedBy: 'scripts/extract-visionforge-replicates.mjs',
+    note: 'valAccuracy = history[].val_accuracy de cada run.json, arredondado a 4 casas; test = variants.baseline.aggregates.accuracy do arquivo de resultados.',
+  },
+  dataset: 'Oxford Flowers-102',
+  model: 'convnext_tiny',
+  variant: 'baseline',
+  seeds,
+  test: {
+    metric: 'accuracy',
+    n: acc.n,
+    mean: round(acc.mean),
+    ci95Low: round(acc.ci95_low),
+    ci95High: round(acc.ci95_high),
+  },
+};
+
+writeFileSync(OUT, `${JSON.stringify(data, null, 2)}\n`);
+console.log(`ok ${OUT} (${seeds.length} seeds, commit ${commit.slice(0, 8)})`);
