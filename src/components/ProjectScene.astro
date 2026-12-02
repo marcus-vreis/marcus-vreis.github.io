@@ -3,26 +3,44 @@
  * Cena do VisionForge na seção de projetos: curvas reais de validação de 10
  * seeds, com a faixa do IC 95 % da média, dirigidas pela rolagem.
  *
- * Só CSS. A rolagem dentro do trilho vira `--scene-p` (0 a 1) por
+ * Dois atos, só CSS. A rolagem dentro do trilho vira `--scene-p` (0 a 1) por
  * `animation-timeline: view()`; cada camada lê a própria rampa em
- * `src/lib/scene-timeline.ts`. Sem suporte, sob movimento reduzido ou sem
- * JavaScript, a cena aparece parada no estado montado (`REST`).
+ * `src/lib/scene-timeline.ts`. No primeiro ato o eixo y vai de 0 a 1 e a média
+ * atravessa a moldura; no segundo o eixo aproxima do platô (`--ymin`) e as
+ * seeds e o IC aparecem. O campo de cor fica acima da curva; o conteúdo, sob
+ * ela. Sem suporte, sob movimento reduzido ou sem JavaScript, a cena aparece
+ * parada no estado montado (`REST`).
+ *
+ * "Saber mais" é um link para a página do projeto. Com JavaScript ele abre o
+ * mesmo conteúdo num <dialog>, ampliado a partir do ponto final da curva
+ * (spec §7: `pushState`, `popstate`, foco no título e de volta no controle).
  */
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
+import ProjectSheet from './ProjectSheet.astro';
 import data from '../data/visionforge-replicates.json';
-import type { Locale } from '../lib/i18n';
+import { buildPath, type Locale } from '../lib/i18n';
 import { entriesFor, slugOf } from '../lib/projects';
 import {
-  areaPath,
+  ceilAt,
+  floorFrom,
+  groundPath,
   bandPath,
-  fractionOf,
   linePath,
   summarizeReplicates,
   VIEW,
-  type Axis,
 } from '../lib/replicates';
-import { FILL_MIX, PHASES, REST, phaseStyle, seedPhase } from '../lib/scene-timeline';
+import {
+  AXIS_FULL,
+  AXIS_PLATEAU,
+  FIELD_MIX,
+  GRID_MIX,
+  PHASES,
+  REST,
+  ZOOM_BASE,
+  phaseStyle,
+  seedPhase,
+  topOf,
+} from '../lib/scene-timeline';
 import { UI, type SceneSlug } from '../lib/ui-strings';
 
 interface Props {
@@ -42,104 +60,157 @@ const series = data.seeds.map((seed) => seed.valAccuracy);
 const summary = summarizeReplicates(series);
 const n = summary.n;
 const epochs = series[0].length;
-const axis: Axis = { min: 0.8, max: 1 };
-const yTicks = [0.8, 0.85, 0.9, 0.95, 1];
+const last = epochs - 1;
+/** Posição horizontal (0 a 100) da época de índice `i`. */
+const xOf = (i: number) => (i / last) * 100;
+
+// Os traços são desenhados no eixo cheio; o zoom é uma escala vertical no CSS.
+const axis = AXIS_FULL;
+const yTicks = [
+  ...[0, 0.2, 0.4, 0.6, 0.8, 1].map((v) => ({ v, fine: false })),
+  ...[0.85, 0.9, 0.95].map((v) => ({ v, fine: true })),
+];
 const xTicks = [1, 5, 10, 15, 20].filter((e) => e <= epochs);
 
 const tag = locale === 'pt' ? 'pt-BR' : 'en-US';
 const tick = new Intl.NumberFormat(tag, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pct = new Intl.NumberFormat(tag, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const withN = (text: string) => text.replaceAll('{n}', String(n));
+const fill = (text: string, values: Record<string, string | number>) =>
+  text.replaceAll(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? `{${key}}`));
+
+// Conteúdo sob a curva (só no desktop): da época CONTENT_FROM em diante, abaixo
+// da seed mais baixa, medido no eixo do platô.
+const CONTENT_FROM = 6;
+const contentLeft = xOf(CONTENT_FROM);
+const contentTop = topOf(floorFrom(series, CONTENT_FROM), AXIS_PLATEAU.min) * 100;
+
+// Anotações presas à curva: posição em época, valor tirado do dado.
+const SEEDS_AT = 6;
+const BAND_AT = 18;
+const notes = {
+  start: { x: 0, v: summary.mean[0], text: fill(s.noteStart, { epoch: 1, value: pct.format(summary.mean[0]) }) },
+  seeds: { x: xOf(SEEDS_AT), v: ceilAt(series, SEEDS_AT), text: fill(s.noteSeeds, { n }) },
+  band: { x: xOf(BAND_AT), v: summary.high[BAND_AT], text: s.noteBand },
+  test: { x: 100, v: data.test.mean, text: fill(s.noteTest, { value: pct.format(data.test.mean) }) },
+  end: { x: 100, v: summary.mean[last] },
+};
 
 const repo = data.source.repository;
 const commit = data.source.commit;
 const runsHref = `${repo}/tree/${commit}/research/seed_variance/runs`;
-const resultsHref = `${repo}/blob/${commit}/${data.source.files[data.source.files.length - 1]}`;
-
 const links = [
   { label: s.docsLabel, href: s.docsHref },
   ...d.links,
   ...(d.repo ? [{ label: t.repoLabel, href: d.repo }] : []),
 ];
+const moreHref = buildPath({ kind: 'project', slug }, locale);
 
 const titleId = `scene-${slug}-title`;
 const captionId = `scene-${slug}-caption`;
+const detailId = `scene-${slug}-detail`;
+const detailTitleId = `scene-${slug}-detail-title`;
+const [za, zb] = PHASES.zoom.enter;
+const [zc, zd] = PHASES.zoom.leave;
 const style = [
   `--scene-p:${REST}`,
-  `--fill-mix:${FILL_MIX * 100}%`,
   `--accent: light-dark(${d.accentLight}, ${d.accent})`,
+  `--field-mix:${FIELD_MIX * 100}%`,
+  `--grid-minor-mix:${GRID_MIX.minor * 100}%`,
+  `--grid-major-mix:${GRID_MIX.major * 100}%`,
+  `--zoom-base:${ZOOM_BASE}`,
+  `--za:${za};--zb:${zb};--zc:${zc};--zd:${zd}`,
+  `--content-left:${contentLeft.toFixed(2)}`,
+  `--content-top:${contentTop.toFixed(2)}`,
 ].join(';');
+const at = (x: number, v: number) => `--x:${x.toFixed(2)};--t:${v}`;
 ---
 
 <article class="scene" data-scene={slug} aria-labelledby={titleId} style={style}>
   <div class="scene-track">
     <div class="scene-pin">
-      <div class="scene-frame">
-        <div class="scene-fill layer" style={phaseStyle(PHASES.fill)} aria-hidden="true"></div>
+      <div class="scene-frame" data-scene-frame>
+        <div class="field layer" style={phaseStyle(PHASES.mean)} aria-hidden="true"></div>
+        <svg class="ground" viewBox={`0 0 ${VIEW} ${VIEW}`} preserveAspectRatio="none" aria-hidden="true">
+          <path class="zoomed" d={groundPath(summary.mean, axis)} />
+        </svg>
+        <div class="floor" aria-hidden="true"></div>
         <div class="scene-border layer" style={phaseStyle(PHASES.frame)} aria-hidden="true"></div>
 
-        <figure class="scene-figure">
-          <div class="scene-head tabular layer" style={phaseStyle(PHASES.axes)}>
-            <span class="code" aria-hidden="true">{withN(s.code)}</span>
-            <span class="setup">{data.dataset} · {data.model} · n = {n}</span>
+        <header class="scene-head layer" style={phaseStyle(PHASES.title)}>
+          <h3 id={titleId}>{d.title}</h3>
+          <p class="code tabular" aria-hidden="true">{fill(s.code, { n })}</p>
+          <p class="setup tabular layer" style={phaseStyle(PHASES.axes)}>
+            {data.dataset} · {data.model} · n = {n}
+          </p>
+        </header>
+
+        <span class="y-label tabular layer" style={phaseStyle(PHASES.axes)} aria-hidden="true">{s.yLabel}</span>
+        <div class="y-ticks tabular layer" style={phaseStyle(PHASES.axes)} aria-hidden="true">
+          {yTicks.map(({ v, fine }) => (
+            <span class:list={['tick', { fine }]} style={`--t:${v}`}>{tick.format(v)}</span>
+          ))}
+        </div>
+
+        <div class="plot" aria-hidden="true">
+          <div class="grid layer" style={phaseStyle(PHASES.axes)}>
+            {yTicks.map(({ v, fine }) => (
+              <span class:list={['gridline', { fine }]} style={`--t:${v}`}></span>
+            ))}
           </div>
+          <svg class="trace band layer" style={phaseStyle(PHASES.band)} viewBox={`0 0 ${VIEW} ${VIEW}`} preserveAspectRatio="none">
+            <path class="zoomed" d={bandPath(summary.low, summary.high, axis)} />
+          </svg>
+          {series.map((values, i) => (
+            <svg class="trace seed layer" style={phaseStyle(seedPhase(i, n))} viewBox={`0 0 ${VIEW} ${VIEW}`} preserveAspectRatio="none">
+              <path class="zoomed" d={linePath(values, axis)} />
+            </svg>
+          ))}
+          <svg class="trace mean layer" style={phaseStyle(PHASES.mean)} viewBox={`0 0 ${VIEW} ${VIEW}`} preserveAspectRatio="none">
+            <path class="zoomed" d={linePath(summary.mean, axis)} />
+          </svg>
+          <span class="axis-line layer" style={phaseStyle(PHASES.axes)}></span>
+        </div>
 
-          <div class="plot-grid" aria-hidden="true">
-            <span class="y-label tabular layer" style={phaseStyle(PHASES.axes)}>{s.yLabel}</span>
-            <div class="y-ticks tabular layer" style={phaseStyle(PHASES.axes)}>
-              {yTicks.map((v) => (
-                <span style={`top:${(1 - fractionOf(v, axis)) * 100}%`}>{tick.format(v)}</span>
-              ))}
-            </div>
+        <div class="notes tabular" aria-hidden="true">
+          <span class="note note-start layer" style={`${phaseStyle(PHASES.start)};${at(notes.start.x, notes.start.v)}`}>
+            <span class="dot"></span><span class="note-text">{notes.start.text}</span>
+          </span>
+          <span class="note note-seeds layer" style={`${phaseStyle(PHASES.notes)};${at(notes.seeds.x, notes.seeds.v)}`}>
+            <span class="dot"></span><span class="leader"></span><span class="note-text">{notes.seeds.text}</span>
+          </span>
+          <span class="note note-band layer" style={`${phaseStyle(PHASES.notes)};${at(notes.band.x, notes.band.v)}`}>
+            <span class="dot"></span><span class="leader"></span><span class="note-text">{notes.band.text}</span>
+          </span>
+          <span class="note note-test layer" style={`${phaseStyle(PHASES.notes)};${at(notes.test.x, notes.test.v)}`}>
+            <span class="dash"></span><span class="note-text">{notes.test.text}</span>
+          </span>
+          <span class="note note-end layer" style={`${phaseStyle(PHASES.mean)};${at(notes.end.x, notes.end.v)}`} data-scene-origin>
+            <span class="dot"></span>
+          </span>
+        </div>
 
-            <div class="plot">
-              <div class="grid layer" style={phaseStyle(PHASES.axes)}>
-                {yTicks.map((v) => (
-                  <span class="gridline" style={`top:${(1 - fractionOf(v, axis)) * 100}%`}></span>
-                ))}
-              </div>
-              <svg class="trace area layer" style={phaseStyle(PHASES.area)} viewBox={`0 0 ${VIEW} ${VIEW}`} preserveAspectRatio="none">
-                <path d={areaPath(summary.mean, axis)} />
-              </svg>
-              <svg class="trace band layer" style={phaseStyle(PHASES.band)} viewBox={`0 0 ${VIEW} ${VIEW}`} preserveAspectRatio="none">
-                <path d={bandPath(summary.low, summary.high, axis)} />
-              </svg>
-              {series.map((values, i) => (
-                <svg class="trace seed layer" style={phaseStyle(seedPhase(i, n))} viewBox={`0 0 ${VIEW} ${VIEW}`} preserveAspectRatio="none">
-                  <path d={linePath(values, axis)} />
-                </svg>
-              ))}
-              <svg class="trace mean layer" style={phaseStyle(PHASES.mean)} viewBox={`0 0 ${VIEW} ${VIEW}`} preserveAspectRatio="none">
-                <path d={linePath(summary.mean, axis)} />
-              </svg>
-              <span class="axis-line layer" style={phaseStyle(PHASES.axes)}></span>
-            </div>
+        <div class="x-ticks tabular layer" style={phaseStyle(PHASES.axes)} aria-hidden="true">
+          {xTicks.map((e) => (
+            <span style={`left:${xOf(e - 1)}%`}>{e}</span>
+          ))}
+        </div>
+        <span class="x-label tabular layer" style={phaseStyle(PHASES.axes)} aria-hidden="true">{s.xLabel}</span>
 
-            <div class="x-ticks tabular layer" style={phaseStyle(PHASES.axes)}>
-              {xTicks.map((e) => (
-                <span style={`left:${((e - 1) / (epochs - 1)) * 100}%`}>{e}</span>
-              ))}
-            </div>
-            <span class="x-label tabular layer" style={phaseStyle(PHASES.axes)}>{s.xLabel}</span>
-          </div>
+        <p id={captionId} class="scene-foot tabular">
+          <span class="legend layer" style={phaseStyle(PHASES.band)} aria-hidden="true">
+            <span class="legend-item"><span class="key key-seed"></span>{s.legendSeeds}</span>
+            <span class="legend-item"><span class="key key-mean"></span>{s.legendMean}</span>
+            <span class="legend-item"><span class="key key-band"></span>{s.legendBand}</span>
+          </span>
+          <span class="visually-hidden">{fill(s.caption, { n })}</span>
+          <span class="source layer" style={phaseStyle(PHASES.axes)}>
+            {s.sourceLabel}:{' '}
+            <a href={runsHref}>marcus-vreis/VisionForge@{commit.slice(0, 7)}</a>
+          </span>
+        </p>
 
-          <figcaption id={captionId} class="scene-foot tabular">
-            <span class="legend layer" style={phaseStyle(PHASES.band)}>
-              <span class="legend-item"><span class="key key-seed" aria-hidden="true"></span>{s.legendSeeds}</span>
-              <span class="legend-item"><span class="key key-mean" aria-hidden="true"></span>{s.legendMean}</span>
-              <span class="legend-item"><span class="key key-band" aria-hidden="true"></span>{s.legendBand}</span>
-            </span>
-            <span class="visually-hidden">{withN(s.caption)}</span>
-            <span class="source layer" style={phaseStyle(PHASES.axes)}>
-              {s.sourceLabel}:{' '}
-              <a href={runsHref}>marcus-vreis/VisionForge@{commit.slice(0, 7)}</a>
-            </span>
-          </figcaption>
-        </figure>
-
-        <div class="scene-content layer" style={phaseStyle(PHASES.content)}>
-          <div class="copy">
-            <h3 id={titleId}>{d.title}</h3>
+        <div class="scene-content">
+          <div class="copy layer" style={phaseStyle(PHASES.content)}>
             <p>{s.body[0]}</p>
             <p>{s.body[1]}</p>
             <ul class="links tabular" aria-label={s.linksLabel}>
@@ -148,27 +219,28 @@ const style = [
               ))}
             </ul>
           </div>
-          <div class="media">
-            <p class="metric">
-              <span class="metric-value">{pct.format(data.test.mean)}</span>
-              <span class="metric-label tabular">{withN(s.metricLabel)}</span>
-              <span class="metric-ci tabular">
-                {s.ciLabel} {pct.format(data.test.ci95Low)}–{pct.format(data.test.ci95High)} ·{' '}
-                <a href={resultsHref}>{s.sourceLabel} ↗</a>
-              </span>
+          <a class="more tabular layer" style={phaseStyle(PHASES.content)} href={moreHref} data-scene-more aria-controls={detailId}>
+            {s.moreLabel}<span class="visually-hidden"> {fill(s.moreContext, { title: d.title })}</span> →
+          </a>
+          <div class="metric layer" style={phaseStyle(PHASES.mean)}>
+            <p class="metric-value counter">
+              {summary.mean.map((m, i) => (
+                <span class="step" style={`--i:${i}`} aria-hidden={i === last ? undefined : 'true'}>
+                  {pct.format(m)}
+                </span>
+              ))}
             </p>
-            {d.detailImage && (
-              <Image
-                class="shot"
-                src={d.detailImage}
-                alt={d.detailImageAlt ?? ''}
-                widths={[360, 720]}
-                sizes="(max-width: 54rem) 45vw, 18rem"
-                format="webp"
-                loading="lazy"
-                decoding="async"
-              />
-            )}
+            <p class="metric-label tabular">{fill(s.metricLabel, { n })}</p>
+            <p class="metric-epoch tabular counter">
+              {summary.mean.map((_, i) => (
+                <span class="step" style={`--i:${i}`} aria-hidden={i === last ? undefined : 'true'}>
+                  {fill(s.metricEpoch, { epoch: i + 1, epochs })}
+                </span>
+              ))}
+            </p>
+            <p class="metric-ci tabular layer" style={phaseStyle(PHASES.content)}>
+              {s.ciLabel} {pct.format(summary.low[last])}–{pct.format(summary.high[last])}
+            </p>
           </div>
         </div>
       </div>
@@ -176,11 +248,127 @@ const style = [
   </div>
 </article>
 
+<dialog class="scene-detail" id={detailId} aria-labelledby={detailTitleId} data-scene-detail={slug}>
+  <ProjectSheet entry={entry} locale={locale} headingLevel="h2" headingId={detailTitleId} nav={false}>
+    <button slot="topbar" type="button" class="detail-close tabular" data-detail-close>
+      ← {s.closeLabel}
+    </button>
+  </ProjectSheet>
+</dialog>
+
+<script>
+  import { originAt } from '../lib/panel/flip';
+
+  const EASE = 'cubic-bezier(0.2, 0.7, 0.1, 1)';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('[data-scene-detail]')) {
+    const slug = dialog.dataset.sceneDetail;
+    const scene = document.querySelector<HTMLElement>(`[data-scene="${slug}"]`);
+    const more = scene?.querySelector<HTMLAnchorElement>('[data-scene-more]');
+    const frame = scene?.querySelector<HTMLElement>('[data-scene-frame]');
+    const origin = scene?.querySelector<HTMLElement>('[data-scene-origin] .dot');
+    const title = dialog.querySelector<HTMLElement>('[tabindex="-1"]');
+    if (!more || !frame || !origin) continue;
+
+    let anims: Animation[] = [];
+    let closing = false;
+    const isOpenState = () => history.state?.sceneDetail === slug;
+
+    const animateZoom = async (forward: boolean) => {
+      for (const a of anims) a.cancel();
+      anims = [];
+      if (reduced.matches) return;
+      const r = origin.getBoundingClientRect();
+      const point = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      const frameOrigin = originAt(point, frame.getBoundingClientRect());
+      const sheetOrigin = originAt(point, { left: 0, top: 0 });
+      const timing = { duration: forward ? 560 : 420, easing: EASE, fill: 'forwards' as const };
+      const sheet: Keyframe[] = [
+        { transformOrigin: sheetOrigin, transform: 'scale(0.03)', opacity: 0 },
+        { opacity: 1, offset: 0.3 },
+        { transformOrigin: sheetOrigin, transform: 'none', opacity: 1 },
+      ];
+      const stage: Keyframe[] = [
+        { transformOrigin: frameOrigin, transform: 'none', opacity: 1 },
+        { transformOrigin: frameOrigin, transform: 'scale(4)', opacity: 0 },
+      ];
+      if (!forward) {
+        sheet.reverse();
+        stage.reverse();
+      }
+      anims = [dialog.animate(sheet, timing), frame.animate(stage, timing)];
+      await anims[0].finished.catch(() => undefined);
+    };
+
+    const open = () => {
+      if (dialog.open) return;
+      dialog.scrollTop = 0;
+      dialog.showModal();
+      title?.focus({ preventScroll: true });
+      void animateZoom(true);
+    };
+
+    const settle = () => {
+      for (const a of anims) a.cancel();
+      anims = [];
+      more.focus({ preventScroll: true });
+    };
+
+    const close = async () => {
+      if (!dialog.open || closing) return;
+      closing = true;
+      await animateZoom(false);
+      dialog.close();
+      settle();
+      closing = false;
+    };
+
+    // Fechar volta no histórico; quem fecha de fato é o `popstate`.
+    const requestClose = () => (isOpenState() ? history.back() : void close());
+
+    more.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      history.pushState({ sceneDetail: slug }, '', more.href);
+      open();
+    });
+    dialog.querySelector('[data-detail-close]')?.addEventListener('click', requestClose);
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      requestClose();
+    });
+    // O navegador pode fechar o modal sem `cancel` (Esc repetido): sincroniza.
+    dialog.addEventListener('close', () => {
+      if (closing) return;
+      settle();
+      if (isOpenState()) history.back();
+    });
+    addEventListener('popstate', () => {
+      if (isOpenState()) open();
+      else void close();
+    });
+  }
+</script>
+
 <style>
   @property --scene-p {
     syntax: '<number>';
     inherits: true;
     initial-value: 0.62;
+  }
+
+  /* Progresso do zoom (0 = eixo cheio, 1 = platô) e a base do eixo y que sai dele. */
+  @property --z {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 1;
+  }
+
+  @property --ymin {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0.8;
   }
 
   @keyframes scene-progress {
@@ -193,7 +381,9 @@ const style = [
   }
 
   .scene {
-    --fill: color-mix(in srgb, var(--accent) var(--fill-mix), var(--bg));
+    --field: color-mix(in srgb, var(--accent) var(--field-mix), var(--bg));
+    --grid-minor: color-mix(in srgb, var(--accent) var(--grid-minor-mix), var(--bg));
+    --grid-major: color-mix(in srgb, var(--accent) var(--grid-major-mix), var(--bg));
     margin-bottom: 1.25rem;
   }
 
@@ -205,75 +395,158 @@ const style = [
     );
   }
 
-  /* Foco de teclado dentro da cena mostra tudo, onde quer que a rolagem esteja. */
+  .scene-frame {
+    --z: min(
+      clamp(0, (var(--scene-p) - var(--za)) / (var(--zb) - var(--za)), 1),
+      clamp(0, (var(--zd) - var(--scene-p)) / (var(--zd) - var(--zc)), 1)
+    );
+    --ymin: calc(1 - pow(var(--zoom-base), var(--z)));
+  }
+
+  /* Foco de teclado dentro da cena mostra o estado final, onde quer que a rolagem esteja. */
   .scene:focus-within .layer {
     --v: 1;
   }
 
+  .scene:focus-within .scene-frame {
+    --z: 1;
+  }
+
   .scene-frame {
+    --pad: clamp(1rem, 0.6rem + 1.2vw, 1.75rem);
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    height: min(52rem, calc(100svh - 2rem));
-    min-height: 36rem;
-    --pad: clamp(1rem, 0.6rem + 1.2vw, 1.75rem);
+    grid-template-columns: 1.1rem 2.7rem minmax(0, 1fr) 1.25rem;
+    grid-template-rows: auto clamp(14rem, 42svh, 24rem) 1.5rem 1.1rem auto auto;
+    grid-template-areas:
+      'head head head head'
+      'ylab yax plot .'
+      '. . xax .'
+      '. . xlab .'
+      'foot foot foot foot'
+      'body body body body';
+    --row-gap: 0.6rem;
+    row-gap: var(--row-gap);
     padding: var(--pad);
+    overflow: hidden;
     isolation: isolate;
   }
 
-  .scene-fill,
+  /* --- Campo de cor (acima da curva) e chão neutro (sob ela) --------------- */
+
+  .field {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-color: var(--field);
+    background-image:
+      linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+    background-size:
+      2.5rem 2.5rem,
+      2.5rem 2.5rem,
+      0.5rem 0.5rem,
+      0.5rem 0.5rem;
+    /* Avança da esquerda junto com a ponta da média. */
+    clip-path: inset(0 calc((1 - var(--v)) * 100%) 0 0);
+  }
+
+  .ground {
+    grid-area: plot;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .ground path {
+    fill: var(--bg);
+  }
+
+  /* Abaixo do gráfico é sempre "sob a curva": eixo x, legenda e conteúdo. */
+  .floor {
+    grid-row: 3 / -1;
+    grid-column: 1 / -1;
+    /* Cobre também o vão entre o gráfico e o eixo x. */
+    margin: calc(-1 * var(--row-gap)) calc(-1 * var(--pad)) calc(-1 * var(--pad));
+    background: var(--bg);
+    z-index: 1;
+  }
+
   .scene-border {
     position: absolute;
     inset: 0;
-    z-index: -1;
-  }
-
-  .scene-fill {
-    background: var(--fill);
-    clip-path: inset(calc((1 - var(--v)) * 100%) 0 0 0);
-  }
-
-  .scene-border {
+    z-index: 6;
     border: 1px solid var(--rule);
     opacity: var(--v);
+    pointer-events: none;
   }
 
-  .scene-figure {
+  /* O zoom: uma escala vertical a partir do topo (valor 1,00), igual para todos os traços. */
+  .zoomed {
+    transform-box: view-box;
+    transform-origin: 0 0;
+    transform: scale(1, calc(1 / (1 - var(--ymin))));
+  }
+
+  /* --- Cabeçalho -------------------------------------------------------------- */
+
+  .scene-head {
+    grid-area: head;
+    z-index: 4;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: 0.9rem;
-    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 1.5rem;
+    align-items: start;
+    padding-bottom: 0.4rem;
+    opacity: var(--v);
+    transform: translateY(calc((1 - var(--v)) * 0.5rem));
   }
 
-  .scene-head,
-  .scene-foot {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.35rem 1.5rem;
+  h3 {
+    font-size: clamp(2rem, 1.5rem + 1.6vw, 3rem);
+    color: var(--fg);
+  }
+
+  .code,
+  .setup {
     font-size: 0.6875rem;
     letter-spacing: 0.04em;
     color: var(--muted);
   }
 
-  .scene-head {
-    opacity: var(--v);
+  h3 {
+    grid-column: 1;
+    grid-row: 1;
   }
 
   .code {
-    color: var(--fg);
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 
-  .plot-grid {
-    display: grid;
-    grid-template-columns: 1.1rem 2.6rem minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) 1.4rem 1.1rem;
-    min-height: 0;
+  .setup {
+    grid-column: 2;
+    grid-row: 1;
+    padding-top: 0.6rem;
+    opacity: var(--v);
+  }
+
+  /* --- Eixos -------------------------------------------------------------------- */
+
+  /* Posição de um valor `--t` no eixo y atual, como fração da altura do gráfico. */
+  .tick,
+  .gridline,
+  .note {
+    --top: calc((1 - var(--t)) / (1 - var(--ymin)));
   }
 
   .y-label {
-    grid-row: 1;
-    grid-column: 1;
+    grid-area: ylab;
+    z-index: 4;
     writing-mode: vertical-rl;
     transform: rotate(180deg);
     align-self: center;
@@ -284,35 +557,44 @@ const style = [
   }
 
   .y-ticks {
-    grid-row: 1;
-    grid-column: 2;
+    grid-area: yax;
+    z-index: 4;
     position: relative;
     opacity: var(--v);
   }
 
-  .y-ticks span {
+  .tick {
     position: absolute;
     right: 0.6rem;
+    top: calc(var(--top) * 100%);
     transform: translateY(-50%);
     font-size: 0.6875rem;
     color: var(--muted);
     line-height: 1;
+    /* Some ao cruzar a base do eixo; os finos só entram quando a escala abre espaço (≥ 3×). */
+    opacity: clamp(0, (1.005 - var(--top)) * 200, 1);
   }
 
-  .y-ticks span::after {
+  .tick.fine,
+  .gridline.fine {
+    opacity: min(clamp(0, (1.005 - var(--top)) * 200, 1), clamp(0, 1 / (1 - var(--ymin)) - 2, 1));
+  }
+
+  .tick::after {
     content: '';
     position: absolute;
     right: -0.6rem;
     top: 50%;
     width: 0.35rem;
-    border-top: 1px solid var(--muted);
+    border-top: 1px solid currentColor;
   }
 
   .plot {
-    grid-row: 1;
-    grid-column: 3;
+    grid-area: plot;
+    z-index: 3;
     position: relative;
     min-height: 0;
+    overflow: hidden;
   }
 
   .grid {
@@ -325,7 +607,9 @@ const style = [
     position: absolute;
     left: 0;
     right: 0;
-    border-top: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+    top: calc(var(--top) * 100%);
+    border-top: 1px solid color-mix(in srgb, var(--rule) 80%, transparent);
+    opacity: clamp(0, (1.005 - var(--top)) * 200, 1);
   }
 
   .axis-line {
@@ -337,60 +621,9 @@ const style = [
     pointer-events: none;
   }
 
-  .trace {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-  }
-
-  .trace path {
-    vector-effect: non-scaling-stroke;
-  }
-
-  /* As curvas avançam época a época, da esquerda para a direita. */
-  .seed,
-  .mean {
-    clip-path: inset(0 calc((1 - var(--v)) * 100%) 0 0);
-  }
-
-  .seed path {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1;
-    stroke-opacity: 0.45;
-    stroke-linejoin: round;
-  }
-
-  .mean path {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 2.25;
-    stroke-linejoin: round;
-  }
-
-  .band path {
-    fill: var(--accent);
-    fill-opacity: 0.28;
-  }
-
-  .band {
-    opacity: var(--v);
-  }
-
-  /* A área sob a média enche de baixo para cima com o mesmo tom do fundo. */
-  .area {
-    clip-path: inset(calc((1 - var(--v)) * 100%) 0 0 0);
-  }
-
-  .area path {
-    fill: var(--fill);
-  }
-
   .x-ticks {
-    grid-row: 2;
-    grid-column: 3;
+    grid-area: xax;
+    z-index: 4;
     position: relative;
     opacity: var(--v);
   }
@@ -414,13 +647,175 @@ const style = [
   }
 
   .x-label {
-    grid-row: 3;
-    grid-column: 3;
+    grid-area: xlab;
+    z-index: 4;
     justify-self: end;
-    align-self: end;
     font-size: 0.6875rem;
     color: var(--muted);
     opacity: var(--v);
+  }
+
+  /* --- Traços -------------------------------------------------------------------- */
+
+  .trace {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .trace path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* A média avança época a época, da esquerda para a direita. */
+  .mean {
+    clip-path: inset(0 calc((1 - var(--v)) * 100%) 0 0);
+  }
+
+  .mean path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.25;
+    stroke-linejoin: round;
+  }
+
+  /* As seeds só aparecem no segundo ato, depois do zoom. */
+  .seed {
+    opacity: var(--v);
+  }
+
+  .seed path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1;
+    stroke-opacity: 0.45;
+    stroke-linejoin: round;
+  }
+
+  .band {
+    opacity: var(--v);
+  }
+
+  .band path {
+    fill: var(--accent);
+    fill-opacity: 0.28;
+  }
+
+  /* --- Anotações presas à curva ------------------------------------------------ */
+
+  .notes {
+    grid-area: plot;
+    z-index: 4;
+    position: relative;
+    pointer-events: none;
+  }
+
+  .note {
+    position: absolute;
+    left: calc(var(--x) * 1%);
+    top: calc(var(--top) * 100%);
+    width: 0;
+    height: 0;
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    color: var(--fg);
+    opacity: var(--v);
+  }
+
+  .note-text {
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .dot {
+    position: absolute;
+    left: -3px;
+    top: -3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+
+  .leader {
+    position: absolute;
+    left: 0;
+    bottom: 0.3rem;
+    height: var(--leader);
+    border-left: 1px solid var(--fg);
+  }
+
+  .note-start {
+    /* Só no primeiro ato: some enquanto o zoom empurra a época 1 para baixo do eixo. */
+    opacity: calc(var(--v) * (1 - var(--z)));
+  }
+
+  .note-start .note-text {
+    left: 0.7rem;
+    top: 0.2rem;
+  }
+
+  .note-seeds {
+    --leader: 0.8rem;
+  }
+
+  .note-band {
+    --leader: 1.6rem;
+  }
+
+  .note-seeds .note-text,
+  .note-band .note-text {
+    bottom: calc(var(--leader) + 0.45rem);
+    left: -0.25rem;
+  }
+
+  .note-band .note-text {
+    left: auto;
+    right: -0.25rem;
+  }
+
+  .note-test .dash {
+    position: absolute;
+    right: -0.5rem;
+    width: 1.6rem;
+    border-top: 1.5px solid var(--fg);
+  }
+
+  /* Sob a curva, no fundo neutro: o halo do fundo separa o rótulo das seeds mais baixas. */
+  .note-test .note-text {
+    right: 0;
+    top: 0.35rem;
+    padding: 0 0.2rem;
+    background: var(--bg);
+  }
+
+  /* A ponta da média: aparece quando o traço chega ao fim; o detalhe nasce dela. */
+  .note-end {
+    opacity: clamp(0, (var(--v) - 0.97) * 40, 1);
+  }
+
+  .note-end .dot {
+    left: -4px;
+    top: -4px;
+    width: 8px;
+    height: 8px;
+  }
+
+  /* --- Rodapé da figura ---------------------------------------------------------- */
+
+  .scene-foot {
+    grid-area: foot;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.35rem 1.5rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
   }
 
   .legend {
@@ -453,15 +848,14 @@ const style = [
 
   .key-band {
     height: 0.55rem;
-    background: color-mix(in srgb, var(--accent) 28%, var(--fill));
+    background: color-mix(in srgb, var(--accent) 28%, var(--bg));
   }
 
   .source {
     opacity: var(--v);
   }
 
-  .source a,
-  .metric-ci a {
+  .source a {
     color: var(--fg);
     text-decoration-color: var(--accent);
     text-underline-offset: 0.18em;
@@ -476,37 +870,36 @@ const style = [
     white-space: nowrap;
   }
 
-  /*
-   * O conteúdo entra na região vazia sob as curvas: da época 5 em diante,
-   * abaixo de 0,93. As porcentagens são do retângulo do gráfico.
-   */
+  /* --- Conteúdo (sob a curva) ---------------------------------------------------- */
+
   .scene-content {
-    position: absolute;
-    /* 3.7rem = rótulo + números do eixo y. */
-    left: calc(var(--pad) + 3.7rem + (100% - 2 * var(--pad) - 3.7rem) * 0.24);
-    right: calc(var(--pad) + 1.5rem);
-    top: 42%;
-    bottom: 7.5rem;
+    grid-area: body;
+    z-index: 4;
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: clamp(1.25rem, 0.5rem + 2vw, 2.5rem);
-    align-content: start;
-    opacity: var(--v);
-    transform: translateY(calc((1 - var(--v)) * 0.75rem));
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+    padding-top: 0.4rem;
+    align-items: start;
+  }
+
+  /* O conteúdo fica sobre o fundo: a grade do gráfico não atravessa o texto. */
+  .copy,
+  .metric {
+    background: var(--bg);
+    box-shadow: 0 0 0 0.5rem var(--bg);
   }
 
   .copy {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
-  }
-
-  h3 {
-    font-size: clamp(1.75rem, 1.4rem + 1vw, 2.4rem);
+    align-items: flex-start;
+    gap: 0.55rem;
+    opacity: var(--v);
+    transform: translateY(calc((1 - var(--v)) * 0.75rem));
   }
 
   .copy p {
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     line-height: 1.55;
     max-width: 36rem;
   }
@@ -514,7 +907,7 @@ const style = [
   .links {
     list-style: none;
     padding: 0;
-    margin-top: 0.35rem;
+    margin-top: 0.2rem;
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem 1.1rem;
@@ -531,17 +924,45 @@ const style = [
     color: var(--accent);
   }
 
-  .media {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    min-width: 0;
+  .more {
+    justify-self: start;
+    display: inline-block;
+    opacity: var(--v);
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--accent);
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 0.75rem;
+    text-decoration: none;
+  }
+
+  .more:hover,
+  .more:focus-visible {
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg));
   }
 
   .metric {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: 0.15rem;
+    opacity: min(1, var(--v) * 12);
+  }
+
+  /* O número lê a média na ponta do traço: um passo por época, só um visível. */
+  .counter {
+    display: grid;
+  }
+
+  .counter .step {
+    grid-area: 1 / 1;
+    opacity: calc(
+      clamp(0, (var(--v) * 19 + 0.5 - var(--i)) * 1000, 1) *
+        clamp(0, (var(--i) + 0.5 - var(--v) * 19) * 1000, 1)
+    );
+  }
+
+  .counter .step:last-child {
+    opacity: clamp(0, (var(--v) * 19 + 0.5 - var(--i)) * 1000, 1);
   }
 
   .metric-value {
@@ -552,6 +973,7 @@ const style = [
   }
 
   .metric-label,
+  .metric-epoch,
   .metric-ci {
     font-size: 0.75rem;
     color: var(--muted);
@@ -559,39 +981,143 @@ const style = [
 
   .metric-label {
     color: var(--fg);
+    margin-top: 0.25rem;
   }
 
-  .shot {
-    display: block;
+  .metric-ci {
+    opacity: var(--v);
+  }
+
+  /* --- Detalhe aberto de dentro da cena ----------------------------------------- */
+
+  .scene-detail {
+    position: fixed;
+    inset: 0;
     width: 100%;
-    /* Em tela baixa a captura encolhe para não cruzar o eixo x. */
-    max-width: min(18rem, 28svh);
-    height: auto;
-    border: 1px solid var(--rule);
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--bg);
+    color: var(--fg);
+    overflow: auto;
+    overscroll-behavior: contain;
   }
 
-  /* Telas estreitas: o gráfico fica em cima e o conteúdo desce, ainda dentro da moldura. */
-  @media (max-width: 54rem) {
-    .scene-frame {
-      height: auto;
-      min-height: 0;
-      grid-template-rows: auto auto;
-      row-gap: 1.25rem;
-    }
+  .scene-detail::backdrop {
+    background: transparent;
+  }
 
-    .scene-figure {
-      grid-template-rows: auto 15rem auto;
-    }
+  .detail-close {
+    font: inherit;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
 
+  .detail-close:hover,
+  .detail-close:focus-visible {
+    color: var(--accent);
+  }
+
+  /* --- Desktop com altura: o conteúdo mora dentro do gráfico, sob a curva ------- */
+
+  @media (min-width: 54.0625rem) {
     .scene-content {
-      position: relative;
-      inset: auto;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.9rem;
+      grid-template-columns: minmax(0, 1.25fr) minmax(19rem, 1fr);
+      grid-template-rows: auto auto;
+      gap: 0.9rem clamp(1.25rem, 0.5rem + 2vw, 2.5rem);
     }
 
     .copy {
-      gap: 0.45rem;
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .more {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .metric {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+
+  @media (min-width: 54.0625rem) and (min-height: 46rem) {
+    .scene-frame {
+      height: min(52rem, calc(100svh - 2rem));
+      grid-template-rows: auto minmax(0, 1fr) 1.5rem 1.1rem auto;
+      grid-template-areas:
+        'head head head head'
+        'ylab yax plot .'
+        '. . xax .'
+        '. . xlab .'
+        'foot foot foot foot';
+    }
+
+    .scene-content {
+      grid-area: plot;
+      align-self: end;
+      margin-left: calc(var(--content-left) * 1%);
+      height: calc((100 - var(--content-top)) * 1% - 1.5rem);
+      padding: 0 0 0.9rem 0;
+      align-content: start;
+    }
+  }
+
+  /* Estreito: o número sobe para logo abaixo do gráfico, porque ele conta junto com a curva. */
+  @media (max-width: 54rem) {
+    .metric {
+      order: -1;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 0.75rem;
+    }
+
+    .metric-value {
+      font-size: 2.25rem;
+    }
+
+    .metric-label,
+    .metric-epoch,
+    .metric-ci {
+      font-size: 0.6875rem;
+    }
+
+    .metric-label {
+      flex: 1 1 10rem;
+    }
+
+    .metric-epoch,
+    .metric-ci {
+      margin-top: 0;
+    }
+
+    .metric-epoch {
+      flex: 0 0 auto;
+    }
+
+    /* As anotações na curva fazem o papel da legenda; o espaço vai para o gráfico. */
+    .legend {
+      display: none;
+    }
+
+    .scene-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .setup {
+      grid-column: 1;
+      grid-row: 3;
+      padding-top: 0;
     }
 
     .copy p {
@@ -602,30 +1128,6 @@ const style = [
     .links {
       gap: 0.3rem 1rem;
       font-size: 0.6875rem;
-    }
-
-    .media {
-      flex-direction: row;
-      align-items: flex-start;
-      gap: 0.9rem;
-    }
-
-    .metric {
-      flex: 1 1 55%;
-    }
-
-    .metric-value {
-      font-size: 2.25rem;
-    }
-
-    .metric-label,
-    .metric-ci {
-      font-size: 0.6875rem;
-    }
-
-    .shot {
-      flex: 0 1 40%;
-      width: 40%;
     }
   }
 
@@ -638,7 +1140,7 @@ const style = [
     (prefers-reduced-motion: no-preference) and (max-width: 54rem) and (min-height: 50rem) {
     @supports (animation-timeline: view()) {
       .scene-track {
-        height: 400svh;
+        height: 500svh;
         /* Longhands de propósito: o minificador funde o atalho com a
            timeline e reescreve `contain 100%` como `contain 0%`. */
         animation-name: scene-progress;
@@ -659,17 +1161,12 @@ const style = [
       .scene-frame {
         height: 100%;
         min-height: 0;
+        grid-template-rows: auto minmax(8rem, 1fr) 1.5rem 1.1rem auto auto;
       }
 
-      @media (max-width: 54rem) {
+      @media (min-width: 54.0625rem) and (min-height: 46rem) {
         .scene-frame {
-          grid-template-rows: auto minmax(0, 1fr);
-          overflow: hidden;
-        }
-
-        .scene-figure {
-          grid-template-rows: auto minmax(10rem, 27svh) auto;
-          gap: 0.6rem;
+          grid-template-rows: auto minmax(0, 1fr) 1.5rem 1.1rem auto;
         }
       }
     }

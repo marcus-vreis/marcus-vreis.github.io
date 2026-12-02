@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { contrastRatio } from '../../src/lib/contrast';
-import { FILL_MIX } from '../../src/lib/scene-timeline';
+import { FIELD_MIX, GRID_MIX } from '../../src/lib/scene-timeline';
 import { PALETTE } from '../../src/lib/tokens';
 import { UI } from '../../src/lib/ui-strings';
 
@@ -47,22 +47,51 @@ function accentsOf(slug: string) {
   return { dark: get('accent'), light: get('accentLight') };
 }
 
-describe('contraste sobre o preenchimento da cena', () => {
+describe('contraste sobre o campo de cor da cena', () => {
   for (const slug of Object.keys(UI.pt.scenes)) {
     const accents = accentsOf(slug);
     for (const mode of ['dark', 'light'] as const) {
       const p = PALETTE[mode];
       const accent = accents[mode];
-      const fill = mix(accent, p.bg, FILL_MIX);
+      // O texto sobre o campo (título, rótulo da figura, ticks, anotações) pode
+      // cair sobre a tinta ou sobre uma linha da trama milimetrada.
+      const surfaces = {
+        campo: mix(accent, p.bg, FIELD_MIX),
+        tramaMenor: mix(accent, p.bg, GRID_MIX.minor),
+        tramaMaior: mix(accent, p.bg, GRID_MIX.major),
+      };
 
-      it(`${slug} (${mode}): texto e legenda passam AA sobre o fundo da cena`, () => {
-        expect(contrastRatio(p.fg, fill)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(p.muted, fill)).toBeGreaterThanOrEqual(4.5);
+      for (const [name, surface] of Object.entries(surfaces)) {
+        it(`${slug} (${mode}): título e legendas passam AA sobre ${name}`, () => {
+          expect(contrastRatio(p.fg, surface)).toBeGreaterThanOrEqual(4.5);
+          expect(contrastRatio(p.muted, surface)).toBeGreaterThanOrEqual(4.5);
+        });
+      }
+
+      it(`${slug} (${mode}): a curva em acento se destaca do campo (≥ 3:1, elemento gráfico)`, () => {
+        expect(contrastRatio(accent, surfaces.campo)).toBeGreaterThanOrEqual(3);
       });
 
-      it(`${slug} (${mode}): o número em acento passa AA de texto grande`, () => {
-        expect(contrastRatio(accent, fill)).toBeGreaterThanOrEqual(3);
+      it(`${slug} (${mode}): o número em acento, sob a curva, passa AA sobre o fundo`, () => {
+        expect(contrastRatio(accent, p.bg)).toBeGreaterThanOrEqual(4.5);
       });
     }
   }
+});
+
+describe('anotações e controles da cena', () => {
+  it('os placeholders são os mesmos nos dois idiomas', () => {
+    const holes = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    for (const slug of Object.keys(UI.pt.scenes) as (keyof typeof UI.pt.scenes)[]) {
+      const pt = UI.pt.scenes[slug];
+      const en = UI.en.scenes[slug];
+      for (const key of Object.keys(pt) as (keyof typeof pt)[]) {
+        if (typeof pt[key] !== 'string') continue;
+        expect(holes(en[key] as string), key).toEqual(holes(pt[key] as string));
+      }
+      expect(holes(pt.noteStart)).toEqual(['epoch', 'value']);
+      expect(holes(pt.noteTest)).toEqual(['value']);
+      expect(holes(pt.metricEpoch)).toEqual(['epoch', 'epochs']);
+    }
+  });
 });

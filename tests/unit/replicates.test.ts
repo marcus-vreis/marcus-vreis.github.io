@@ -3,6 +3,9 @@ import data from '../../src/data/visionforge-replicates.json';
 import {
   areaPath,
   bandPath,
+  ceilAt,
+  floorFrom,
+  groundPath,
   linePath,
   summarizeReplicates,
   tQuantile975,
@@ -50,6 +53,22 @@ describe('geometria das curvas', () => {
     expect(linePath([0.8, 1], axis)).toBe('M0 1000L1000 0');
     expect(areaPath([0.8, 1], axis)).toBe('M0 1000L1000 0L1000 1000L0 1000Z');
     expect(bandPath([0.8, 0.9], [0.9, 1], axis)).toBe('M0 500L1000 0L1000 500L0 1000Z');
+  });
+
+  it('o chão segue a curva e se estende para fora pelos lados e para baixo', () => {
+    expect(groundPath([0.8, 1], axis, 100)).toBe(
+      'M-100 1000L0 1000L1000 0L1100 0L1100 1100L-100 1100Z',
+    );
+  });
+
+  it('acha o piso das séries a partir de uma época e o teto numa época', () => {
+    const series = [
+      [0.1, 0.5, 0.9],
+      [0.2, 0.4, 0.95],
+    ];
+    expect(floorFrom(series, 1)).toBe(0.4);
+    expect(floorFrom(series, 0)).toBe(0.1);
+    expect(ceilAt(series, 2)).toBe(0.95);
   });
 });
 

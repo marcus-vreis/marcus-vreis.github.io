@@ -101,3 +101,26 @@ export function bandPath(low: number[], high: number[], axis: Axis): string {
 export function fractionOf(v: number, axis: Axis): number {
   return (v - axis.min) / (axis.max - axis.min);
 }
+
+/**
+ * Região "sob" a curva, estendida para fora do gráfico: à esquerda na altura
+ * do primeiro ponto, à direita na altura do último, e para baixo sem limite.
+ * Pintada com o fundo do site, ela recorta o campo de cor, que fica só acima
+ * e à esquerda da curva. `ext` é a extensão em unidades do viewBox.
+ */
+export function groundPath(values: number[], axis: Axis, ext = 20 * VIEW): string {
+  const first = fmt(yOf(values[0], axis));
+  const last = fmt(yOf(values[values.length - 1], axis));
+  const far = VIEW + ext;
+  return `M${-ext} ${first}L${linePath(values, axis).slice(1)}L${far} ${last}L${far} ${far}L${-ext} ${far}Z`;
+}
+
+/** Menor valor de todas as séries da época `from` (base 0) em diante. */
+export function floorFrom(series: number[][], from: number): number {
+  return Math.min(...series.flatMap((s) => s.slice(from)));
+}
+
+/** Maior valor entre as séries na época `i` (base 0). */
+export function ceilAt(series: number[][], i: number): number {
+  return Math.max(...series.map((s) => s[i]));
+}
