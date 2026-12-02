@@ -119,6 +119,40 @@ test.describe('movimento reduzido', () => {
   });
 });
 
+/** O navegador entende `animation-timeline: view()`? (Firefox ainda não, por padrão.) */
+const supportsScrollTimeline = (page: Page) =>
+  page.evaluate(() => CSS.supports('animation-timeline: view()'));
+
+/** Pula o teste onde não há animação por rolagem; o bloco "sem animation-timeline" cobre esse caso. */
+async function requireScrollTimeline(page: Page) {
+  test.skip(!(await supportsScrollTimeline(page)), 'depende de animation-timeline: view(), ausente neste navegador');
+}
+
+// Sem animation-timeline a cena não anima: aparece parada no estado final, com
+// o mesmo conteúdo. Roda só onde falta o suporte; nos demais, o bloco abaixo
+// cobre a animação.
+test.describe('sem animation-timeline', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('a cena fica parada no estado final, legível, e o detalhe abre', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    test.skip(await supportsScrollTimeline(page), 'o navegador anima a cena; vale o bloco "com movimento"');
+    for (const p of [0, 0.5, 1]) {
+      await scrollToProgress(page, p);
+      expect(await yminOf(page)).toBeCloseTo(0.8, 6);
+      expect(await opacityOf(page, `${SCENE} .copy`)).toBe(1);
+      expect(await opacityOf(page, `${SCENE} svg.band`)).toBe(1);
+      expect(await opacityOf(page, `${SCENE} .note-start`)).toBe(0);
+    }
+    await expect(page.locator(`${SCENE} .metric-value .step:not([aria-hidden])`)).toHaveText(
+      pctPt.format(summary.mean[last]),
+    );
+    await page.locator(`${SCENE} [data-scene-more]`).click();
+    await expect(page.locator(DETAIL)).toBeVisible();
+  });
+});
+
 test.describe('com movimento', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
   test.beforeEach(async ({ page }) => {
@@ -127,6 +161,7 @@ test.describe('com movimento', () => {
 
   test('a rolagem monta a cena e a desfaz na ordem inversa', async ({ page }) => {
     await page.goto('/');
+    await requireScrollTimeline(page);
     await scrollToProgress(page, 0.02);
     expect(await opacityOf(page, `${SCENE} .copy`)).toBe(0);
     expect(await opacityOf(page, `${SCENE} svg.band`)).toBe(0);
@@ -143,6 +178,7 @@ test.describe('com movimento', () => {
 
   test('primeiro ato: eixo de 0 a 1, só a média; segundo ato: platô, seeds e IC', async ({ page }) => {
     await page.goto('/');
+    await requireScrollTimeline(page);
     await scrollToProgress(page, 0.2);
     expect(await yminOf(page)).toBeCloseTo(0, 6);
     expect(await opacityOf(page, `${SCENE} .tick[style="--t:0"]`)).toBe(1);
@@ -191,6 +227,7 @@ test.describe('com movimento', () => {
 
   test('o número acompanha a ponta da média e termina no valor final', async ({ page }) => {
     await page.goto('/');
+    await requireScrollTimeline(page);
     await scrollToProgress(page, 0.12);
     const early = await visibleStep(page, '.metric-value');
     expect(early).toHaveLength(1);

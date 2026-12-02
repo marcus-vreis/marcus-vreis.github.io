@@ -65,7 +65,10 @@ test('o seletor de idioma preserva o projeto aberto', async ({ page }) => {
   await expect(page).toHaveURL(/\/projeto\/uda-ovd\/?$/);
 });
 
-test('o índice é percorrível por teclado', async ({ page }) => {
+// No Safari/WebKit o Tab só pára em controles de formulário e botões; links entram
+// com Option+Tab (ou ajuste do sistema). O teste vale para Chromium e Firefox.
+test('o índice é percorrível por teclado', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Tab não foca links no WebKit por padrão');
   await page.goto('/');
   const rows = page.locator('#projetos a[data-slug]');
   await rows.first().focus();
