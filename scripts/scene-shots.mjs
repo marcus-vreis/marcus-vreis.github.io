@@ -9,7 +9,8 @@
 //
 // O ponto da rolagem é dado em `p`, o mesmo progresso que o CSS usa
 // (`animation-range: entry 40% contain 100%` no trilho da cena).
-import { chromium } from '@playwright/test';
+// SHOTS_BROWSER=firefox ou webkit troca o motor (padrão: chromium).
+import { chromium, firefox, webkit } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { scrollToProgress } from './scene-scroll.mjs';
 
@@ -34,7 +35,8 @@ const VIEWPORTS = custom
 const SCHEMES = ['dark', 'light'];
 
 mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch();
+const engine = { chromium, firefox, webkit }[process.env.SHOTS_BROWSER ?? 'chromium'];
+const browser = await engine.launch();
 
 for (const vp of VIEWPORTS) {
   for (const scheme of SCHEMES) {
