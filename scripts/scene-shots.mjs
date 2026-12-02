@@ -1,5 +1,5 @@
-// Capturas da cena do VisionForge em três pontos da rolagem (entrada, meio,
-// fim), em desktop e celular, nos modos claro e escuro.
+// Capturas da cena do VisionForge em quatro pontos da rolagem (entrada, ato 1,
+// ato 2, fim) e com o detalhe aberto, em desktop e celular, claro e escuro.
 //
 // Rode contra o site BUILDADO:
 //
@@ -17,9 +17,10 @@ const OUT = process.env.SHOTS_OUT ?? 'docs/images/cena-visionforge';
 const PATH = process.env.SHOTS_PATH ?? '/';
 
 const POINTS = [
-  { name: 'entrada', p: 0.24 },
-  { name: 'meio', p: 0.6 },
-  { name: 'fim', p: 0.84 },
+  { name: 'entrada', p: 0.06 },
+  { name: 'ato1', p: 0.2 },
+  { name: 'ato2', p: 0.33 },
+  { name: 'fim', p: 0.62 },
 ];
 // SHOTS_VIEWPORT=1280x720 troca os dois tamanhos padrão por um só.
 const custom = process.env.SHOTS_VIEWPORT?.split('x').map(Number);
@@ -62,6 +63,12 @@ for (const vp of VIEWPORTS) {
       await page.screenshot({ path: file });
       console.log('ok', file);
     }
+    // Detalhe aberto: o controle "Saber mais" amplia a cena até a ficha.
+    await page.locator('[data-scene-more]').click();
+    await page.waitForTimeout(900);
+    const file = `${OUT}/${vp.name}-${scheme}-detalhe.png`;
+    await page.screenshot({ path: file });
+    console.log('ok', file);
     await context.close();
   }
 }
