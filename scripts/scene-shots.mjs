@@ -11,6 +11,7 @@
 // (`animation-range: entry 40% contain 100%` no trilho da cena).
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
+import { scrollToProgress } from './scene-scroll.mjs';
 
 const BASE = process.env.SHOTS_BASE ?? 'http://localhost:4321';
 const OUT = process.env.SHOTS_OUT ?? 'docs/images/cena-visionforge';
@@ -46,18 +47,7 @@ for (const vp of VIEWPORTS) {
     await page.goto(BASE + PATH, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
     for (const point of POINTS) {
-      await page.evaluate((p) => {
-        const track = document.querySelector('[data-scene] .scene-track');
-        const top = track.getBoundingClientRect().top + window.scrollY;
-        const v = window.innerHeight;
-        const start = top - 0.6 * v;
-        const end = top + track.offsetHeight - v;
-        document.documentElement.style.scrollBehavior = 'auto';
-        window.scrollTo(0, start + p * (end - start));
-      }, point.p);
-      await page.evaluate(
-        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-      );
+      await scrollToProgress(page, point.p);
       await page.waitForTimeout(150);
       const file = `${OUT}/${vp.name}-${scheme}-${point.name}.png`;
       await page.screenshot({ path: file });

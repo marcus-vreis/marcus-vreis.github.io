@@ -12,13 +12,27 @@
 // calculado pelo próprio VisionForge). O commit gravado é o último que tocou
 // esses arquivos.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
 
-const REPO = process.argv[2];
-if (!REPO) {
+const arg = process.argv[2];
+if (!arg) {
   console.error('uso: node scripts/extract-visionforge-replicates.mjs <clone do VisionForge>');
   process.exit(1);
+}
+
+// Raiz do clone: precisa existir e ser um repositório git. Todo arquivo lido
+// vem de uma lista fixa de caminhos relativos, conferido contra essa raiz.
+const ROOT = realpathSync(resolve(arg));
+if (!existsSync(resolve(ROOT, '.git'))) {
+  console.error(`${ROOT} não é um clone git do VisionForge`);
+  process.exit(1);
+}
+
+function readInside(relative) {
+  const full = resolve(ROOT, relative);
+  if (!full.startsWith(ROOT + sep)) throw new Error(`${relative}: fora do clone`);
+  return readFileSync(full, 'utf8');
 }
 
 const GROUP = 'seedvar_flowers102_convnext_tiny_baseline';
@@ -30,15 +44,16 @@ const runFiles = SEEDS.map((s) => `research/seed_variance/runs/${GROUP}_s${s}.js
 const round = (x) => Math.round(x * 1e4) / 1e4;
 
 const seeds = runFiles.map((file, i) => {
-  const run = JSON.parse(readFileSync(join(REPO, file), 'utf8'));
+  const run = JSON.parse(readInside(file));
   if (run.config.training.seed !== SEEDS[i]) throw new Error(`${file}: seed inesperada`);
   return { seed: SEEDS[i], valAccuracy: run.history.map((h) => round(h.val_accuracy)) };
 });
 
-const results = JSON.parse(readFileSync(join(REPO, RESULTS), 'utf8'));
+const results = JSON.parse(readInside(RESULTS));
 const acc = results.variants.baseline.aggregates.accuracy;
 
-const commit = execFileSync('git', ['-C', REPO, 'log', '-1', '--format=%H', '--', ...runFiles, RESULTS], {
+const commit = execFileSync('git', ['log', '-1', '--format=%H', '--', ...runFiles, RESULTS], {
+  cwd: ROOT,
   encoding: 'utf8',
 }).trim();
 

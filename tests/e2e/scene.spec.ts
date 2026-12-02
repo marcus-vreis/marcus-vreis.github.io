@@ -3,6 +3,7 @@ import data from '../../src/data/visionforge-replicates.json' with { type: 'json
 import { contrastRatio } from '../../src/lib/contrast';
 import { summarizeReplicates } from '../../src/lib/replicates';
 import { REST, topOf } from '../../src/lib/scene-timeline';
+import { scrollToProgress } from '../../scripts/scene-scroll.mjs';
 
 const SCENE = '#projetos [data-scene="visionforge"]';
 const DETAIL = 'dialog[data-scene-detail="visionforge"]';
@@ -17,20 +18,6 @@ const summary = summarizeReplicates(data.seeds.map((s) => s.valAccuracy));
 const last = summary.mean.length - 1;
 const pctPt = new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const pctEn = new Intl.NumberFormat('en-US', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
-/** Rola até o progresso `p` do trilho (mesma conta do `animation-range`). */
-async function scrollToProgress(page: Page, p: number) {
-  await page.evaluate((p) => {
-    const track = document.querySelector<HTMLElement>('[data-scene] .scene-track')!;
-    const top = track.getBoundingClientRect().top + window.scrollY;
-    const v = window.innerHeight;
-    const start = top - 0.6 * v;
-    const end = top + track.offsetHeight - v;
-    document.documentElement.style.scrollBehavior = 'auto';
-    window.scrollTo(0, start + p * (end - start));
-  }, p);
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-}
 
 const opacityOf = (page: Page, selector: string) =>
   page.locator(selector).first().evaluate((el) => Number(getComputedStyle(el).opacity));

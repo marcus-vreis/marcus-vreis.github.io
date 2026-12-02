@@ -110,7 +110,7 @@ export function fractionOf(v: number, axis: Axis): number {
  */
 export function groundPath(values: number[], axis: Axis, ext = 20 * VIEW): string {
   const first = fmt(yOf(values[0], axis));
-  const last = fmt(yOf(values[values.length - 1], axis));
+  const last = fmt(yOf(values.at(-1)!, axis));
   const far = VIEW + ext;
   return `M${-ext} ${first}L${linePath(values, axis).slice(1)}L${far} ${last}L${far} ${far}L${-ext} ${far}Z`;
 }
