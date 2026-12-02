@@ -239,6 +239,35 @@ test.describe('com movimento', () => {
     expect(await visibleStep(page, '.metric-epoch')).toEqual([`época ${last + 1} de ${last + 1}`]);
   });
 
+  test('a grade do gráfico não passa por trás do bloco de conteúdo', async ({ page }) => {
+    await page.goto('/');
+    await scrollToProgress(page, REST);
+    const content = page.locator(`${SCENE} .scene-content`);
+    const box = await content.boundingBox();
+    expect(box).not.toBeNull();
+    // Há linhas de grade na altura do bloco: sem o fundo, elas o atravessariam.
+    const crossing = await page.locator(`${SCENE} .gridline`).evaluateAll(
+      (lines, b) =>
+        lines.filter((el) => {
+          const r = el.getBoundingClientRect();
+          return Number(getComputedStyle(el).opacity) > 0 && r.top > b.y && r.top < b.y + b.height;
+        }).length,
+      box!,
+    );
+    expect(crossing).toBeGreaterThan(0);
+    // O fundo do bloco (pseudo-elemento) pinta o fundo da página, totalmente opaco.
+    const [backing, page_bg] = await Promise.all([
+      content.evaluate((el) => {
+        const s = getComputedStyle(el, '::before');
+        return { color: s.backgroundColor, opacity: Number(s.opacity), height: parseFloat(s.height) };
+      }),
+      page.evaluate(() => getComputedStyle(document.body).backgroundColor),
+    ]);
+    expect(backing.color).toBe(page_bg);
+    expect(backing.opacity).toBe(1);
+    expect(backing.height).toBeGreaterThanOrEqual(box!.height - 2);
+  });
+
   test('o título sobre o campo de cor passa AA (cores medidas na página)', async ({ page }) => {
     for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'no-preference' });

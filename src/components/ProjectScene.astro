@@ -209,7 +209,7 @@ const at = (x: number, v: number) => `--x:${x.toFixed(2)};--t:${v}`;
           </span>
         </p>
 
-        <div class="scene-content">
+        <div class="scene-content layer" style={phaseStyle(PHASES.mean)}>
           <div class="copy layer" style={phaseStyle(PHASES.content)}>
             <p>{s.body[0]}</p>
             <p>{s.body[1]}</p>
@@ -1069,6 +1069,21 @@ const at = (x: number, v: number) => `--x:${x.toFixed(2)};--t:${v}`;
       height: calc((100 - var(--content-top)) * 1% - 1.5rem);
       padding: 0 0 0.9rem 0;
       align-content: start;
+      position: relative;
+    }
+
+    /*
+     * Fundo do bloco inteiro, vãos entre frases e número incluídos: a grade
+     * horizontal do gráfico acaba na borda do bloco em vez de atravessá-lo.
+     * Entra com a média, a mesma fase do número, e fica atrás do conteúdo.
+     */
+    .scene-content::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 1px -0.75rem; /* 1px livre: o eixo x fica à vista */
+      z-index: -1;
+      background: var(--bg);
+      opacity: var(--v);
     }
   }
 
