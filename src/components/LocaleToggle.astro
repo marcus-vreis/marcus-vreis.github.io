@@ -1,5 +1,6 @@
 ---
 import { LOCALES, switchLocale, type Locale } from '../lib/i18n';
+import { UI } from '../lib/ui-strings';
 
 interface Props {
   current: Locale;
@@ -7,7 +8,7 @@ interface Props {
 }
 
 const { current, pathname } = Astro.props;
-const LABEL: Record<Locale, string> = { pt: 'Português', en: 'English' };
+const LABEL = UI[current].localeNames;
 ---
 
 <div class="toggle">
