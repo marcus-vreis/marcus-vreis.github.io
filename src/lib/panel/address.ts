@@ -5,17 +5,40 @@
  */
 
 const KEY = 'projectPanel';
+const PUSHED = 'pushed';
 
-export type PanelState = { [KEY]: string };
+export type PanelState = { [KEY]: string; [PUSHED]?: true };
 
-/** Estado gravado no histórico enquanto o painel de `slug` está aberto. */
-export function panelState(slug: string): PanelState {
-  return { [KEY]: slug };
+/**
+ * Estado gravado no histórico enquanto o painel de `slug` está aberto.
+ * `pushed`: o painel foi aberto por um clique nesta página, então a entrada
+ * anterior do histórico é a home e fechar é voltar uma entrada.
+ */
+export function panelState(slug: string, pushed = false): PanelState {
+  return pushed ? { [KEY]: slug, [PUSHED]: true } : { [KEY]: slug };
+}
+
+/** O projeto cujo painel `state` (o `history.state` atual) diz estar aberto. */
+export function panelSlugOf(state: unknown): string | undefined {
+  if (typeof state !== 'object' || state === null) return undefined;
+  const slug = (state as Record<string, unknown>)[KEY];
+  return typeof slug === 'string' ? slug : undefined;
 }
 
 /** Se `state` (o `history.state` atual) é o do painel de `slug` aberto. */
 export function isPanelState(state: unknown, slug: string): boolean {
-  return typeof state === 'object' && state !== null && (state as Record<string, unknown>)[KEY] === slug;
+  return panelSlugOf(state) === slug;
+}
+
+/**
+ * Como sair do endereço do projeto ao fechar: se o painel foi aberto por
+ * clique, a entrada anterior é a home e basta voltar (o avançar reabre); se
+ * chegou pelo endereço direto, não há home antes dele, então empilha a home.
+ */
+export function leaveBy(state: unknown): 'back' | 'push' {
+  return panelSlugOf(state) !== undefined && (state as Record<string, unknown>)[PUSHED] === true
+    ? 'back'
+    : 'push';
 }
 
 /**

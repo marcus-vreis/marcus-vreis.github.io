@@ -1,9 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { isPanelState, panelState, returnLinkSelectors } from '../../src/lib/panel/address';
+import {
+  isPanelState,
+  leaveBy,
+  panelSlugOf,
+  panelState,
+  returnLinkSelectors,
+} from '../../src/lib/panel/address';
 
 describe('estado do painel no histórico', () => {
   it('reconhece o estado gravado para o mesmo projeto', () => {
     expect(isPanelState(panelState('custody-watch'), 'custody-watch')).toBe(true);
+    expect(isPanelState(panelState('custody-watch', true), 'custody-watch')).toBe(true);
+  });
+
+  it('diz qual projeto está aberto, ou nenhum', () => {
+    expect(panelSlugOf(panelState('airwatch'))).toBe('airwatch');
+    expect(panelSlugOf(panelState('airwatch', true))).toBe('airwatch');
+    expect(panelSlugOf(null)).toBeUndefined();
+    expect(panelSlugOf({ sceneDetail: 'visionforge' })).toBeUndefined();
+    expect(panelSlugOf({ projectPanel: 42 })).toBeUndefined();
+  });
+
+  it('o estado sobrevive à clonagem do histórico', () => {
+    const cloned = structuredClone(panelState('imagelab', true));
+    expect(panelSlugOf(cloned)).toBe('imagelab');
+    expect(leaveBy(cloned)).toBe('back');
   });
 
   it('não confunde com outro projeto, com o detalhe da cena nem com estado vazio', () => {
@@ -12,6 +33,22 @@ describe('estado do painel no histórico', () => {
     expect(isPanelState(null, 'visionforge')).toBe(false);
     expect(isPanelState(undefined, 'visionforge')).toBe(false);
     expect(isPanelState('visionforge', 'visionforge')).toBe(false);
+  });
+});
+
+describe('como sair do endereço do projeto ao fechar', () => {
+  it('aberto por clique na home: volta uma entrada, e o avançar reabre', () => {
+    expect(leaveBy(panelState('custody-watch', true))).toBe('back');
+  });
+
+  it('aberto pelo endereço direto: não há home antes, então empilha a home', () => {
+    expect(leaveBy(panelState('custody-watch'))).toBe('push');
+  });
+
+  it('fora de um estado de painel nunca volta (não sai do site por engano)', () => {
+    expect(leaveBy(null)).toBe('push');
+    expect(leaveBy({ pushed: true })).toBe('push');
+    expect(leaveBy({ sceneDetail: 'visionforge' })).toBe('push');
   });
 });
 

@@ -65,24 +65,40 @@ const research: ResearchItem[] = entriesFor(all, locale)
   }));
 
 const t = UI[locale];
+
+// Um painel por linha do índice (spec §7.3: com JavaScript o clique na linha
+// abre o painel sem carregar outro documento), mais o do endereço, se for de
+// pesquisa. O do endereço chega aberto; os outros vêm em <template>, inertes
+// até o clique: sem JavaScript a página não ganha nada além do que já tinha.
+const localeEntries = entriesFor(all, locale);
+const panels = [...new Set([...(openSlug ? [openSlug] : []), ...rows.map((r) => r.slug)])].map(
+  (slug) => {
+    const entry = localeEntries.find((e) => slugOf(e.id) === slug);
+    if (!entry) throw new Error(`projeto sem conteúdo: ${slug}`);
+    return { slug, entry, path: buildPath({ kind: 'project', slug }, locale) };
+  },
+);
 ---
 
-{openEntry && openSlug && (
-  <ProjectPanel
-    entry={openEntry}
-    locale={locale}
-    id={`panel-${openSlug}`}
-    headingId={`panel-${openSlug}-title`}
-    nav
-    open
-    data-project-panel={openSlug}
-    data-home={homeHref}
-    data-path={buildPath({ kind: 'project', slug: openSlug }, locale)}
-  >
-    <a slot="topbar" class="back" href={homeHref} data-panel-close>← {t.backLabel}</a>
-    <LocaleToggle slot="topbar" current={locale} pathname={pathname} />
-  </ProjectPanel>
-)}
+{panels.map(({ slug, entry, path }) => {
+  const panel = (
+    <ProjectPanel
+      entry={entry}
+      locale={locale}
+      id={`panel-${slug}`}
+      headingId={`panel-${slug}-title`}
+      nav
+      open={slug === openSlug}
+      data-project-panel={slug}
+      data-home={homeHref}
+      data-path={path}
+    >
+      <a slot="topbar" class="back" href={homeHref} data-panel-close>← {t.backLabel}</a>
+      <LocaleToggle slot="topbar" current={locale} pathname={path} />
+    </ProjectPanel>
+  );
+  return slug === openSlug ? panel : <template data-project-panel-template={slug}>{panel}</template>;
+})}
 <Hero
   locale={locale}
   pathname={openEntry ? homeHref : pathname}
@@ -98,6 +114,10 @@ const t = UI[locale];
   <ProjectIndex rows={rows} heading={t.projectsHeading} locale={locale} />
   <About locale={locale} research={research} />
 </main>
+
+<script>
+  import '../lib/panel/history';
+</script>
 
 <style>
   .back {
