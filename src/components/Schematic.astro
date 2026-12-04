@@ -6,9 +6,12 @@ interface Props {
   character: CharacterId;
   locale: Locale;
   variant?: 'card' | 'detail';
+  /** Distingue o id da trama quando o mesmo esquemático aparece mais de uma vez na página. */
+  uid?: string;
 }
 
-const { character, locale, variant = 'card' } = Astro.props;
+const { character, locale, variant = 'card', uid } = Astro.props;
+const patternId = ['grid', character, variant, uid].filter(Boolean).join('-');
 const t = UI[locale];
 const spec = t.schematics[character];
 const [s1, s2, s3] = spec.stages;
@@ -23,11 +26,11 @@ const [s1, s2, s3] = spec.stages;
   <div class="schematic-canvas" aria-hidden="true">
     <svg viewBox="0 0 360 128" fill="none" xmlns="http://www.w3.org/2000/svg" role="presentation">
       <defs>
-        <pattern id={`grid-${character}-${variant}`} width="16" height="16" patternUnits="userSpaceOnUse">
+        <pattern id={patternId} width="16" height="16" patternUnits="userSpaceOnUse">
           <path d="M 16 0 L 0 0 0 16" stroke="currentColor" stroke-opacity="0.07" stroke-width="0.75" />
         </pattern>
       </defs>
-      <rect width="360" height="128" fill={`url(#grid-${character}-${variant})`} />
+      <rect width="360" height="128" fill={`url(#${patternId})`} />
 
       {character === 'lente' && (
         <g class="diag">

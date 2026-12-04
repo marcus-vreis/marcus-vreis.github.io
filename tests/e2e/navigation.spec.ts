@@ -88,6 +88,19 @@ test('a home em inglês aponta para as rotas em inglês', async ({ page }) => {
   );
 });
 
+// HTML válido: cada id aparece uma vez. O endereço do VisionForge tem a ficha
+// duas vezes (o painel aberto e o detalhe da cena), cada uma com seu esquemático.
+for (const path of ['/', '/projeto/visionforge', '/en/project/visionforge']) {
+  test(`nenhum id se repete em ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const repeated = await page.evaluate(() => {
+      const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
+      return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+    });
+    expect(repeated).toEqual([]);
+  });
+}
+
 test('o hero é palco escuro mesmo no modo claro', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
