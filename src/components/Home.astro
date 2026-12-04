@@ -120,6 +120,12 @@ const panels = [...new Set([...(openSlug ? [openSlug] : []), ...rows.map((r) => 
 </script>
 
 <style>
+  /* Medida da largura da tela sem a barra de rolagem: as cenas de projeto
+     usam `100cqi` para ocupar a tela inteira (ProjectScene.astro). */
+  main {
+    container-type: inline-size;
+  }
+
   .back {
     color: var(--muted);
     text-decoration: none;

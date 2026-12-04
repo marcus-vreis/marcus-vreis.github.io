@@ -8,7 +8,7 @@
 //   node scripts/scene-shots.mjs
 //
 // O ponto da rolagem é dado em `p`, o mesmo progresso que o CSS usa
-// (`animation-range: entry 40% contain 100%` no trilho da cena).
+// (`animation-range: entry 60% contain 100%` no trilho da cena).
 // SHOTS_BROWSER=firefox ou webkit troca o motor (padrão: chromium).
 import { chromium, firefox, webkit } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
@@ -18,11 +18,13 @@ const BASE = process.env.SHOTS_BASE ?? 'http://localhost:4321';
 const OUT = process.env.SHOTS_OUT ?? 'docs/images/cena-visionforge';
 const PATH = process.env.SHOTS_PATH ?? '/';
 
+// Pontos do roteiro em src/lib/scene-timeline.ts: entrando na tela, média no
+// meio do traço, zoom no meio, e o fim (estado montado, igual ao estático).
 const POINTS = [
-  { name: 'entrada', p: 0.06 },
-  { name: 'ato1', p: 0.2 },
-  { name: 'ato2', p: 0.33 },
-  { name: 'fim', p: 0.62 },
+  { name: 'entrada', p: 0.1 },
+  { name: 'ato1', p: 0.42 },
+  { name: 'ato2', p: 0.62 },
+  { name: 'fim', p: 1 },
 ];
 // SHOTS_VIEWPORT=1280x720 troca os dois tamanhos padrão por um só.
 const custom = process.env.SHOTS_VIEWPORT?.split('x').map(Number);
