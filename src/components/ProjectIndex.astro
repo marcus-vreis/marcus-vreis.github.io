@@ -1,9 +1,10 @@
 ---
 import InlineText from './InlineText.astro';
+import ProjectScene from './ProjectScene.astro';
 import Schematic from './Schematic.astro';
 import type { Locale } from '../lib/i18n';
 import type { IndexRow } from '../lib/index-rows';
-import { UI } from '../lib/ui-strings';
+import { UI, type SceneSlug } from '../lib/ui-strings';
 
 interface Props {
   rows: IndexRow[];
@@ -16,6 +17,9 @@ const t = UI[locale];
 
 const activeCount = rows.filter((r) => r.mood !== 'formado').length;
 const graduatedCount = rows.filter((r) => r.mood === 'formado').length;
+// Os projetos principais têm uma cena antes da ficha; ela mora no mesmo <li>,
+// então o filtro e a ordem de tabulação das fichas seguem como estavam.
+const hasScene = (slug: string): slug is SceneSlug => slug in t.scenes;
 ---
 
 <section id="projetos" aria-labelledby="projetos-title" data-project-index>
@@ -50,6 +54,7 @@ const graduatedCount = rows.filter((r) => r.mood === 'formado').length;
           data-group={group}
           style={`--accent: light-dark(${row.accentLight}, ${row.accent})`}
         >
+          {hasScene(row.slug) && <ProjectScene slug={row.slug} locale={locale} />}
           <a class="dossier-link" href={row.href} data-slug={row.slug} data-mood={row.mood}>
             <div class="dossier-topbar tabular">
               <div class="dossier-id">
