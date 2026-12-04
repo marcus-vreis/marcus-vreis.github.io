@@ -33,6 +33,22 @@ const visibleStep = (page: Page, selector: string) =>
     els.filter((el) => Number(getComputedStyle(el).opacity) > 0.5).map((el) => el.textContent!.trim()),
   );
 
+/** A cena ocupa a largura toda da tela e pelo menos a altura dela, sem rolagem lateral. */
+async function expectFullScreen(page: Page) {
+  const [frame, view] = await Promise.all([
+    page.locator(`${SCENE} .scene-frame`).boundingBox(),
+    page.evaluate(() => ({
+      w: document.documentElement.clientWidth,
+      h: window.innerHeight,
+      scrollW: document.documentElement.scrollWidth,
+    })),
+  ]);
+  expect(frame!.x).toBeCloseTo(0, 0);
+  expect(frame!.width).toBeCloseTo(view.w, 0);
+  expect(frame!.height).toBeGreaterThanOrEqual(view.h - 1);
+  expect(view.scrollW).toBeLessThanOrEqual(view.w);
+}
+
 /** Quantas animações criadas por script (as do detalhe) existem, fora as de CSS da página. */
 const scriptedCount = (page: Page) =>
   page.evaluate(
@@ -72,6 +88,7 @@ test.describe('sem JavaScript', () => {
     await expect(scene.locator('.plot')).toHaveAttribute('aria-hidden', 'true');
     await expect(scene.locator('.notes')).toHaveAttribute('aria-hidden', 'true');
     await expect(page.locator(DETAIL)).toBeHidden();
+    await expectFullScreen(page);
   });
 
   test('"Saber mais" é um link comum para a página do projeto', async ({ page }) => {
@@ -107,6 +124,7 @@ test.describe('movimento reduzido', () => {
       expect(await opacityOf(page, `${SCENE} svg.band`)).toBe(1);
       expect(await opacityOf(page, `${SCENE} .note-start`)).toBe(0);
     }
+    await expectFullScreen(page);
   });
 
   test('o detalhe abre e fecha sem animação', async ({ page }) => {
@@ -151,8 +169,22 @@ test.describe('sem animation-timeline', () => {
     await expect(page.locator(`${SCENE} .metric-value .step:not([aria-hidden])`)).toHaveText(
       pctPt.format(summary.mean[last]),
     );
+    await expectFullScreen(page);
     await page.locator(`${SCENE} [data-scene-more]`).click();
     await expect(page.locator(DETAIL)).toBeVisible();
+  });
+});
+
+test.describe('celular', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('a cena ocupa a tela inteira no celular, sem rolagem lateral', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    await scrollToProgress(page, 0.6);
+    await expectFullScreen(page);
+    await scrollToProgress(page, REST);
+    expect(await opacityOf(page, `${SCENE} .copy`)).toBe(1);
   });
 });
 
@@ -162,7 +194,7 @@ test.describe('com movimento', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
   });
 
-  test('a rolagem monta a cena e a desfaz na ordem inversa', async ({ page }) => {
+  test('a rolagem monta a cena, e ela sai da tela montada, sem se desfazer', async ({ page }) => {
     await page.goto('/');
     await requireScrollTimeline(page);
     await scrollToProgress(page, 0.02);
@@ -173,16 +205,49 @@ test.describe('com movimento', () => {
     expect(await opacityOf(page, `${SCENE} .copy`)).toBe(1);
     expect(await opacityOf(page, `${SCENE} svg.band`)).toBe(1);
 
-    // Saindo: o conteúdo já foi, as curvas ainda estão.
-    await scrollToProgress(page, 0.79);
-    expect(await opacityOf(page, `${SCENE} .copy`)).toBe(0);
+    // Depois do fim do trilho a rolagem segue: a cena sobe inteira, ainda montada.
+    const pinTop = () => page.locator(`${SCENE} .scene-pin`).evaluate((el) => el.getBoundingClientRect().top);
+    expect(await pinTop()).toBeCloseTo(0, 0);
+    await page.evaluate(() => window.scrollBy(0, window.innerHeight / 2));
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    expect(await pinTop()).toBeLessThan(-400);
+    expect(await opacityOf(page, `${SCENE} .copy`)).toBe(1);
+    expect(await opacityOf(page, `${SCENE} svg.band`)).toBe(1);
     expect(await opacityOf(page, `${SCENE} .axis-line`)).toBe(1);
+    expect(await yminOf(page)).toBeCloseTo(0.8, 6);
+  });
+
+  test('orçamento de rolagem: o trilho tem duas telas, e só uma fica presa', async ({ page }) => {
+    await page.goto('/');
+    await requireScrollTimeline(page);
+    const [track, viewport] = await Promise.all([
+      page.locator(`${SCENE} .scene-track`).evaluate((el) => el.getBoundingClientRect().height),
+      page.evaluate(() => window.innerHeight),
+    ]);
+    expect(track).toBeCloseTo(2 * viewport, 0);
+  });
+
+  test('a cena ocupa a tela inteira, sem moldura, enquanto está presa', async ({ page }) => {
+    await page.goto('/');
+    await requireScrollTimeline(page);
+    await scrollToProgress(page, 0.6);
+    const [frame, view] = await Promise.all([
+      page.locator(`${SCENE} .scene-frame`).boundingBox(),
+      page.evaluate(() => ({ w: document.documentElement.clientWidth, h: window.innerHeight })),
+    ]);
+    expect(frame!.x).toBeCloseTo(0, 0);
+    expect(frame!.y).toBeCloseTo(0, 0);
+    expect(frame!.width).toBeCloseTo(view.w, 0);
+    expect(frame!.height).toBeCloseTo(view.h, 0);
+    expect(await page.locator(`${SCENE} .scene-border`).count()).toBe(0);
+    // Sem rolagem lateral por causa da largura cheia.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(view.w);
   });
 
   test('primeiro ato: eixo de 0 a 1, só a média; segundo ato: platô, seeds e IC', async ({ page }) => {
     await page.goto('/');
     await requireScrollTimeline(page);
-    await scrollToProgress(page, 0.2);
+    await scrollToProgress(page, 0.4);
     expect(await yminOf(page)).toBeCloseTo(0, 6);
     expect(await opacityOf(page, `${SCENE} .tick[style="--t:0"]`)).toBe(1);
     expect(await opacityOf(page, `${SCENE} .tick.fine`)).toBe(0);
@@ -201,7 +266,7 @@ test.describe('com movimento', () => {
 
   test('os ticks dizem a verdade durante o zoom: batem com a posição da curva', async ({ page }) => {
     await page.goto('/');
-    for (const p of [0.2, 0.3, 0.33, 0.36, REST]) {
+    for (const p of [0.4, 0.57, 0.62, 0.66, REST]) {
       await scrollToProgress(page, p);
       const ymin = await yminOf(page);
       const plot = await page.locator(`${SCENE} .plot`).boundingBox();
@@ -231,7 +296,7 @@ test.describe('com movimento', () => {
   test('o número acompanha a ponta da média e termina no valor final', async ({ page }) => {
     await page.goto('/');
     await requireScrollTimeline(page);
-    await scrollToProgress(page, 0.12);
+    await scrollToProgress(page, 0.38);
     const early = await visibleStep(page, '.metric-value');
     expect(early).toHaveLength(1);
     expect(early[0]).not.toBe(pctPt.format(summary.mean[last]));

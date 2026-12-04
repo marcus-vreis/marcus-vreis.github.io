@@ -4,12 +4,14 @@
  * seeds, com a faixa do IC 95 % da média, dirigidas pela rolagem.
  *
  * Dois atos, só CSS. A rolagem dentro do trilho vira `--scene-p` (0 a 1) por
- * `animation-timeline: view()`; cada camada lê a própria rampa em
+ * `animation-timeline: view()`; cada camada lê a própria rampa suavizada em
  * `src/lib/scene-timeline.ts`. No primeiro ato o eixo y vai de 0 a 1 e a média
- * atravessa a moldura; no segundo o eixo aproxima do platô (`--ymin`) e as
- * seeds e o IC aparecem. O campo de cor fica acima da curva; o conteúdo, sob
- * ela. Sem suporte, sob movimento reduzido ou sem JavaScript, a cena aparece
- * parada no estado montado (`REST`).
+ * atravessa a tela; no segundo o eixo aproxima do platô (`--ymin`) e as seeds
+ * e o IC aparecem. A cena ocupa a tela inteira, sem moldura: o campo de cor
+ * fica acima da curva; o conteúdo, sob ela. Montada, ela não se desfaz: a
+ * rolagem segue para o próximo conteúdo com a cena no estado final. Sem
+ * suporte, sob movimento reduzido ou sem JavaScript, a cena aparece parada no
+ * estado montado (`REST`).
  *
  * "Saber mais" é um link para a página do projeto. Com JavaScript ele abre o
  * mesmo conteúdo num <dialog>, ampliado a partir do ponto final da curva
@@ -36,6 +38,7 @@ import {
   GRID_MIX,
   PHASES,
   REST,
+  SCROLL,
   ZOOM_BASE,
   phaseStyle,
   seedPhase,
@@ -110,15 +113,15 @@ const captionId = `scene-${slug}-caption`;
 const detailId = `scene-${slug}-detail`;
 const detailTitleId = `scene-${slug}-detail-title`;
 const [za, zb] = PHASES.zoom.enter;
-const [zc, zd] = PHASES.zoom.leave;
 const style = [
   `--scene-p:${REST}`,
+  `--track-svh:${SCROLL.trackSvh}`,
   `--accent: light-dark(${d.accentLight}, ${d.accent})`,
   `--field-mix:${FIELD_MIX * 100}%`,
   `--grid-minor-mix:${GRID_MIX.minor * 100}%`,
   `--grid-major-mix:${GRID_MIX.major * 100}%`,
   `--zoom-base:${ZOOM_BASE}`,
-  `--za:${za};--zb:${zb};--zc:${zc};--zd:${zd}`,
+  `--za:${za};--zb:${zb}`,
   `--content-left:${contentLeft.toFixed(2)}`,
   `--content-top:${contentTop.toFixed(2)}`,
 ].join(';');
@@ -134,7 +137,6 @@ const at = (x: number, v: number) => `--x:${x.toFixed(2)};--t:${v}`;
           <path class="zoomed" d={groundPath(summary.mean, axis)} />
         </svg>
         <div class="floor" aria-hidden="true"></div>
-        <div class="scene-border layer" style={phaseStyle(PHASES.frame)} aria-hidden="true"></div>
 
         <header class="scene-head layer" style={phaseStyle(PHASES.title)}>
           <h3 id={titleId}>{d.title}</h3>
@@ -353,7 +355,7 @@ const at = (x: number, v: number) => `--x:${x.toFixed(2)};--t:${v}`;
   @property --scene-p {
     syntax: '<number>';
     inherits: true;
-    initial-value: 0.62;
+    initial-value: 1;
   }
 
   /* Progresso do zoom (0 = eixo cheio, 1 = platô) e a base do eixo y que sai dele. */
@@ -382,22 +384,29 @@ const at = (x: number, v: number) => `--x:${x.toFixed(2)};--t:${v}`;
     --field: color-mix(in srgb, var(--accent) var(--field-mix), var(--bg));
     --grid-minor: color-mix(in srgb, var(--accent) var(--grid-minor-mix), var(--bg));
     --grid-major: color-mix(in srgb, var(--accent) var(--grid-major-mix), var(--bg));
+    /*
+     * Tela cheia: a cena sai da coluna de texto e ocupa a largura do <main>
+     * (um contêiner de inline-size em Home.astro), que é a da tela sem a
+     * barra de rolagem. `100vw` contaria a barra e criaria rolagem lateral.
+     */
+    width: 100cqi;
+    margin-inline: calc(50% - 50cqi);
     margin-bottom: 1.25rem;
   }
 
-  /* Rampa de cada camada: sobe em [a, b], desce em [c, d]. */
+  /*
+   * Rampa de cada camada: sobe em [a, b] e fica (a cena não se desfaz). A
+   * rampa crua vira `--v` por smoothstep, como `ease()` em scene-timeline.ts:
+   * cada passo começa e termina devagar, sem salto entre os atos.
+   */
   .layer {
-    --v: min(
-      clamp(0, (var(--scene-p) - var(--a)) / (var(--b) - var(--a)), 1),
-      clamp(0, (var(--d) - var(--scene-p)) / (var(--d) - var(--c)), 1)
-    );
+    --ramp: clamp(0, (var(--scene-p) - var(--a)) / (var(--b) - var(--a)), 1);
+    --v: calc(var(--ramp) * var(--ramp) * (3 - 2 * var(--ramp)));
   }
 
   .scene-frame {
-    --z: min(
-      clamp(0, (var(--scene-p) - var(--za)) / (var(--zb) - var(--za)), 1),
-      clamp(0, (var(--zd) - var(--scene-p)) / (var(--zd) - var(--zc)), 1)
-    );
+    --zramp: clamp(0, (var(--scene-p) - var(--za)) / (var(--zb) - var(--za)), 1);
+    --z: calc(var(--zramp) * var(--zramp) * (3 - 2 * var(--zramp)));
     --ymin: calc(1 - pow(var(--zoom-base), var(--z)));
   }
 
@@ -415,7 +424,8 @@ const at = (x: number, v: number) => `--x:${x.toFixed(2)};--t:${v}`;
     position: relative;
     display: grid;
     grid-template-columns: 1.1rem 2.7rem minmax(0, 1fr) 1.25rem;
-    grid-template-rows: auto clamp(14rem, 42svh, 24rem) 1.5rem 1.1rem auto auto;
+    /* A tela inteira é o gráfico: a sobra de altura vai para o traçado. */
+    grid-template-rows: auto minmax(clamp(14rem, 42svh, 24rem), 1fr) 1.5rem 1.1rem auto auto;
     grid-template-areas:
       'head head head head'
       'ylab yax plot .'
@@ -425,6 +435,7 @@ const at = (x: number, v: number) => `--x:${x.toFixed(2)};--t:${v}`;
       'body body body body';
     --row-gap: 0.6rem;
     row-gap: var(--row-gap);
+    min-height: 100svh;
     padding: var(--pad);
     overflow: hidden;
     isolation: isolate;
@@ -472,15 +483,6 @@ const at = (x: number, v: number) => `--x:${x.toFixed(2)};--t:${v}`;
     margin: calc(-1 * var(--row-gap)) calc(-1 * var(--pad)) calc(-1 * var(--pad));
     background: var(--bg);
     z-index: 1;
-  }
-
-  .scene-border {
-    position: absolute;
-    inset: 0;
-    z-index: 6;
-    border: 1px solid var(--rule);
-    opacity: var(--v);
-    pointer-events: none;
   }
 
   /* O zoom: uma escala vertical a partir do topo (valor 1,00), igual para todos os traços. */
@@ -1030,7 +1032,7 @@ const at = (x: number, v: number) => `--x:${x.toFixed(2)};--t:${v}`;
 
   @media (min-width: 54.0625rem) and (min-height: 46rem) {
     .scene-frame {
-      height: min(52rem, calc(100svh - 2rem));
+      height: 100svh;
       grid-template-rows: auto minmax(0, 1fr) 1.5rem 1.1rem auto;
       grid-template-areas:
         'head head head head'
@@ -1126,21 +1128,26 @@ const at = (x: number, v: number) => `--x:${x.toFixed(2)};--t:${v}`;
 
   /*
    * Com timeline de rolagem e sem pedido de movimento reduzido, a cena prende e
-   * anima — desde que a moldura caiba inteira na altura da tela. Em tela baixa
+   * anima — desde que o gráfico caiba inteiro na altura da tela. Em tela baixa
    * ela fica parada, no estado montado, em vez de cortar texto.
+   *
+   * Orçamento de rolagem (`SCROLL` em scene-timeline.ts): o progresso começa
+   * com o topo do trilho a 40 % da tela (`entry 60%`) e termina quando o
+   * trilho de 200svh solta a tela (`contain 100%`): 40 + 100 = 140svh. No fim,
+   * a cena sai rolando montada; não há trecho de desmontagem.
    */
   @media (prefers-reduced-motion: no-preference) and (min-width: 54.0625rem) and (min-height: 36rem),
     (prefers-reduced-motion: no-preference) and (max-width: 54rem) and (min-height: 50rem) {
     @supports (animation-timeline: view()) {
       .scene-track {
-        height: 500svh;
+        height: calc(var(--track-svh) * 1svh);
         /* Longhands de propósito: o minificador funde o atalho com a
            timeline e reescreve `contain 100%` como `contain 0%`. */
         animation-name: scene-progress;
         animation-timing-function: linear;
         animation-fill-mode: both;
         animation-timeline: view();
-        animation-range-start: entry 40%;
+        animation-range-start: entry 60%;
         animation-range-end: contain 100%;
       }
 
@@ -1148,7 +1155,6 @@ const at = (x: number, v: number) => `--x:${x.toFixed(2)};--t:${v}`;
         position: sticky;
         top: 0;
         height: 100svh;
-        padding-block: 1rem;
       }
 
       .scene-frame {
