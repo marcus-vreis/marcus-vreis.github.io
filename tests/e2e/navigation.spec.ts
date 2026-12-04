@@ -49,19 +49,21 @@ test('a pesquisa de mestrado e as publicações ficam no Sobre, com links direto
   await expect(page.locator('.stat-release-project')).toHaveText('VisionForge');
 });
 
+// O endereço do projeto é a home com o painel aberto (spec §7.2).
 test('uma ficha do índice leva à especificação técnica do projeto', async ({ page }) => {
   await page.goto('/');
   await page.locator('#projetos a[data-slug="custody-watch"]').click();
   await expect(page).toHaveURL(/\/projeto\/custody-watch\/?$/);
-  await expect(page.locator('h1')).toHaveText('custody-watch');
-  await expect(page.locator('.schematic svg')).toHaveCount(1);
+  const panel = page.locator('dialog[data-project-panel="custody-watch"]');
+  await expect(panel.getByRole('heading', { level: 2 })).toHaveText('custody-watch');
+  await expect(panel.locator('.schematic svg')).toHaveCount(1);
 });
 
 test('o seletor de idioma preserva o projeto aberto', async ({ page }) => {
   await page.goto('/projeto/uda-ovd');
-  await page.getByRole('link', { name: 'English' }).click();
+  await page.locator('dialog[open]').getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/project\/uda-ovd\/?$/);
-  await page.getByRole('link', { name: 'Português' }).click();
+  await page.locator('dialog[open]').getByRole('link', { name: 'Português' }).click();
   await expect(page).toHaveURL(/\/projeto\/uda-ovd\/?$/);
 });
 

@@ -3,6 +3,8 @@ import { getCollection } from 'astro:content';
 import Hero from './Hero.astro';
 import ProjectIndex from './ProjectIndex.astro';
 import About, { type ResearchItem } from './About.astro';
+import LocaleToggle from './LocaleToggle.astro';
+import ProjectPanel from './ProjectPanel.astro';
 import { snapshot } from '../lib/github/load';
 import { buildIndexRows } from '../lib/index-rows';
 import { assertParity } from '../lib/parity';
@@ -12,10 +14,21 @@ import { UI, type CharacterId } from '../lib/ui-strings';
 
 interface Props {
   locale: Locale;
+  /**
+   * Projeto aberto pelo endereço (`/projeto/<slug>`, spec §7.2): a mesma home,
+   * com o painel desse projeto já aberto.
+   */
+  openSlug?: string;
 }
 
-const { locale } = Astro.props;
+const { locale, openSlug } = Astro.props;
 const all = await getCollection('projects');
+const openEntry = openSlug
+  ? entriesFor(all, locale).find((e) => slugOf(e.id) === openSlug)
+  : undefined;
+if (openSlug && !openEntry) throw new Error(`projeto sem conteúdo: ${openSlug}`);
+const homeHref = buildPath({ kind: 'home' }, locale);
+const pathname = Astro.url.pathname;
 
 // Quebra o build se faltar tradução dos dois lados.
 assertParity(
@@ -54,9 +67,25 @@ const research: ResearchItem[] = entriesFor(all, locale)
 const t = UI[locale];
 ---
 
+{openEntry && openSlug && (
+  <ProjectPanel
+    entry={openEntry}
+    locale={locale}
+    id={`panel-${openSlug}`}
+    headingId={`panel-${openSlug}-title`}
+    nav
+    open
+    data-project-panel={openSlug}
+    data-home={homeHref}
+    data-path={buildPath({ kind: 'project', slug: openSlug }, locale)}
+  >
+    <a slot="topbar" class="back" href={homeHref} data-panel-close>← {t.backLabel}</a>
+    <LocaleToggle slot="topbar" current={locale} pathname={pathname} />
+  </ProjectPanel>
+)}
 <Hero
   locale={locale}
-  pathname={Astro.url.pathname}
+  pathname={openEntry ? homeHref : pathname}
   snapshotDate={snapshotDate}
   totalCommits90d={totalCommits90d}
   activeCount={activeCount}
@@ -69,3 +98,16 @@ const t = UI[locale];
   <ProjectIndex rows={rows} heading={t.projectsHeading} locale={locale} />
   <About locale={locale} research={research} />
 </main>
+
+<style>
+  .back {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.8125rem;
+  }
+
+  .back:hover,
+  .back:focus-visible {
+    color: var(--accent);
+  }
+</style>

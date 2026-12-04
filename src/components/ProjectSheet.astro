@@ -1,9 +1,9 @@
 ---
 /**
  * Ficha técnica de um projeto: cabeçalho, metadados, esquemático, capa, texto
- * e captura de detalhe. Usada pela página do projeto (`ProjectDetail`) e pelo
- * detalhe que abre de dentro da cena (`ProjectScene`), para que as duas mostrem
- * a mesma coisa. A barra do topo vem de quem usa (slot `topbar`).
+ * e captura de detalhe. Mostrada no painel do projeto (`ProjectPanel`), que
+ * abre pelo endereço `/projeto/<slug>` e de dentro da cena (`ProjectScene`):
+ * os dois mostram a mesma coisa. A barra do topo vem de quem usa (slot `topbar`).
  */
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';

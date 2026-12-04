@@ -81,7 +81,10 @@ test.describe('sem JavaScript', () => {
     await expect(more).toHaveAccessibleName(/Saber mais sobre o VisionForge/);
     await more.click();
     await expect(page).toHaveURL(/\/projeto\/visionforge$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'VisionForge' })).toBeVisible();
+    // O endereço é a home com o painel do projeto aberto no fluxo (spec §7.2).
+    await expect(
+      page.locator('dialog[data-project-panel="visionforge"]').getByRole('heading', { level: 2, name: 'VisionForge' }),
+    ).toBeVisible();
   });
 });
 
