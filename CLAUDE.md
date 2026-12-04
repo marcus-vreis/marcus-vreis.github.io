@@ -20,7 +20,7 @@ respeita o que segue — são decisões deliberadas, não acidentes de implement
   acento por projeto no frontmatter do MDX (`accent`, `accentLight`). Nunca
   hardcode um hex em CSS ou SVG de componente.
 - **Todo acento precisa de `accent` (escuro) e `accentLight` (claro), e os dois
-  precisam passar WCAG AA (4.5:1)** contra o fundo do modo correspondente.
+  precisam passar WCAG AA (4.5:1)** contra o fundo do modo correspondente, o cartão e a pílula do próprio acento (ver `docs/QUALITY.md`).
   `tests/unit/project-accents.test.ts` cobre isso lendo os MDX de verdade — não
   mantenha uma lista paralela.
 - **Paridade PT/EN é imposta no build.** `src/lib/parity.ts` quebra o build se

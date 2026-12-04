@@ -2,7 +2,28 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { contrastRatio } from '../../src/lib/contrast';
-import { PALETTE } from '../../src/lib/tokens';
+import { PALETTE, type Mode } from '../../src/lib/tokens';
+
+/** `color-mix(in srgb, a p%, b)` em hex, canal a canal. */
+function mixHex(a: string, p: number, b: string): string {
+  const ch = (hex: string, i: number) => Number.parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  return (
+    '#' +
+    [0, 1, 2]
+      .map((i) => Math.round(ch(a, i) * p + ch(b, i) * (1 - p)).toString(16).padStart(2, '0'))
+      .join('')
+  );
+}
+
+/**
+ * Superfícies onde o texto de acento de fato aparece: o fundo, o cartão (fg a 4% sobre o
+ * fundo, como no índice e nas barras de esquemático) e a pílula do próprio acento (acento a
+ * 12% sobre o fundo). O axe mede contra elas; medir só contra o fundo deixava passar 4,0:1.
+ */
+function surfacesFor(accent: string, mode: Mode): string[] {
+  const { bg, fg } = PALETTE[mode];
+  return [bg, mixHex(fg, 0.04, bg), mixHex(accent, 0.12, bg)];
+}
 
 // Os acentos vivem no frontmatter dos MDX, não em TypeScript. Este teste lê
 // os arquivos de verdade em vez de uma lista hardcoded, para nunca divergir
@@ -94,6 +115,20 @@ describe('acentos por projeto atingem AA nos dois modos', () => {
           `${relPath}: accentLight ${accentLight} sobre ${PALETTE.light.bg} (light bg) = ${ratio.toFixed(2)}:1, abaixo do mínimo AA de 4.5:1`,
         ).toBeGreaterThanOrEqual(4.5);
       });
+    }
+  }
+
+  for (const locale of LOCALES) {
+    for (const slug of listSlugs(locale)) {
+      const { accent, accentLight } = readAccents(join(PROJECTS_DIR, locale, `${slug}.mdx`));
+      for (const [mode, color] of [['dark', accent], ['light', accentLight]] as const) {
+        it(`${locale}/${slug}: acento do modo ${mode} atinge 4.5:1 também sobre cartão e pílula`, () => {
+          for (const surface of surfacesFor(color, mode)) {
+            const ratio = contrastRatio(color, surface);
+            expect(ratio, `${color} sobre ${surface} = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+          }
+        });
+      }
     }
   }
 
