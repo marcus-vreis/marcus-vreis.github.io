@@ -241,6 +241,8 @@ export interface UiStrings {
   navResearch: string;
   navPublications: string;
   navAbout: string;
+  /** Nome de cada idioma no próprio idioma (endônimo), igual em PT e EN. */
+  localeNames: Record<Locale, string>;
   heroBadge: string;
   heroAffiliation: string;
   telemetryHeading: string;
@@ -649,6 +651,7 @@ export const UI: Record<Locale, UiStrings> = {
     navResearch: 'Pesquisa',
     navPublications: 'Publicações',
     navAbout: 'Currículo',
+    localeNames: { pt: 'Português', en: 'English' },
     heroBadge: 'MARCUS VINICIUS DINIZ DOS REIS // PORTFÓLIO & PESQUISA',
     heroAffiliation: 'UFSCar M.Sc. (RA 847647) · Pix Force · UFV B.Sc.',
     telemetryHeading: 'Atividade nos Repositórios',
@@ -1289,6 +1292,7 @@ export const UI: Record<Locale, UiStrings> = {
     navResearch: 'Research',
     navPublications: 'Publications',
     navAbout: 'CV',
+    localeNames: { pt: 'Português', en: 'English' },
     heroBadge: 'MARCUS VINICIUS DINIZ DOS REIS // PORTFOLIO & RESEARCH',
     heroAffiliation: 'UFSCar M.Sc. (RA 847647) · Pix Force · UFV B.Sc.',
     telemetryHeading: 'Repository Activity',
