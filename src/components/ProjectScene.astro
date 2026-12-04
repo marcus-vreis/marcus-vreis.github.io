@@ -16,7 +16,7 @@
  * (spec §7: `pushState`, `popstate`, foco no título e de volta no controle).
  */
 import { getCollection } from 'astro:content';
-import ProjectSheet from './ProjectSheet.astro';
+import ProjectPanel from './ProjectPanel.astro';
 import data from '../data/visionforge-replicates.json';
 import { buildPath, type Locale } from '../lib/i18n';
 import { entriesFor, slugOf } from '../lib/projects';
@@ -248,13 +248,11 @@ const at = (x: number, v: number) => `--x:${x.toFixed(2)};--t:${v}`;
   </div>
 </article>
 
-<dialog class="scene-detail" id={detailId} aria-labelledby={detailTitleId} data-scene-detail={slug}>
-  <ProjectSheet entry={entry} locale={locale} headingLevel="h2" headingId={detailTitleId} nav={false}>
-    <button slot="topbar" type="button" class="detail-close tabular" data-detail-close>
-      ← {s.closeLabel}
-    </button>
-  </ProjectSheet>
-</dialog>
+<ProjectPanel entry={entry} locale={locale} id={detailId} headingId={detailTitleId} data-scene-detail={slug}>
+  <button slot="topbar" type="button" class="detail-close tabular" data-detail-close>
+    ← {s.closeLabel}
+  </button>
+</ProjectPanel>
 
 <script>
   import { originAt } from '../lib/panel/flip';
@@ -989,26 +987,6 @@ const at = (x: number, v: number) => `--x:${x.toFixed(2)};--t:${v}`;
   }
 
   /* --- Detalhe aberto de dentro da cena ----------------------------------------- */
-
-  .scene-detail {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-height: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: var(--bg);
-    color: var(--fg);
-    overflow: auto;
-    overscroll-behavior: contain;
-  }
-
-  .scene-detail::backdrop {
-    background: transparent;
-  }
 
   .detail-close {
     font: inherit;

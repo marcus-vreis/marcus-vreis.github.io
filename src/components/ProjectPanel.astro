@@ -1,0 +1,133 @@
+---
+/**
+ * Painel de um projeto (spec §7): um <dialog> de tela cheia com a ficha
+ * técnica (`ProjectSheet`). A barra do topo vem de quem usa (slot `topbar`).
+ *
+ * Dois usos. A cena abre o painel por cima da home, com a própria animação.
+ * E `/projeto/<slug>` é a mesma home com o painel já aberto (§7.2): sem
+ * JavaScript ele chega renderizado aberto no fluxo, no topo da página, com o
+ * link de volta para o início; com JavaScript vira modal, o fechar leva ao
+ * início pelo histórico e o `popstate` reabre. Só esse segundo uso leva
+ * `data-project-panel` e é tratado pelo script abaixo.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import type { CollectionEntry } from 'astro:content';
+import ProjectSheet from './ProjectSheet.astro';
+import type { Locale } from '../lib/i18n';
+
+interface Props extends Omit<HTMLAttributes<'dialog'>, 'class'> {
+  entry: CollectionEntry<'projects'>;
+  locale: Locale;
+  headingId: string;
+  /** Navegação para o projeto anterior e o próximo. */
+  nav?: boolean;
+}
+
+const { entry, locale, headingId, nav = false, ...attrs } = Astro.props;
+---
+
+<dialog class="panel" aria-labelledby={headingId} {...attrs}>
+  <ProjectSheet entry={entry} locale={locale} headingLevel="h2" headingId={headingId} nav={nav}>
+    <Fragment slot="topbar"><slot name="topbar" /></Fragment>
+  </ProjectSheet>
+</dialog>
+
+<script>
+  import { isPanelState, panelState, returnLinkSelectors } from '../lib/panel/address';
+
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[data-project-panel]')) {
+    const slug = dialog.dataset.projectPanel ?? '';
+    const home = dialog.dataset.home ?? '/';
+    const path = dialog.dataset.path ?? location.pathname;
+    const title = dialog.querySelector<HTMLElement>('[tabindex="-1"]');
+    let closing = false;
+
+    const returnFocus = () => {
+      for (const selector of returnLinkSelectors(slug, path)) {
+        const link = document.querySelector<HTMLElement>(selector);
+        if (link) return link.focus();
+      }
+    };
+
+    const open = () => {
+      if (dialog.open) return;
+      dialog.scrollTop = 0;
+      dialog.showModal();
+      title?.focus({ preventScroll: true });
+    };
+
+    const close = () => {
+      if (!dialog.open) return;
+      closing = true;
+      dialog.close();
+      closing = false;
+      returnFocus();
+    };
+
+    // Sai do endereço do projeto para o início, sem recarregar; o voltar reabre.
+    const leave = () => {
+      if (isPanelState(history.state, slug)) history.pushState(null, '', home);
+    };
+    const requestClose = () => {
+      leave();
+      close();
+    };
+
+    // Chegou aberto no fluxo (sem JS seria o estado final): vira modal.
+    history.replaceState(panelState(slug), '', location.href);
+    if (dialog.open) dialog.close();
+    open();
+
+    dialog.querySelector('[data-panel-close]')?.addEventListener('click', (event) => {
+      const e = event as MouseEvent;
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      event.preventDefault();
+      requestClose();
+    });
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      requestClose();
+    });
+    // O navegador pode fechar o modal sem `cancel` (Esc repetido); o `close`
+    // da troca para modal, acima, chega com o painel já aberto e é ignorado.
+    dialog.addEventListener('close', () => {
+      if (closing || dialog.open) return;
+      leave();
+      returnFocus();
+    });
+    addEventListener('popstate', () => {
+      if (isPanelState(history.state, slug)) open();
+      else close();
+    });
+  }
+</script>
+
+<style>
+  .panel {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: 100%;
+    max-width: none;
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  /* Sem JavaScript, o painel aberto ocupa o topo da página, no fluxo. */
+  .panel[open]:not(:modal) {
+    position: static;
+  }
+
+  .panel:modal {
+    position: fixed;
+    inset: 0;
+    height: 100%;
+    max-height: none;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .panel::backdrop {
+    background: transparent;
+  }
+</style>
