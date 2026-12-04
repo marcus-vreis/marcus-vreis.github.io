@@ -11,10 +11,12 @@
 // `history` de cada run.json, uma entrada por época) e
 // research/seed_variance/results/<dataset>__<modelo>.json (agregado de teste
 // calculado pelo próprio VisionForge). O commit gravado é o último que tocou
-// esses arquivos.
+// esses arquivos. O git é chamado pelo caminho absoluto resolvido em
+// scripts/resolve-git.mjs (GIT_EXECUTABLE, ou a primeira entrada absoluta do PATH).
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
+import { resolveGit } from './resolve-git.mjs';
 
 const arg = process.env.VISIONFORGE_DIR;
 if (!arg) {
@@ -53,7 +55,8 @@ const seeds = runFiles.map((file, i) => {
 const results = JSON.parse(readInside(RESULTS));
 const acc = results.variants.baseline.aggregates.accuracy;
 
-const commit = execFileSync('git', ['log', '-1', '--format=%H', '--', ...runFiles, RESULTS], {
+const GIT = resolveGit();
+const commit = execFileSync(GIT, ['log', '-1', '--format=%H', '--', ...runFiles, RESULTS], {
   cwd: ROOT,
   encoding: 'utf8',
 }).trim();
