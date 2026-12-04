@@ -29,7 +29,7 @@ export const PALETTE: Record<Mode, Palette> = {
     fg: '#14161A',
     muted: '#5E5B55',
     // Âmbar escurecido: o #F0A33C do modo escuro só atinge 1,88 sobre papel.
-    accent: '#9A5B00',
+    accent: '#905500',
     rule: '#D6D2C8',
   },
 };
