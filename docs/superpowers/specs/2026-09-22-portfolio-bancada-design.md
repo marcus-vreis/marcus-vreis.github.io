@@ -257,6 +257,39 @@ o clique é interceptado e vira a sequência da §7.1. **Sem JavaScript**, o lin
 segue normalmente e chega com o `<dialog>` renderizado aberto no fluxo e um link
 de volta para `/`.
 
+### 7.4 Cenas de projeto
+
+Na seção de projetos, um projeto pode ter uma **cena dirigida pela rolagem**
+(`ProjectScene.astro`, roteiro em `src/lib/scene-timeline.ts`): a tela vira o
+dado real do projeto enquanto se rola, e o "Saber mais" da cena abre o mesmo
+painel da §7.1. A primeira é a do VisionForge (curvas de validação de 10 seeds);
+custody-watch, VampireAI e OVD seguem o mesmo molde.
+
+**Decisão do dono, 2026-12-04**, depois de testar a cena do VisionForge no ar.
+Vale para todas as cenas:
+
+- **Tela cheia.** A cena ocupa o viewport inteiro, em largura e altura, no
+  desktop e no celular. Não há moldura nem caixa centrada: o gráfico (eixos,
+  curva, campo de cor) é a própria tela, e título, texto, número e links ficam
+  sobre ele, com contraste AA.
+- **Não se desfaz ao sair.** Montada, a cena fica montada: a rolagem segue
+  direto para o próximo projeto e a cena sai rolando no estado final. Não há
+  trecho de desmontagem. Rolando para cima, o progresso volta junto com a
+  rolagem.
+- **Orçamento de rolagem curto.** O trilho tem **200svh** (uma tela presa), e o
+  progresso vai de 0 a 1 em **140svh**: começa com o topo do trilho a 40 % da
+  tela (`entry 60%`), quando título e eixos entram, e termina quando o trilho
+  solta a tela. O traçado só começa com a cena presa. A cena anterior consumia
+  460svh (60 de entrada + 400 presa, dos quais cerca de 130 para se desfazer);
+  140 é menos de um terço disso e cerca de metade do trecho que ela levava só
+  para se montar (≈ 285svh).
+- **Avanço suave.** Cada camada entra numa rampa com smoothstep (começa e
+  termina devagar), e os atos se emendam sem intervalo morto.
+
+Continua valendo: sem suporte a `animation-timeline: view()` (Firefox), sob
+`prefers-reduced-motion` ou sem JavaScript, a cena aparece parada no estado
+final; a animação é só CSS, sem custo de JavaScript.
+
 ## 8. Arquitetura
 
 ### 8.1 Abordagem
