@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { scrollToProgress } from '../../scripts/scene-scroll.mjs';
 
 // Spec §9: a meta de acessibilidade é 100. O axe é a mesma engine do Lighthouse, mas roda
 // aqui, no e2e, sem serviço externo. Qualquer violação reprova.
@@ -25,6 +26,21 @@ for (const scheme of ['light', 'dark'] as const) {
       test(`${name} não tem violações de acessibilidade`, async ({ page }) => {
         await page.goto(path);
         expect(await violations(page)).toEqual([]);
+      });
+    }
+
+    // Ao carregar, as cenas ainda não entraram (opacidade 0) e o axe pula o texto
+    // delas; aqui cada uma é medida montada, no fim do trilho.
+    for (const slug of ['visionforge', 'custody-watch']) {
+      test(`cena ${slug} montada não tem violações de acessibilidade`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'no-preference' });
+        await page.goto('/');
+        await scrollToProgress(page, 1, slug);
+        const { violations: found } = await new AxeBuilder({ page })
+          .include(`[data-scene="${slug}"]`)
+          .withTags(TAGS)
+          .analyze();
+        expect(found.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target.join(' ')) }))).toEqual([]);
       });
     }
 

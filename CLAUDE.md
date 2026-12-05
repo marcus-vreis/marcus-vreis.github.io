@@ -46,7 +46,10 @@ respeita o que segue — são decisões deliberadas, não acidentes de implement
   Decisão do dono em 2026-12-04 (spec `2026-09-22-portfolio-bancada-design.md`,
   §7.4): a cena ocupa o viewport inteiro, sem moldura; montada, a rolagem segue
   direto para o próximo conteúdo; o trilho tem 200svh e o progresso consome
-  140svh (`SCROLL` em `src/lib/scene-timeline.ts`). Toda cena nova segue isso.
+  140svh (`SCROLL` em `src/lib/scene-timeline.ts`). Toda cena nova segue isso,
+  sobre a casca comum (`src/components/scene/SceneShell.astro`), com o roteiro
+  em `src/lib/scenes/<slug>.ts` e todo número tirado de arquivo versionado do
+  projeto por script, com repo@commit na legenda e teste contra a fonte.
 - **JavaScript é aprimoramento progressivo.** O site é completo e navegável sem
   ele (abas de costuras no hero e filtros de estado no índice degradam para HTML
   semântico), e o teto é de 70 kB de JS minificado no total.

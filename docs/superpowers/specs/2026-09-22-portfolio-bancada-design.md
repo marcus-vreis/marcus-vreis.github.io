@@ -260,7 +260,8 @@ de volta para `/`.
 ### 7.4 Cenas de projeto
 
 Na seção de projetos, um projeto pode ter uma **cena dirigida pela rolagem**
-(`ProjectScene.astro`, roteiro em `src/lib/scene-timeline.ts`): a tela vira o
+(`ProjectScene.astro` sobre `scene/SceneShell.astro`, motor em
+`src/lib/scene-timeline.ts`, roteiro em `src/lib/scenes/<slug>.ts`): a tela vira o
 dado real do projeto enquanto se rola, e o "Saber mais" da cena abre o mesmo
 painel da §7.1. A primeira é a do VisionForge (curvas de validação de 10 seeds);
 custody-watch, VampireAI e OVD seguem o mesmo molde.
@@ -289,6 +290,43 @@ Vale para todas as cenas:
 Continua valendo: sem suporte a `animation-timeline: view()` (Firefox), sob
 `prefers-reduced-motion` ou sem JavaScript, a cena aparece parada no estado
 final; a animação é só CSS, sem custo de JavaScript.
+
+**Segunda cena: custody-watch (2026-12-04).** O dado é a ablação por princípio
+que o dono aprovou para divulgação (seção "Ablation by principle" do README do
+custody-watch e "Ablation by principle: three findings" do
+`EVALUATION_HISTORY.md`): as 12 células da tabela do README no balde do próprio
+princípio, a 10 fps (`sem_p1`, `sem_p2`, `sem_p3_no_raio` × sem ruído, leve,
+moderado, forte), tiradas de `validation/cenarios-ablacao-2026-12-03.json` por
+`scripts/extract-custody-watch-ablation.mjs`, sem arredondar. A forma é um
+gráfico de halteres que ocupa a tela: uma linha por princípio e nível de ruído,
+taxa de acerto no eixo x; o anel é o sistema completo, o ponto é a variante, e
+a barra entre eles é a queda, com o valor e o IC 95 % pareado à direita (sem
+ruído há uma execução e a cena diz "sem IC"). A rolagem primeiro põe o sistema
+completo em cada linha e depois, linha a linha, desliga o princípio: o ponto
+desliza do sistema até a taxa da variante. O extrator também copia as 24 linhas
+da tabela do README, e `tests/unit/ablation.test.ts` refaz cada linha a partir
+do dado da cena e exige que bata, caractere a caractere, com a publicada.
+
+O que ficou comum às cenas (para a terceira não duplicar nada):
+
+- `src/lib/scene-timeline.ts` é só o motor: orçamento de rolagem (`SCROLL`,
+  `PIN_AT`), rampa (`ease`, `visibility`, `phaseStyle`), cascata genérica
+  (`cascade`, que a das seeds do VisionForge passou a usar) e as misturas do
+  campo de cor. O roteiro de cada cena mora em `src/lib/scenes/<slug>.ts`.
+- `src/components/scene/SceneShell.astro`: trilho, tela presa, detalhe aberto
+  pelo "Saber mais" (com o script do `<dialog>`, que amplia a partir de
+  `[data-scene-origin]`) e todo o estilo comum, global sob `:where(.scene)` para
+  que o estilo com escopo de cada cena sempre prevaleça. Cada cena escreve só a
+  própria `.scene-frame` (grade e gráfico) no slot.
+- `SceneHead`, `SceneFoot` (legenda em slot, descrição para leitor de tela e
+  fonte como repo@commit) e `SceneCopy` (texto, links sem endereço repetido e
+  "Saber mais"). `ProjectScene.astro` só escolhe a cena pelo slug.
+- Textos: `SceneStrings` (comum) e um tipo por cena em `ui-strings.ts`;
+  `scripts/scene-scroll.mjs` e `scripts/scene-shots.mjs` recebem o slug
+  (`SHOTS_SCENE`).
+
+A cena do VisionForge não mudou de aparência: as capturas de antes e depois da
+generalização são idênticas pixel a pixel (Chromium, desktop e celular).
 
 ## 8. Arquitetura
 

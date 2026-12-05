@@ -75,6 +75,15 @@ test('o índice é percorrível por teclado', async ({ page, browserName }) => {
   const rows = page.locator('#projetos a[data-slug]');
   await rows.first().focus();
   await expect(rows.first()).toBeFocused();
+  // A segunda ficha tem uma cena antes dela, no mesmo item: o Tab passa pelos
+  // links e pelo "Saber mais" da cena, na ordem, e chega à ficha.
+  const sceneControls = page.locator('#projetos [data-scene="custody-watch"] a');
+  const count = await sceneControls.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i++) {
+    await page.keyboard.press('Tab');
+    await expect(sceneControls.nth(i)).toBeFocused();
+  }
   await page.keyboard.press('Tab');
   await expect(rows.nth(1)).toBeFocused();
 });

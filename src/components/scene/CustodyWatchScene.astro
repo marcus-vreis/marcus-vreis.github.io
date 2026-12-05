@@ -1,0 +1,542 @@
+---
+/**
+ * Cena do custody-watch na seção de projetos: a ablação por princípio, dirigida
+ * pela rolagem. Os números são as células da tabela "Ablation by principle" do
+ * README do custody-watch (10 fps, balde do próprio princípio), extraídas por
+ * `scripts/extract-custody-watch-ablation.mjs`.
+ *
+ * Um gráfico de halteres que ocupa a tela: uma linha por princípio desligado
+ * e nível de ruído, taxa de acerto no eixo x. Primeiro aparece o sistema
+ * completo (anel) em cada linha; depois, de cima para baixo, o ponto da
+ * variante desliza do sistema até a taxa dela e deixa a queda desenhada, com
+ * o valor e o IC 95 % pareado à direita. Roteiro em
+ * `src/lib/scenes/custody-watch.ts`; trilho, tela presa, detalhe e o estilo
+ * comum vêm de `SceneShell.astro`.
+ */
+import SceneCopy from './SceneCopy.astro';
+import SceneFoot from './SceneFoot.astro';
+import SceneHead from './SceneHead.astro';
+import SceneShell from './SceneShell.astro';
+import data from '../../data/custody-watch-ablation.json';
+import { formatCi, formatters, principleGroups, type AblationData } from '../../lib/ablation';
+import type { Locale } from '../../lib/i18n';
+import { loadScene } from '../../lib/scene-entry';
+import { phaseStyle } from '../../lib/scene-timeline';
+import { fill } from '../../lib/scene-text';
+import { PHASES, X_TICKS, dropPhase } from '../../lib/scenes/custody-watch';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const slug = 'custody-watch';
+const { entry, strings: s, links, moreHref, ids } = await loadScene(slug, locale);
+const d = entry.data;
+
+const ablation = data as AblationData;
+const bench = ablation.benchmark;
+const groups = principleGroups(ablation);
+const rowCount = groups.reduce((sum, g) => sum + g.rows.length, 0);
+
+const tag = locale === 'pt' ? 'pt-BR' : 'en-US';
+const sep = locale === 'pt' ? ';' : ',';
+const { rate, signed } = formatters(tag);
+const tick = new Intl.NumberFormat(tag, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+type Principle = keyof typeof s.principles;
+type NoiseKey = keyof typeof s.noise;
+const principleText = (p: string) => s.principles[p as Principle];
+const noiseText = (n: string) => s.noise[n as NoiseKey];
+
+// Linhas da grade do gráfico: 1 é o cabeçalho das colunas; cada grupo tem a
+// linha do título e uma por nível de ruído. As posições são explícitas porque
+// a trama vertical ocupa a coluna do gráfico em todas as linhas.
+let line = 1;
+let index = 0;
+const layout = groups.map((group) => {
+  line += 1;
+  const head = line;
+  const rows = group.rows.map((row) => {
+    line += 1;
+    const i = index++;
+    return { ...row, line, phase: dropPhase(i, rowCount), last: i === rowCount - 1 };
+  });
+  return { ...group, head, rows };
+});
+const templateRows = ['auto', ...groups.flatMap((g) => ['auto', ...g.rows.map(() => 'minmax(0, 1fr)')])].join(' ');
+
+const dropText = (row: (typeof layout)[number]['rows'][number]) => ({
+  drop: signed(row.drop),
+  ci: formatCi(row, signed, sep) ?? s.noCi,
+});
+
+const commit = data.source.commit;
+const sourceHref = `${data.source.repository}/blob/${commit}/${data.source.file}`;
+const caption = fill(s.caption, {
+  p1: bench.buckets.P1,
+  p2: bench.buckets.P2,
+  p3: bench.buckets.P3,
+  fps: bench.fps,
+  seeds: bench.seeds,
+});
+---
+
+<SceneShell slug={slug} locale={locale} entry={entry} ids={ids} closeLabel={s.closeLabel}>
+  <div class="scene-frame" data-scene-frame>
+    <div class="field layer" style={phaseStyle(PHASES.axes)} aria-hidden="true"></div>
+    <div class="floor" aria-hidden="true"></div>
+
+    <SceneHead
+      id={ids.title}
+      title={d.title}
+      code={fill(s.code, { fps: bench.fps })}
+      setup={fill(s.setup, { scenarios: bench.scenarios, seeds: bench.seeds })}
+      phase={PHASES.title}
+      setupPhase={PHASES.axes}
+    />
+
+    <div class="chart tabular" style={`grid-template-rows:${templateRows}`} aria-hidden="true">
+      <span class="col-head col-noise layer" style={phaseStyle(PHASES.axes)}>{s.noiseLabel}</span>
+      <span class="col-head col-drop layer" style={phaseStyle(PHASES.axes)}>{s.dropLabel}</span>
+
+      <div class="grid layer" style={phaseStyle(PHASES.axes)}>
+        {X_TICKS.map((t) => <span class="gridline" style={`--t:${t}`}></span>)}
+        <span class="axis-line"></span>
+      </div>
+
+      {layout.map((group) => (
+        <>
+          <p class="group layer" style={`${phaseStyle(PHASES.axes)};grid-row:${group.head}`}>
+            <span class="group-name">
+              <strong>{group.principle}</strong> · {principleText(group.principle)}
+            </span>
+            <span class="group-meta">
+              <span class="group-variant">{group.variant} · </span>{fill(s.bucketLabel, { n: group.scenarios })}
+            </span>
+          </p>
+          {group.rows.map((row) => {
+            const text = dropText(row);
+            return (
+              <div
+                class="row layer"
+                style={`${phaseStyle(row.phase)};--sys:${row.system};--var:${row.variant};--line:${row.line}`}
+              >
+                <span class="row-label layer" style={phaseStyle(PHASES.axes)}>{noiseText(row.noise)}</span>
+                <span class="track">
+                  <span class="bar"></span>
+                  <span class="sys layer" style={phaseStyle(PHASES.system)}></span>
+                  <span class="var" data-scene-origin={row.last ? '' : undefined}></span>
+                </span>
+                <span class="value">
+                  <span class="drop">{text.drop}</span> <span class="ci">{text.ci}</span>
+                </span>
+              </div>
+            );
+          })}
+        </>
+      ))}
+    </div>
+
+    <div class="x-axis tabular layer" style={phaseStyle(PHASES.axes)} aria-hidden="true">
+      <div class="x-ticks">
+        {X_TICKS.map((t) => <span style={`--t:${t}`}>{tick.format(t)}</span>)}
+      </div>
+    </div>
+    <span class="x-label tabular layer" style={phaseStyle(PHASES.axes)} aria-hidden="true">{s.xLabel}</span>
+
+    <div class="visually-hidden">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{s.principleLabel}</th>
+            <th scope="col">{s.noiseLabel}</th>
+            <th scope="col">{s.legendSystem}</th>
+            <th scope="col">{s.legendVariant}</th>
+            <th scope="col">{s.dropLabel}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {layout.flatMap((group) =>
+            group.rows.map((row) => (
+              <tr>
+                <th scope="row">{group.principle} · {principleText(group.principle)} ({group.variant})</th>
+                <td>{noiseText(row.noise)}</td>
+                <td>{rate(row.system)}</td>
+                <td>{rate(row.variant)}</td>
+                <td>{dropText(row).drop} {dropText(row).ci}</td>
+              </tr>
+            )),
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <SceneFoot
+      id={ids.caption}
+      caption={caption}
+      sourceLabel={s.sourceLabel}
+      repo="marcus-vreis/custody-watch"
+      commit={commit}
+      href={sourceHref}
+      phase={PHASES.axes}
+    >
+      <span slot="legend" class="legend layer" style={phaseStyle(PHASES.legend)} aria-hidden="true">
+        <span class="legend-item"><span class="key key-sys"></span>{s.legendSystem}</span>
+        <span class="legend-item"><span class="key key-var"></span>{s.legendVariant}</span>
+        <span class="legend-item"><span class="key key-drop"></span>{s.legendDrop}</span>
+      </span>
+    </SceneFoot>
+
+    <div class="scene-content">
+      <SceneCopy
+        body={s.body}
+        links={links}
+        linksLabel={s.linksLabel}
+        moreHref={moreHref}
+        moreLabel={s.moreLabel}
+        moreContext={fill(s.moreContext, { title: d.title })}
+        detailId={ids.detail}
+        phase={PHASES.content}
+      />
+    </div>
+  </div>
+</SceneShell>
+
+<style>
+  .scene-frame {
+    --label-w: 6.25rem;
+    --value-w: 12.75rem;
+    --col-gap: 1.25rem;
+    --cols: var(--label-w) minmax(0, 1fr) var(--value-w);
+    grid-template-columns: minmax(0, 1fr);
+    /* A tela inteira é o gráfico: a sobra de altura vai para as linhas. */
+    grid-template-rows: auto minmax(clamp(20rem, 56svh, 34rem), 1fr) 1.5rem 1.1rem auto auto;
+    grid-template-areas:
+      'head'
+      'plot'
+      'xax'
+      'xlab'
+      'foot'
+      'body';
+  }
+
+  /* Do eixo x para baixo é o fundo da página: legenda, fonte e texto. */
+  .floor {
+    grid-row: 3 / -1;
+  }
+
+  /* --- O gráfico ----------------------------------------------------------------- */
+
+  .chart {
+    grid-area: plot;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: var(--cols);
+    column-gap: var(--col-gap);
+    min-height: 0;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    color: var(--fg);
+  }
+
+  .col-head {
+    grid-row: 1;
+    align-self: end;
+    padding-bottom: 0.2rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    opacity: var(--v);
+  }
+
+  .col-noise {
+    grid-column: 1;
+  }
+
+  .col-drop {
+    grid-column: 3;
+  }
+
+  /* Trama vertical nas marcas do eixo x e a linha do eixo, sob os halteres. */
+  .grid {
+    grid-column: 2;
+    grid-row: 2 / -1;
+    position: relative;
+    opacity: var(--v);
+  }
+
+  .gridline {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--t) * 100%);
+    border-left: 1px solid color-mix(in srgb, var(--rule) 80%, transparent);
+  }
+
+  .axis-line {
+    position: absolute;
+    inset: 0;
+    border-bottom: 1px solid var(--muted);
+    pointer-events: none;
+  }
+
+  .group {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 1rem;
+    padding-top: 0.55rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--rule) 80%, transparent);
+    opacity: var(--v);
+  }
+
+  .group strong {
+    font-weight: 600;
+  }
+
+  .group-meta {
+    font-size: 0.6875rem;
+    color: var(--muted);
+  }
+
+  /* Uma linha da tabela: as três células entram na grade do gráfico. */
+  .row {
+    display: contents;
+  }
+
+  .row-label,
+  .track,
+  .value {
+    grid-row: var(--line);
+  }
+
+  .row-label {
+    grid-column: 1;
+    align-self: center;
+    font-size: 0.6875rem;
+    color: var(--muted);
+    opacity: var(--v);
+  }
+
+  /* A posição do ponto da variante: sai do sistema e para na taxa dela. */
+  .track {
+    --cur: calc(var(--sys) + (var(--var) - var(--sys)) * var(--v));
+    grid-column: 2;
+    position: relative;
+    min-height: 0.9rem;
+  }
+
+  .sys,
+  .var,
+  .bar {
+    position: absolute;
+    top: 50%;
+  }
+
+  .bar {
+    left: calc(var(--cur) * 100%);
+    width: calc((var(--sys) - var(--cur)) * 100%);
+    height: 0.3rem;
+    transform: translateY(-50%);
+    background: color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+
+  .sys {
+    left: calc(var(--sys) * 100%);
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 1.5px solid var(--fg);
+    border-radius: 50%;
+    background: var(--bg);
+    transform: translate(-50%, -50%) scale(calc(0.4 + 0.6 * var(--v)));
+    opacity: var(--v);
+  }
+
+  .var {
+    left: calc(var(--cur) * 100%);
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--accent);
+    /* Halo fino: quando a variante empata com o sistema, o anel continua à vista. */
+    box-shadow: 0 0 0 1px var(--bg);
+    transform: translate(-50%, -50%);
+    /* Nasce sobre o anel do sistema assim que a queda da linha começa. */
+    opacity: clamp(0, var(--v) * 40, 1);
+  }
+
+  .value {
+    grid-column: 3;
+    align-self: center;
+    white-space: nowrap;
+    /* O número entra quando o ponto chega. */
+    opacity: clamp(0, (var(--v) - 0.6) * 2.5, 1);
+  }
+
+  .ci {
+    color: var(--muted);
+  }
+
+  /* --- Eixo x -------------------------------------------------------------------- */
+
+  .x-axis {
+    grid-area: xax;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: var(--cols);
+    column-gap: var(--col-gap);
+    opacity: var(--v);
+  }
+
+  .x-ticks {
+    grid-column: 2;
+    position: relative;
+  }
+
+  .x-ticks span {
+    position: absolute;
+    left: calc(var(--t) * 100%);
+    top: 0.45rem;
+    transform: translateX(-50%);
+    font-size: 0.6875rem;
+    color: var(--muted);
+    line-height: 1;
+  }
+
+  .x-ticks span::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -0.45rem;
+    height: 0.35rem;
+    border-left: 1px solid var(--muted);
+  }
+
+  .x-label {
+    grid-area: xlab;
+    z-index: 4;
+    justify-self: end;
+    margin-right: calc(var(--value-w) + var(--col-gap));
+    font-size: 0.6875rem;
+    color: var(--muted);
+    opacity: var(--v);
+  }
+
+  /* --- Legenda ------------------------------------------------------------------- */
+
+  .key-sys,
+  .key-var {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+  }
+
+  .key-sys {
+    border: 1.5px solid currentColor;
+  }
+
+  .key-var {
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--accent);
+  }
+
+  .key-drop {
+    height: 0.3rem;
+    background: color-mix(in srgb, var(--accent) 60%, var(--bg));
+  }
+
+  /* --- Conteúdo (sob o gráfico) ------------------------------------------------- */
+
+  .scene-content {
+    grid-area: body;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+    padding-top: 0.4rem;
+    align-items: start;
+  }
+
+  @media (min-width: 54.0625rem) {
+    .scene-content {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      column-gap: clamp(1.25rem, 0.5rem + 2vw, 2.5rem);
+    }
+
+    .scene-content :global(.copy p) {
+      max-width: 52rem;
+    }
+  }
+
+  /* Estreito: colunas de rótulo e valor mais curtas; o IC desce para a linha de baixo. */
+  @media (max-width: 54rem) {
+    .scene-frame {
+      --label-w: 3.4rem;
+      --value-w: 8.7rem;
+      --col-gap: 0.55rem;
+      /* Doze linhas e o texto numa tela de celular: os vãos entre faixas encolhem. */
+      --row-gap: 0.45rem;
+    }
+
+    .chart {
+      font-size: 0.6875rem;
+      line-height: 1.1;
+    }
+
+    .col-head,
+    .row-label,
+    .group-meta {
+      font-size: 0.625rem;
+    }
+
+    /* Sem o filete: no celular o valor da primeira linha encosta nele. */
+    .group {
+      padding-top: 0.3rem;
+      border-bottom: 0;
+    }
+
+    /* O nome da variante fica na tabela e no README; aqui, só a contagem de cenários. */
+    .group-variant {
+      display: none;
+    }
+
+    /* Uma linha por nível de ruído; só o "sem IC" desce para a linha de baixo. */
+    .value {
+      white-space: normal;
+      font-size: 0.625rem;
+      line-height: 1.05;
+    }
+
+    .ci {
+      white-space: nowrap;
+    }
+
+    .x-label {
+      margin-right: 0;
+    }
+
+    .legend {
+      gap: 0.3rem 0.75rem;
+      letter-spacing: 0;
+    }
+
+    .legend-item {
+      gap: 0.35rem;
+    }
+  }
+
+  /* Tela presa (mesma condição do trilho em SceneShell.astro): a grade cabe na altura. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 54.0625rem) and (min-height: 36rem),
+    (prefers-reduced-motion: no-preference) and (max-width: 54rem) and (min-height: 50rem) {
+    @supports (animation-timeline: view()) {
+      .scene-frame {
+        grid-template-rows: auto minmax(0, 1fr) 1.5rem 1.1rem auto auto;
+      }
+    }
+  }
+</style>

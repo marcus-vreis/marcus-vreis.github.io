@@ -2,8 +2,19 @@ import { expect, test, type Page } from '@playwright/test';
 import data from '../../src/data/visionforge-replicates.json' with { type: 'json' };
 import { contrastRatio } from '../../src/lib/contrast';
 import { summarizeReplicates } from '../../src/lib/replicates';
-import { REST, topOf } from '../../src/lib/scene-timeline';
+import { REST } from '../../src/lib/scene-timeline';
+import { topOf } from '../../src/lib/scenes/visionforge';
 import { scrollToProgress } from '../../scripts/scene-scroll.mjs';
+import {
+  expectFullScreen as fullScreen,
+  expectHistoryCloses,
+  expectKeyboardDetail,
+  opacityOf,
+  requireScrollTimeline,
+  scriptedCount,
+  supportsScrollTimeline,
+  toHex,
+} from './scene-helpers';
 
 const SCENE = '#projetos [data-scene="visionforge"]';
 const DETAIL = 'dialog[data-scene-detail="visionforge"]';
@@ -19,9 +30,6 @@ const last = summary.mean.length - 1;
 const pctPt = new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const pctEn = new Intl.NumberFormat('en-US', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-const opacityOf = (page: Page, selector: string) =>
-  page.locator(selector).first().evaluate((el) => Number(getComputedStyle(el).opacity));
-
 const yminOf = (page: Page) =>
   page
     .locator(`${SCENE} .scene-frame`)
@@ -34,39 +42,7 @@ const visibleStep = (page: Page, selector: string) =>
   );
 
 /** A cena ocupa a largura toda da tela e pelo menos a altura dela, sem rolagem lateral. */
-async function expectFullScreen(page: Page) {
-  const [frame, view] = await Promise.all([
-    page.locator(`${SCENE} .scene-frame`).boundingBox(),
-    page.evaluate(() => ({
-      w: document.documentElement.clientWidth,
-      h: window.innerHeight,
-      scrollW: document.documentElement.scrollWidth,
-    })),
-  ]);
-  expect(frame!.x).toBeCloseTo(0, 0);
-  expect(frame!.width).toBeCloseTo(view.w, 0);
-  expect(frame!.height).toBeGreaterThanOrEqual(view.h - 1);
-  expect(view.scrollW).toBeLessThanOrEqual(view.w);
-}
-
-/** Quantas animações criadas por script (as do detalhe) existem, fora as de CSS da página. */
-const scriptedCount = (page: Page) =>
-  page.evaluate(
-    () =>
-      document.getAnimations().filter((a) => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition))
-        .length,
-  );
-
-/** Espera as animações do detalhe (Web Animations) terminarem. */
-const settled = (page: Page) =>
-  page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition))
-        .map((a) => a.finished.catch(() => null)),
-    ),
-  );
+const expectFullScreen = (page: Page) => fullScreen(page, SCENE);
 
 test.describe('sem JavaScript', () => {
   test.use({ javaScriptEnabled: false });
@@ -139,15 +115,6 @@ test.describe('movimento reduzido', () => {
     expect(await scriptedCount(page)).toBe(0);
   });
 });
-
-/** O navegador entende `animation-timeline: view()`? (Firefox ainda não, por padrão.) */
-const supportsScrollTimeline = (page: Page) =>
-  page.evaluate(() => CSS.supports('animation-timeline: view()'));
-
-/** Pula o teste onde não há animação por rolagem; o bloco "sem animation-timeline" cobre esse caso. */
-async function requireScrollTimeline(page: Page) {
-  test.skip(!(await supportsScrollTimeline(page)), 'depende de animation-timeline: view(), ausente neste navegador');
-}
 
 // Sem animation-timeline a cena não anima: aparece parada no estado final, com
 // o mesmo conteúdo. Roda só onde falta o suporte; nos demais, o bloco abaixo
@@ -363,17 +330,8 @@ test.describe('com movimento', () => {
   test('"Saber mais" abre o detalhe por teclado e Esc fecha devolvendo o foco', async ({ page }) => {
     await page.goto('/');
     await scrollToProgress(page, REST);
-    const more = page.locator(`${SCENE} [data-scene-more]`);
-    await more.focus();
-    await page.keyboard.press('Enter');
-    const detail = page.locator(DETAIL);
-    await expect(detail).toBeVisible();
-    await expect(page).toHaveURL(/\/projeto\/visionforge$/);
-    await expect(detail.getByRole('heading', { level: 2, name: 'VisionForge' })).toBeFocused();
+    const { more, detail } = await expectKeyboardDetail(page, 'visionforge', 'VisionForge', /\/projeto\/visionforge$/);
     await expect(detail.locator('img').last()).toHaveAttribute('alt', /réplicas multi-seed/);
-    // Com movimento, a abertura é animada (o caso sem animação está em "movimento reduzido").
-    expect(await scriptedCount(page)).toBeGreaterThan(0);
-    await settled(page);
 
     await page.keyboard.press('Escape');
     await expect(detail).toBeHidden();
@@ -384,23 +342,7 @@ test.describe('com movimento', () => {
   test('o voltar do navegador e o botão de fechar desfazem o detalhe', async ({ page }) => {
     await page.goto('/');
     await scrollToProgress(page, REST);
-    const more = page.locator(`${SCENE} [data-scene-more]`);
-    const detail = page.locator(DETAIL);
-
-    await more.click();
-    await expect(detail).toBeVisible();
-    await settled(page);
-    await page.goBack();
-    await expect(detail).toBeHidden();
-    await expect(more).toBeFocused();
-
-    await page.goForward();
-    await expect(detail).toBeVisible();
-    await settled(page);
-    await detail.locator('[data-detail-close]').click();
-    await expect(detail).toBeHidden();
-    await expect(page).toHaveURL(/\/$/);
-    await expect(more).toBeFocused();
+    await expectHistoryCloses(page, 'visionforge');
   });
 });
 
@@ -413,13 +355,3 @@ test('a cena em inglês usa os textos em inglês', async ({ page }) => {
   await expect(scene.locator('.links a').first()).toHaveText('Documentation ↗');
   await expect(scene.locator('[data-scene-more]')).toHaveAttribute('href', '/en/project/visionforge');
 });
-
-/** `rgb(...)` ou `color(srgb ...)` do getComputedStyle para hex. */
-function toHex(css: string): string {
-  const srgb = /color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/.exec(css);
-  const rgb = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(css);
-  const channels = srgb
-    ? srgb.slice(1, 4).map((v) => Math.round(Number(v) * 255))
-    : rgb!.slice(1, 4).map(Number);
-  return `#${channels.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
-}

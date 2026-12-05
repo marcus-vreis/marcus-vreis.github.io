@@ -1,0 +1,29 @@
+---
+/**
+ * Rodapé da figura de uma cena: a legenda (slot `legend`, escrita pela cena),
+ * a descrição para leitor de tela e a origem dos dados como repo@commit.
+ */
+import { phaseStyle, type Phase } from '../../lib/scene-timeline';
+
+interface Props {
+  id: string;
+  caption: string;
+  sourceLabel: string;
+  /** Repositório no formato `dono/nome`, e o commit de onde os números saíram. */
+  repo: string;
+  commit: string;
+  href: string;
+  phase: Phase;
+}
+
+const { id, caption, sourceLabel, repo, commit, href, phase } = Astro.props;
+---
+
+<p id={id} class="scene-foot tabular">
+  <slot name="legend" />
+  <span class="visually-hidden">{caption}</span>
+  <span class="source layer" style={phaseStyle(phase)}>
+    {sourceLabel}:{' '}
+    <a href={href}>{repo}@{commit.slice(0, 7)}</a>
+  </span>
+</p>

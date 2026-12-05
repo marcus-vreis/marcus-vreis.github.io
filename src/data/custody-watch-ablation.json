@@ -1,0 +1,288 @@
+{
+  "source": {
+    "repository": "https://github.com/marcus-vreis/custody-watch",
+    "commit": "46d4dc17452d2892f3304a1abe6ad1604239b082",
+    "file": "validation/cenarios-ablacao-2026-12-03.json",
+    "extractedBy": "scripts/extract-custody-watch-ablation.mjs",
+    "note": "Células de agregados.ablacao a 10 fps, sem arredondar: system = taxa_sistema, variant = taxa_variante, drop = queda_media, ciLow/ciHigh = ic_inf/ic_sup (IC 95 % t de Student sobre as diferenças pareadas; null com 1 execução)."
+  },
+  "benchmark": {
+    "schemaVersion": 4,
+    "mode": "sintetico: posições geradas, sem detector",
+    "producedAt": "2273923ff466883b3374bba4310204bcd7a7ec6a",
+    "scenarios": 11,
+    "buckets": {
+      "P1": 3,
+      "P2": 2,
+      "P3": 2
+    },
+    "seeds": 10,
+    "fps": 10
+  },
+  "noise": [
+    "sem_ruido",
+    "leve",
+    "moderado",
+    "forte"
+  ],
+  "variants": [
+    {
+      "variant": "sem_p1",
+      "principle": "P1",
+      "cells": [
+        {
+          "bucket": "P1",
+          "noise": "sem_ruido",
+          "system": 1,
+          "variant": 0.3333333333333333,
+          "drop": 0.6666666666666667,
+          "ciLow": null,
+          "ciHigh": null,
+          "nSeeds": 1
+        },
+        {
+          "bucket": "P1",
+          "noise": "leve",
+          "system": 0.8666666666666666,
+          "variant": 0.3333333333333333,
+          "drop": 0.5333333333333334,
+          "ciLow": 0.41019709407027344,
+          "ciHigh": 0.6564695725963934,
+          "nSeeds": 10
+        },
+        {
+          "bucket": "P1",
+          "noise": "moderado",
+          "system": 0.9333333333333333,
+          "variant": 0.8,
+          "drop": 0.13333333333333336,
+          "ciLow": -0.06774730335984044,
+          "ciHigh": 0.3344139700265072,
+          "nSeeds": 10
+        },
+        {
+          "bucket": "P1",
+          "noise": "forte",
+          "system": 0.5333333333333333,
+          "variant": 0.5333333333333333,
+          "drop": 0,
+          "ciLow": 0,
+          "ciHigh": 0,
+          "nSeeds": 10
+        },
+        {
+          "bucket": "total",
+          "noise": "sem_ruido",
+          "system": 1,
+          "variant": 0.8181818181818182,
+          "drop": 0.18181818181818177,
+          "ciLow": null,
+          "ciHigh": null,
+          "nSeeds": 1
+        },
+        {
+          "bucket": "total",
+          "noise": "leve",
+          "system": 0.9545454545454545,
+          "variant": 0.8090909090909092,
+          "drop": 0.14545454545454542,
+          "ciLow": 0.11187193474643815,
+          "ciHigh": 0.1790371561626527,
+          "nSeeds": 10
+        },
+        {
+          "bucket": "total",
+          "noise": "moderado",
+          "system": 0.9454545454545455,
+          "variant": 0.909090909090909,
+          "drop": 0.036363636363636355,
+          "ciLow": -0.018476537279956476,
+          "ciHigh": 0.09120381000722919,
+          "nSeeds": 10
+        },
+        {
+          "bucket": "total",
+          "noise": "forte",
+          "system": 0.5727272727272728,
+          "variant": 0.5727272727272728,
+          "drop": 0,
+          "ciLow": 0,
+          "ciHigh": 0,
+          "nSeeds": 10
+        }
+      ]
+    },
+    {
+      "variant": "sem_p2",
+      "principle": "P2",
+      "cells": [
+        {
+          "bucket": "P2",
+          "noise": "sem_ruido",
+          "system": 1,
+          "variant": 0.5,
+          "drop": 0.5,
+          "ciLow": null,
+          "ciHigh": null,
+          "nSeeds": 1
+        },
+        {
+          "bucket": "P2",
+          "noise": "leve",
+          "system": 1,
+          "variant": 0.5,
+          "drop": 0.5,
+          "ciLow": 0.5,
+          "ciHigh": 0.5,
+          "nSeeds": 10
+        },
+        {
+          "bucket": "P2",
+          "noise": "moderado",
+          "system": 1,
+          "variant": 0.35,
+          "drop": 0.65,
+          "ciLow": 0.47722489279317815,
+          "ciHigh": 0.8227751072068219,
+          "nSeeds": 10
+        },
+        {
+          "bucket": "P2",
+          "noise": "forte",
+          "system": 0.65,
+          "variant": 0.1,
+          "drop": 0.55,
+          "ciLow": 0.2368185221638231,
+          "ciHigh": 0.863181477836177,
+          "nSeeds": 10
+        },
+        {
+          "bucket": "total",
+          "noise": "sem_ruido",
+          "system": 1,
+          "variant": 0.8181818181818182,
+          "drop": 0.18181818181818177,
+          "ciLow": null,
+          "ciHigh": null,
+          "nSeeds": 1
+        },
+        {
+          "bucket": "total",
+          "noise": "leve",
+          "system": 0.9545454545454545,
+          "variant": 0.7727272727272727,
+          "drop": 0.1818181818181818,
+          "ciLow": 0.18181818181818177,
+          "ciHigh": 0.18181818181818182,
+          "nSeeds": 10
+        },
+        {
+          "bucket": "total",
+          "noise": "moderado",
+          "system": 0.9454545454545455,
+          "variant": 0.7636363636363637,
+          "drop": 0.18181818181818177,
+          "ciLow": 0.13846321781995966,
+          "ciHigh": 0.22517314581640388,
+          "nSeeds": 10
+        },
+        {
+          "bucket": "total",
+          "noise": "forte",
+          "system": 0.5727272727272728,
+          "variant": 0.43636363636363634,
+          "drop": 0.13636363636363635,
+          "ciLow": 0.06612056644831497,
+          "ciHigh": 0.20660670627895772,
+          "nSeeds": 10
+        }
+      ]
+    },
+    {
+      "variant": "sem_p3_no_raio",
+      "principle": "P3",
+      "cells": [
+        {
+          "bucket": "P3",
+          "noise": "sem_ruido",
+          "system": 1,
+          "variant": 0.5,
+          "drop": 0.5,
+          "ciLow": null,
+          "ciHigh": null,
+          "nSeeds": 1
+        },
+        {
+          "bucket": "P3",
+          "noise": "leve",
+          "system": 1,
+          "variant": 0.5,
+          "drop": 0.5,
+          "ciLow": 0.5,
+          "ciHigh": 0.5,
+          "nSeeds": 10
+        },
+        {
+          "bucket": "P3",
+          "noise": "moderado",
+          "system": 0.85,
+          "variant": 0.6,
+          "drop": 0.25,
+          "ciLow": 0.06148690310014962,
+          "ciHigh": 0.4385130968998504,
+          "nSeeds": 10
+        },
+        {
+          "bucket": "P3",
+          "noise": "forte",
+          "system": 0.65,
+          "variant": 0.65,
+          "drop": 0,
+          "ciLow": 0,
+          "ciHigh": 0,
+          "nSeeds": 10
+        },
+        {
+          "bucket": "total",
+          "noise": "sem_ruido",
+          "system": 1,
+          "variant": 0.9090909090909091,
+          "drop": 0.09090909090909094,
+          "ciLow": null,
+          "ciHigh": null,
+          "nSeeds": 1
+        },
+        {
+          "bucket": "total",
+          "noise": "leve",
+          "system": 0.9545454545454545,
+          "variant": 0.8636363636363636,
+          "drop": 0.09090909090909091,
+          "ciLow": 0.09090909090909087,
+          "ciHigh": 0.09090909090909095,
+          "nSeeds": 10
+        },
+        {
+          "bucket": "total",
+          "noise": "moderado",
+          "system": 0.9454545454545455,
+          "variant": 0.9,
+          "drop": 0.045454545454545456,
+          "ciLow": 0.011179436927299925,
+          "ciHigh": 0.079729653981791,
+          "nSeeds": 10
+        },
+        {
+          "bucket": "total",
+          "noise": "forte",
+          "system": 0.5727272727272728,
+          "variant": 0.5727272727272728,
+          "drop": 0,
+          "ciLow": 0,
+          "ciHigh": 0,
+          "nSeeds": 10
+        }
+      ]
+    }
+  ]
+}

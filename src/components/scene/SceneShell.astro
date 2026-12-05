@@ -1,0 +1,475 @@
+---
+/**
+ * Casca comum das cenas da seção de projetos (spec §7.4): o trilho que a
+ * rolagem percorre, a tela presa, o detalhe aberto de dentro da cena e todo o
+ * estilo que não depende do gráfico. Cada cena escreve a própria
+ * `.scene-frame` no slot, com o gráfico dela.
+ *
+ * A rolagem dentro do trilho vira `--scene-p` (0 a 1) por
+ * `animation-timeline: view()`; cada `.layer` lê a própria rampa suavizada
+ * (`--a`, `--b`, ver `src/lib/scene-timeline.ts`). A cena ocupa a tela inteira,
+ * sem moldura, e, montada, não se desfaz: a rolagem segue para o próximo
+ * conteúdo com a cena no estado final. Sem suporte, sob movimento reduzido ou
+ * sem JavaScript, a cena aparece parada no estado montado (`REST`).
+ *
+ * "Saber mais" é um link para a página do projeto. Com JavaScript ele abre o
+ * mesmo conteúdo num <dialog>, ampliado a partir do elemento marcado com
+ * `data-scene-origin` (spec §7: `pushState`, `popstate`, foco no título e de
+ * volta no controle).
+ *
+ * O CSS daqui é global, sob `:where(.scene)`: especificidade de uma classe, de
+ * modo que o estilo com escopo de cada cena sempre prevalece.
+ */
+import type { CollectionEntry } from 'astro:content';
+import ProjectPanel from '../ProjectPanel.astro';
+import type { Locale } from '../../lib/i18n';
+import { FIELD_MIX, GRID_MIX, REST, SCROLL } from '../../lib/scene-timeline';
+import type { sceneIds } from '../../lib/scene-text';
+
+interface Props {
+  slug: string;
+  locale: Locale;
+  entry: CollectionEntry<'projects'>;
+  ids: ReturnType<typeof sceneIds>;
+  closeLabel: string;
+  /** Custom properties próprias da cena, somadas às comuns. */
+  style?: string;
+}
+
+const { slug, locale, entry, ids, closeLabel, style = '' } = Astro.props;
+const d = entry.data;
+const base = [
+  `--scene-p:${REST}`,
+  `--track-svh:${SCROLL.trackSvh}`,
+  `--accent: light-dark(${d.accentLight}, ${d.accent})`,
+  `--field-mix:${FIELD_MIX * 100}%`,
+  `--grid-minor-mix:${GRID_MIX.minor * 100}%`,
+  `--grid-major-mix:${GRID_MIX.major * 100}%`,
+];
+---
+
+<article class="scene" data-scene={slug} aria-labelledby={ids.title} style={[...base, style].filter(Boolean).join(';')}>
+  <div class="scene-track">
+    <div class="scene-pin">
+      <slot />
+    </div>
+  </div>
+</article>
+
+<ProjectPanel entry={entry} locale={locale} id={ids.detail} headingId={ids.detailTitle} data-scene-detail={slug}>
+  <button slot="topbar" type="button" class="detail-close tabular" data-detail-close>
+    ← {closeLabel}
+  </button>
+</ProjectPanel>
+
+<script>
+  import { originAt } from '../../lib/panel/flip';
+
+  const EASE = 'cubic-bezier(0.2, 0.7, 0.1, 1)';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('[data-scene-detail]')) {
+    const slug = dialog.dataset.sceneDetail;
+    const scene = document.querySelector<HTMLElement>(`[data-scene="${slug}"]`);
+    const more = scene?.querySelector<HTMLAnchorElement>('[data-scene-more]');
+    const frame = scene?.querySelector<HTMLElement>('[data-scene-frame]');
+    const origin = scene?.querySelector<HTMLElement>('[data-scene-origin]');
+    const title = dialog.querySelector<HTMLElement>('[tabindex="-1"]');
+    if (!more || !frame || !origin) continue;
+
+    let anims: Animation[] = [];
+    let closing = false;
+    const isOpenState = () => history.state?.sceneDetail === slug;
+
+    const animateZoom = async (forward: boolean) => {
+      for (const a of anims) a.cancel();
+      anims = [];
+      if (reduced.matches) return;
+      const r = origin.getBoundingClientRect();
+      const point = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      const frameOrigin = originAt(point, frame.getBoundingClientRect());
+      const sheetOrigin = originAt(point, { left: 0, top: 0 });
+      const timing = { duration: forward ? 560 : 420, easing: EASE, fill: 'forwards' as const };
+      const sheet: Keyframe[] = [
+        { transformOrigin: sheetOrigin, transform: 'scale(0.03)', opacity: 0 },
+        { opacity: 1, offset: 0.3 },
+        { transformOrigin: sheetOrigin, transform: 'none', opacity: 1 },
+      ];
+      const stage: Keyframe[] = [
+        { transformOrigin: frameOrigin, transform: 'none', opacity: 1 },
+        { transformOrigin: frameOrigin, transform: 'scale(4)', opacity: 0 },
+      ];
+      if (!forward) {
+        sheet.reverse();
+        stage.reverse();
+      }
+      anims = [dialog.animate(sheet, timing), frame.animate(stage, timing)];
+      await anims[0].finished.catch(() => undefined);
+    };
+
+    const open = () => {
+      if (dialog.open) return;
+      dialog.scrollTop = 0;
+      dialog.showModal();
+      title?.focus({ preventScroll: true });
+      void animateZoom(true);
+    };
+
+    const settle = () => {
+      for (const a of anims) a.cancel();
+      anims = [];
+      more.focus({ preventScroll: true });
+    };
+
+    const close = async () => {
+      if (!dialog.open || closing) return;
+      closing = true;
+      await animateZoom(false);
+      dialog.close();
+      settle();
+      closing = false;
+    };
+
+    // Fechar volta no histórico; quem fecha de fato é o `popstate`.
+    const requestClose = () => (isOpenState() ? history.back() : void close());
+
+    more.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      history.pushState({ sceneDetail: slug }, '', more.href);
+      open();
+    });
+    dialog.querySelector('[data-detail-close]')?.addEventListener('click', requestClose);
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      requestClose();
+    });
+    // O navegador pode fechar o modal sem `cancel` (Esc repetido): sincroniza.
+    dialog.addEventListener('close', () => {
+      if (closing) return;
+      settle();
+      if (isOpenState()) history.back();
+    });
+    addEventListener('popstate', () => {
+      if (isOpenState()) open();
+      else void close();
+    });
+  }
+</script>
+
+<style is:global>
+  @property --scene-p {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 1;
+  }
+
+  @keyframes scene-progress {
+    from {
+      --scene-p: 0;
+    }
+    to {
+      --scene-p: 1;
+    }
+  }
+
+  .scene {
+    --field: color-mix(in srgb, var(--accent) var(--field-mix), var(--bg));
+    --grid-minor: color-mix(in srgb, var(--accent) var(--grid-minor-mix), var(--bg));
+    --grid-major: color-mix(in srgb, var(--accent) var(--grid-major-mix), var(--bg));
+    /*
+     * Tela cheia: a cena sai da coluna de texto e ocupa a largura do <main>
+     * (um contêiner de inline-size em Home.astro), que é a da tela sem a
+     * barra de rolagem. `100vw` contaria a barra e criaria rolagem lateral.
+     */
+    width: 100cqi;
+    margin-inline: calc(50% - 50cqi);
+    margin-bottom: 1.25rem;
+  }
+
+  /*
+   * Rampa de cada camada: sobe em [a, b] e fica (a cena não se desfaz). A
+   * rampa crua vira `--v` por smoothstep, como `ease()` em scene-timeline.ts:
+   * cada passo começa e termina devagar, sem salto entre os atos.
+   */
+  :where(.scene) .layer {
+    --ramp: clamp(0, (var(--scene-p) - var(--a)) / (var(--b) - var(--a)), 1);
+    --v: calc(var(--ramp) * var(--ramp) * (3 - 2 * var(--ramp)));
+  }
+
+  /* Foco de teclado dentro da cena mostra o estado final, onde quer que a rolagem esteja. */
+  :where(.scene:focus-within) .layer {
+    --v: 1;
+  }
+
+  /* A tela da cena. A grade (colunas, linhas, áreas) é de cada cena. */
+  :where(.scene) .scene-frame {
+    --pad: clamp(1rem, 0.6rem + 1.2vw, 1.75rem);
+    --row-gap: 0.6rem;
+    position: relative;
+    display: grid;
+    row-gap: var(--row-gap);
+    min-height: 100svh;
+    padding: var(--pad);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* --- Campo de cor com a trama milimetrada, e o chão neutro ------------------ */
+
+  :where(.scene) .field {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-color: var(--field);
+    background-image:
+      linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+    background-size:
+      2.5rem 2.5rem,
+      2.5rem 2.5rem,
+      0.5rem 0.5rem,
+      0.5rem 0.5rem;
+    /* Avança da esquerda junto com a camada que o roteiro da cena escolher. */
+    clip-path: inset(0 calc((1 - var(--v)) * 100%) 0 0);
+  }
+
+  /* Sob o gráfico, o fundo da página; a cena escolhe as linhas que ele cobre. */
+  :where(.scene) .floor {
+    grid-column: 1 / -1;
+    /* Cobre também o vão acima e as margens da tela. */
+    margin: calc(-1 * var(--row-gap)) calc(-1 * var(--pad)) calc(-1 * var(--pad));
+    background: var(--bg);
+    z-index: 1;
+  }
+
+  /* --- Cabeçalho -------------------------------------------------------------- */
+
+  :where(.scene) .scene-head {
+    grid-area: head;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 1.5rem;
+    align-items: start;
+    padding-bottom: 0.4rem;
+    opacity: var(--v);
+    transform: translateY(calc((1 - var(--v)) * 0.5rem));
+  }
+
+  :where(.scene) .scene-head h3 {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: clamp(2rem, 1.5rem + 1.6vw, 3rem);
+    color: var(--fg);
+  }
+
+  :where(.scene) .scene-head .code,
+  :where(.scene) .scene-head .setup {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  :where(.scene) .scene-head .code {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  :where(.scene) .scene-head .setup {
+    grid-column: 2;
+    grid-row: 1;
+    padding-top: 0.6rem;
+    opacity: var(--v);
+  }
+
+  /* --- Rodapé da figura ---------------------------------------------------------- */
+
+  :where(.scene) .scene-foot {
+    grid-area: foot;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.35rem 1.5rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  :where(.scene) .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 1.1rem;
+    opacity: var(--v);
+  }
+
+  :where(.scene) .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+  }
+
+  :where(.scene) .key {
+    display: inline-block;
+    width: 1.1rem;
+  }
+
+  :where(.scene) .source {
+    opacity: var(--v);
+  }
+
+  :where(.scene) .source a {
+    color: var(--fg);
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.18em;
+  }
+
+  :where(.scene) .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* --- Conteúdo -------------------------------------------------------------------- */
+
+  /* O conteúdo fica sobre o fundo: a grade do gráfico não atravessa o texto. */
+  :where(.scene) .copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+    background: var(--bg);
+    box-shadow: 0 0 0 0.5rem var(--bg);
+    opacity: var(--v);
+    transform: translateY(calc((1 - var(--v)) * 0.75rem));
+  }
+
+  :where(.scene) .copy p {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    max-width: 36rem;
+  }
+
+  :where(.scene) .links {
+    list-style: none;
+    padding: 0;
+    margin-top: 0.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+    font-size: 0.75rem;
+  }
+
+  :where(.scene) .links a {
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.2em;
+  }
+
+  :where(.scene) .links a:hover,
+  :where(.scene) .links a:focus-visible {
+    color: var(--accent);
+  }
+
+  :where(.scene) .more {
+    justify-self: start;
+    display: inline-block;
+    opacity: var(--v);
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--accent);
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 0.75rem;
+    text-decoration: none;
+  }
+
+  :where(.scene) .more:hover,
+  :where(.scene) .more:focus-visible {
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  }
+
+  /* --- Detalhe aberto de dentro da cena ----------------------------------------- */
+
+  .detail-close {
+    font: inherit;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .detail-close:hover,
+  .detail-close:focus-visible {
+    color: var(--accent);
+  }
+
+  @media (max-width: 54rem) {
+    :where(.scene) .scene-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    :where(.scene) .scene-head .setup {
+      grid-column: 1;
+      grid-row: 3;
+      padding-top: 0;
+    }
+
+    :where(.scene) .copy p {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+
+    :where(.scene) .links {
+      gap: 0.3rem 1rem;
+      font-size: 0.6875rem;
+    }
+  }
+
+  /*
+   * Com timeline de rolagem e sem pedido de movimento reduzido, a cena prende e
+   * anima — desde que o gráfico caiba inteiro na altura da tela. Em tela baixa
+   * ela fica parada, no estado montado, em vez de cortar texto.
+   *
+   * Orçamento de rolagem (`SCROLL` em scene-timeline.ts): o progresso começa
+   * com o topo do trilho a 40 % da tela (`entry 60%`) e termina quando o
+   * trilho de 200svh solta a tela (`contain 100%`): 40 + 100 = 140svh. No fim,
+   * a cena sai rolando montada; não há trecho de desmontagem. Cada cena
+   * repete esta condição para ajustar a própria grade à tela presa.
+   */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 54.0625rem) and (min-height: 36rem),
+    (prefers-reduced-motion: no-preference) and (max-width: 54rem) and (min-height: 50rem) {
+    @supports (animation-timeline: view()) {
+      :where(.scene) .scene-track {
+        height: calc(var(--track-svh) * 1svh);
+        /* Longhands de propósito: o minificador funde o atalho com a
+           timeline e reescreve `contain 100%` como `contain 0%`. */
+        animation-name: scene-progress;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range-start: entry 60%;
+        animation-range-end: contain 100%;
+      }
+
+      :where(.scene) .scene-pin {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+      }
+
+      :where(.scene) .scene-frame {
+        height: 100%;
+        min-height: 0;
+      }
+    }
+  }
+</style>
