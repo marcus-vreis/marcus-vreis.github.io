@@ -1,5 +1,6 @@
-// Capturas da cena do VisionForge em quatro pontos da rolagem (entrada, ato 1,
+// Capturas de uma cena de projeto em quatro pontos da rolagem (entrada, ato 1,
 // ato 2, fim) e com o detalhe aberto, em desktop e celular, claro e escuro.
+// SHOTS_SCENE escolhe a cena pelo slug (padrão: visionforge).
 //
 // Rode contra o site BUILDADO:
 //
@@ -15,11 +16,12 @@ import { mkdirSync } from 'node:fs';
 import { scrollToProgress } from './scene-scroll.mjs';
 
 const BASE = process.env.SHOTS_BASE ?? 'http://localhost:4321';
-const OUT = process.env.SHOTS_OUT ?? 'docs/images/cena-visionforge';
+const SCENE = process.env.SHOTS_SCENE ?? 'visionforge';
+const OUT = process.env.SHOTS_OUT ?? `docs/images/cena-${SCENE}`;
 const PATH = process.env.SHOTS_PATH ?? '/';
 
-// Pontos do roteiro em src/lib/scene-timeline.ts: entrando na tela, média no
-// meio do traço, zoom no meio, e o fim (estado montado, igual ao estático).
+// Pontos do roteiro (src/lib/scenes/<slug>.ts): entrando na tela, primeiro ato,
+// segundo ato e o fim (estado montado, igual ao estático).
 const POINTS = [
   { name: 'entrada', p: 0.1 },
   { name: 'ato1', p: 0.42 },
@@ -51,14 +53,14 @@ for (const vp of VIEWPORTS) {
     await page.goto(BASE + PATH, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
     for (const point of POINTS) {
-      await scrollToProgress(page, point.p);
+      await scrollToProgress(page, point.p, SCENE);
       await page.waitForTimeout(150);
       const file = `${OUT}/${vp.name}-${scheme}-${point.name}.png`;
       await page.screenshot({ path: file });
       console.log('ok', file);
     }
     // Detalhe aberto: o controle "Saber mais" amplia a cena até a ficha.
-    await page.locator('[data-scene-more]').click();
+    await page.locator(`[data-scene="${SCENE}"] [data-scene-more]`).click();
     await page.waitForTimeout(900);
     const file = `${OUT}/${vp.name}-${scheme}-detalhe.png`;
     await page.screenshot({ path: file });

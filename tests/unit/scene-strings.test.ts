@@ -6,6 +6,10 @@ import { FIELD_MIX, GRID_MIX } from '../../src/lib/scene-timeline';
 import { PALETTE } from '../../src/lib/tokens';
 import { UI } from '../../src/lib/ui-strings';
 
+/** Todas as folhas de texto de um objeto de textos, inclusive listas e registros aninhados. */
+const leaves = (value: unknown): string[] =>
+  typeof value === 'object' && value !== null ? Object.values(value).flatMap(leaves) : [String(value)];
+
 describe('textos das cenas', () => {
   it('PT e EN têm as mesmas cenas e os mesmos campos, todos preenchidos', () => {
     expect(Object.keys(UI.en.scenes).sort()).toEqual(Object.keys(UI.pt.scenes).sort());
@@ -15,8 +19,8 @@ describe('textos das cenas', () => {
       expect(Object.keys(en).sort()).toEqual(Object.keys(pt).sort());
       expect(pt.body).toHaveLength(2);
       expect(en.body).toHaveLength(2);
-      for (const value of [...Object.values(pt), ...Object.values(en)].flat()) {
-        expect(String(value).trim()).not.toBe('');
+      for (const value of [...leaves(pt), ...leaves(en)]) {
+        expect(value.trim()).not.toBe('');
       }
       expect(en.docsHref).toBe(pt.docsHref);
     }
@@ -89,9 +93,24 @@ describe('anotações e controles da cena', () => {
         if (typeof pt[key] !== 'string') continue;
         expect(holes(en[key] as string), key).toEqual(holes(pt[key] as string));
       }
-      expect(holes(pt.noteStart)).toEqual(['epoch', 'value']);
-      expect(holes(pt.noteTest)).toEqual(['value']);
-      expect(holes(pt.metricEpoch)).toEqual(['epoch', 'epochs']);
     }
+    const vf = UI.pt.scenes.visionforge;
+    expect(holes(vf.noteStart)).toEqual(['epoch', 'value']);
+    expect(holes(vf.noteTest)).toEqual(['value']);
+    expect(holes(vf.metricEpoch)).toEqual(['epoch', 'epochs']);
+    const cw = UI.pt.scenes['custody-watch'];
+    expect(holes(cw.code)).toEqual(['fps']);
+    expect(holes(cw.setup)).toEqual(['scenarios', 'seeds']);
+    expect(holes(cw.caption)).toEqual(['fps', 'p1', 'p2', 'p3', 'seeds']);
+    expect(holes(cw.bucketLabel)).toEqual(['n']);
+  });
+
+  it('os textos aninhados da cena da ablação têm as mesmas chaves nos dois idiomas', () => {
+    const pt = UI.pt.scenes['custody-watch'];
+    const en = UI.en.scenes['custody-watch'];
+    expect(Object.keys(en.noise)).toEqual(Object.keys(pt.noise));
+    expect(Object.keys(en.principles)).toEqual(Object.keys(pt.principles));
+    expect(Object.keys(pt.noise)).toEqual(['sem_ruido', 'leve', 'moderado', 'forte']);
+    expect(Object.keys(pt.principles)).toEqual(['P1', 'P2', 'P3']);
   });
 });

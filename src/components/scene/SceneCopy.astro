@@ -1,0 +1,35 @@
+---
+/**
+ * Texto de uma cena e o controle "Saber mais", como dois irmãos: a cena
+ * posiciona `.copy` e `.more` na grade dela (com `:global`, porque os
+ * elementos são escritos aqui).
+ */
+import { phaseStyle, type Phase } from '../../lib/scene-timeline';
+import type { SceneLink } from '../../lib/scene-text';
+
+interface Props {
+  body: readonly string[];
+  links: SceneLink[];
+  linksLabel: string;
+  moreHref: string;
+  moreLabel: string;
+  /** Contexto do controle para leitor de tela ("sobre o VisionForge"). */
+  moreContext: string;
+  detailId: string;
+  phase: Phase;
+}
+
+const { body, links, linksLabel, moreHref, moreLabel, moreContext, detailId, phase } = Astro.props;
+---
+
+<div class="copy layer" style={phaseStyle(phase)}>
+  {body.map((paragraph) => <p>{paragraph}</p>)}
+  <ul class="links tabular" aria-label={linksLabel}>
+    {links.map((link) => (
+      <li><a href={link.href}>{link.label} ↗</a></li>
+    ))}
+  </ul>
+</div>
+<a class="more tabular layer" style={phaseStyle(phase)} href={moreHref} data-scene-more aria-controls={detailId}>
+  {moreLabel}<span class="visually-hidden"> {moreContext}</span> →
+</a>

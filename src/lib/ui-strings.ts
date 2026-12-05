@@ -64,38 +64,72 @@ export interface SchematicSpec {
   metric: string;
 }
 
-/** Textos da cena de réplicas multi-seed. `{n}` vira o número de seeds. */
-export interface ReplicateSceneStrings {
+/** Textos comuns a toda cena de projeto (cabeçalho, figura, conteúdo e detalhe). */
+export interface SceneStrings {
   code: string;
+  /** Descrição da figura para leitor de tela. */
   caption: string;
-  xLabel: string;
-  yLabel: string;
-  legendSeeds: string;
-  legendMean: string;
-  legendBand: string;
   body: [string, string];
-  /** Número em destaque: acurácia de validação média na ponta da curva. */
-  metricLabel: string;
-  /** `{epoch}` de `{epochs}`: a época que o número está lendo. */
-  metricEpoch: string;
-  ciLabel: string;
   sourceLabel: string;
   docsLabel: string;
   docsHref: string;
   linksLabel: string;
-  /** Anotações presas à curva. `{epoch}` e `{value}` vêm do JSON. */
-  noteStart: string;
-  noteSeeds: string;
-  noteBand: string;
-  noteTest: string;
   /** Controle que abre o detalhe do projeto; `{title}` é o título do MDX. */
   moreLabel: string;
   moreContext: string;
   closeLabel: string;
 }
 
+/** Textos da cena de réplicas multi-seed. `{n}` vira o número de seeds. */
+export interface ReplicateSceneStrings extends SceneStrings {
+  xLabel: string;
+  yLabel: string;
+  legendSeeds: string;
+  legendMean: string;
+  legendBand: string;
+  /** Número em destaque: acurácia de validação média na ponta da curva. */
+  metricLabel: string;
+  /** `{epoch}` de `{epochs}`: a época que o número está lendo. */
+  metricEpoch: string;
+  ciLabel: string;
+  /** Anotações presas à curva. `{epoch}` e `{value}` vêm do JSON. */
+  noteStart: string;
+  noteSeeds: string;
+  noteBand: string;
+  noteTest: string;
+}
+
+/**
+ * Textos da cena de ablação por princípio. `{fps}`, `{scenarios}`, `{seeds}`
+ * e `{p1}`…`{p3}` (cenários de cada balde) vêm do JSON.
+ */
+export interface AblationSceneStrings extends SceneStrings {
+  setup: string;
+  xLabel: string;
+  /** Cabeçalho da coluna dos níveis de ruído, e o nome de cada nível. */
+  noiseLabel: string;
+  noise: Record<'sem_ruido' | 'leve' | 'moderado' | 'forte', string>;
+  principleLabel: string;
+  /** Cenários no balde do princípio; `{n}` vem do JSON. */
+  bucketLabel: string;
+  /** O princípio desligado em cada grupo, na frase do README. */
+  principles: Record<'P1' | 'P2' | 'P3', string>;
+  dropLabel: string;
+  /** Sem ruído há uma execução só: a queda não tem intervalo. */
+  noCi: string;
+  legendSystem: string;
+  legendVariant: string;
+  legendDrop: string;
+}
+
+/** Textos de cada cena da seção de projetos, pelo slug do projeto. */
+export interface SceneStringsBySlug {
+  visionforge: ReplicateSceneStrings;
+  'custody-watch': AblationSceneStrings;
+}
+
 /** Projetos com cena na seção de projetos, pelo slug. */
-export type SceneSlug = 'visionforge';
+export type SceneSlug = keyof SceneStringsBySlug;
 
 export interface PublicationItem {
   year: string;
@@ -268,7 +302,7 @@ export interface UiStrings {
   nextProjectLabel: string;
   moods: Record<Mood, string>;
   schematics: Record<CharacterId, SchematicSpec>;
-  scenes: Record<SceneSlug, ReplicateSceneStrings>;
+  scenes: SceneStringsBySlug;
   publications: PublicationItem[];
   trajectory: TrajectoryItem[];
 }
@@ -746,6 +780,38 @@ export const UI: Record<Locale, UiStrings> = {
         noteSeeds: '{n} seeds',
         noteBand: 'IC 95 % da média',
         noteTest: 'teste · {value}',
+        moreLabel: 'Saber mais',
+        moreContext: 'sobre o {title}',
+        closeLabel: 'Fechar',
+      },
+      'custody-watch': {
+        code: 'FIG. 02-A // TAXA DE ACERTO COM CADA PRINCÍPIO DESLIGADO, {fps} FPS',
+        setup: 'modo sintético · {scenarios} cenários · {seeds} seeds',
+        caption:
+          'Taxa de acerto do sistema completo e da variante com um princípio desligado, nos cenários desse princípio ({p1}, {p2} e {p3} cenários), a {fps} fps, sem ruído e com ruído leve, moderado e forte. A queda é a taxa do sistema menos a da variante: com ruído, média de {seeds} seeds pareadas com IC 95 % (t de Student); sem ruído, uma execução, sem intervalo. Posições sintéticas, sem detector.',
+        xLabel: 'taxa de acerto nos cenários do princípio',
+        noiseLabel: 'ruído',
+        noise: { sem_ruido: 'sem ruído', leve: 'leve', moderado: 'moderado', forte: 'forte' },
+        principleLabel: 'princípio desligado',
+        bucketLabel: '{n} cenários',
+        principles: {
+          P1: 'a posse só passa por vínculo forte',
+          P2: 'mala parada é âncora espacial, não re-ID',
+          P3: 'incerteza suprime alerta, nunca gera',
+        },
+        dropLabel: 'queda · IC 95 %',
+        noCi: 'sem IC (1 execução)',
+        legendSystem: 'sistema completo',
+        legendVariant: 'princípio desligado',
+        legendDrop: 'queda',
+        body: [
+          'O custody-watch acompanha a custódia de bagagem em vídeo, sem reconhecimento facial. A ablação desliga um princípio por vez, só no benchmark.',
+          'Sem ruído, desligar qualquer um dos três muda o veredito de ao menos um cenário. Sob ruído forte, sem P1 empata com o sistema: ali o dado não confirma nem refuta P1.',
+        ],
+        sourceLabel: 'dados',
+        docsLabel: 'Ablação no README',
+        docsHref: 'https://github.com/marcus-vreis/custody-watch#ablation-by-principle',
+        linksLabel: 'Links do custody-watch',
         moreLabel: 'Saber mais',
         moreContext: 'sobre o {title}',
         closeLabel: 'Fechar',
@@ -1389,6 +1455,39 @@ export const UI: Record<Locale, UiStrings> = {
         noteSeeds: '{n} seeds',
         noteBand: '95% CI of the mean',
         noteTest: 'test · {value}',
+        moreLabel: 'Learn more',
+        moreContext: 'about {title}',
+        closeLabel: 'Close',
+      },
+      // Ordem diferente da do PT de propósito (duplicação no Sonar, como a cena acima).
+      'custody-watch': {
+        body: [
+          'custody-watch follows luggage custody in video, without facial recognition. The ablation switches off one principle at a time, only inside the benchmark.',
+          'Without noise, switching off any of the three changes the verdict of at least one scenario. Under forte noise, sem_p1 scores like the full system: there the data neither support nor refute P1.',
+        ],
+        caption:
+          'Hit rate of the full system and of the variant with one principle switched off, on that principle\'s scenarios ({p1}, {p2} and {p3} scenarios), at {fps} fps, without noise and with leve, moderado and forte noise. The drop is the system rate minus the variant rate: with noise, mean over {seeds} paired seeds with a 95% CI (Student t); without noise, a single run with no interval. Synthetic positions, no detector.',
+        code: 'FIG. 02-A // HIT RATE WITH EACH PRINCIPLE SWITCHED OFF, {fps} FPS',
+        setup: 'synthetic mode · {scenarios} scenarios · {seeds} seeds',
+        principles: {
+          P1: 'ownership only flows through strong bonds',
+          P2: 'a stationary bag is a spatial anchor, not re-ID',
+          P3: 'uncertainty suppresses alerts, never generates them',
+        },
+        principleLabel: 'principle off',
+        bucketLabel: '{n} scenarios',
+        xLabel: "hit rate on the principle's scenarios",
+        noiseLabel: 'noise',
+        noise: { sem_ruido: 'none', leve: 'leve', moderado: 'moderado', forte: 'forte' },
+        dropLabel: 'drop · 95% CI',
+        noCi: 'no CI (1 run)',
+        legendVariant: 'principle off',
+        legendSystem: 'full system',
+        legendDrop: 'drop',
+        docsLabel: 'Ablation in the README',
+        docsHref: 'https://github.com/marcus-vreis/custody-watch#ablation-by-principle',
+        linksLabel: 'custody-watch links',
+        sourceLabel: 'data',
         moreLabel: 'Learn more',
         moreContext: 'about {title}',
         closeLabel: 'Close',
