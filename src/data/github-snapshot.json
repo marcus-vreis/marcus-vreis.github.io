@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T00:00:00Z",
+  "generatedAt": "2026-12-06T00:00:00Z",
   "repos": {
     "marcus-vreis/AirWatch": {
       "repo": "marcus-vreis/AirWatch",
@@ -45,7 +45,7 @@
     },
     "marcus-vreis/VisionForge": {
       "repo": "marcus-vreis/VisionForge",
-      "lastCommitAt": "2026-12-05T14:21:41Z",
+      "lastCommitAt": "2026-12-05T19:38:36Z",
       "commits90d": 838,
       "latestTag": "v0.23.0",
       "stars": 1
@@ -53,7 +53,7 @@
     "marcus-vreis/custody-watch": {
       "repo": "marcus-vreis/custody-watch",
       "lastCommitAt": "2026-12-05T10:13:26Z",
-      "commits90d": 273,
+      "commits90d": 318,
       "latestTag": null,
       "stars": 0
     }
