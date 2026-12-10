@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T00:00:00Z",
+  "generatedAt": "2026-12-10T00:00:00Z",
   "repos": {
     "marcus-vreis/AirWatch": {
       "repo": "marcus-vreis/AirWatch",
@@ -53,7 +53,7 @@
     "marcus-vreis/custody-watch": {
       "repo": "marcus-vreis/custody-watch",
       "lastCommitAt": "2026-12-05T10:13:26Z",
-      "commits90d": 318,
+      "commits90d": 317,
       "latestTag": null,
       "stars": 0
     }
