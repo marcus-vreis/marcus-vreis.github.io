@@ -40,8 +40,8 @@ export function windowStart(generatedAt: string): string {
 /**
  * Converte a resposta do GraphQL em `RepoSnapshot`. O último commit é o
  * máximo entre TODAS as branches: `pushed_at` engana, e a branch padrão
- * sozinha também — o VampireAI tinha a `main` parada em junho e commit em
- * setembro numa branch de trabalho.
+ * sozinha também — um repositório pode ter a `main` parada e commit recente
+ * numa branch de trabalho.
  */
 export function toRepoSnapshot(repo: string, data: RepoQueryResult): RepoSnapshot {
   if (data.refs.pageInfo.hasNextPage) {

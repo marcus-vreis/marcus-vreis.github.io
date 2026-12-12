@@ -4,7 +4,6 @@ import { PALETTE } from '../../src/lib/tokens';
 const PROJECTS = [
   'visionforge',
   'custody-watch',
-  'vampireai',
   'airwatch',
   'imagelab',
   'coffeebean',
@@ -18,7 +17,7 @@ function hexToRgb(hex: string): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
-test('o índice lista os oito projetos públicos na ordem do conteúdo', async ({ page }) => {
+test('o índice lista os sete projetos públicos na ordem do conteúdo', async ({ page }) => {
   await page.goto('/');
   const slugs = await page
     .locator('#projetos a[data-slug]')

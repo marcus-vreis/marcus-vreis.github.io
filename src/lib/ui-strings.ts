@@ -4,7 +4,6 @@ import type { Mood } from './mood';
 export type CharacterId =
   | 'lente'
   | 'custodia'
-  | 'fliperama'
   | 'estacao'
   | 'scanner'
   | 'cafeteira'
@@ -315,7 +314,7 @@ export const UI: Record<Locale, UiStrings> = {
     thesis: 'Visão computacional, detecção de objetos e sistemas de aprendizado de máquina.',
     intro: [
       'Sou engenheiro de visão computacional na Pix Force e mestrando em Ciência da Computação no [PPGCC da UFSCar](https://www.ppgcc.dc.ufscar.br/), orientado pelo [Prof. Dr. Jurandy Gomes de Almeida Junior](https://scholar.google.com/citations?user=a4L1sbcAAAAJ). Minha [pesquisa de mestrado](/projeto/uda-ovd) investiga a degradação de detectores de objetos e esquemas professor-aluno sob deslocamento de domínio (neblina, noite e corrupções sintéticas).',
-      'Graduado em Sistemas de Informação pela [Universidade Federal de Viçosa (UFV)](https://www.crp.ufv.br/) e ex-bolsista de Iniciação Científica da [FAPESP](https://bv.fapesp.br/) no projeto SFI2, desenvolvo ferramentas de código aberto como o [VisionForge](/projeto/visionforge) (registrado no [Zenodo](https://doi.org/10.5281/zenodo.23425765) e no [PyPI](https://pypi.org/project/visionforge-studio/)), o sistema de rastreamento de bagagem [custody-watch](/projeto/custody-watch) e o agente multimodal [VampireAI](/projeto/vampireai).',
+      'Graduado em Sistemas de Informação pela [Universidade Federal de Viçosa (UFV)](https://www.crp.ufv.br/) e ex-bolsista de Iniciação Científica da [FAPESP](https://bv.fapesp.br/) no projeto SFI2, desenvolvo ferramentas de código aberto como o [VisionForge](/projeto/visionforge) (registrado no [Zenodo](https://doi.org/10.5281/zenodo.23425765) e no [PyPI](https://pypi.org/project/visionforge-studio/)) e o sistema de rastreamento de bagagem [custody-watch](/projeto/custody-watch).',
     ],
     researchAreasLabel: 'Linhas de atuação',
     researchAreas: [
@@ -672,7 +671,7 @@ export const UI: Record<Locale, UiStrings> = {
     authorPhotoAlt: 'Foto de perfil de Marcus Vinicius Diniz dos Reis',
     projectsHeading: 'Projetos & Repositórios Públicos',
     projectsSubtitle:
-      'Oito repositórios open-source no [GitHub (@marcus-vreis)](https://github.com/marcus-vreis), acompanhados do diagrama do pipeline e das métricas colhidas automaticamente.',
+      'Sete repositórios open-source no [GitHub (@marcus-vreis)](https://github.com/marcus-vreis), acompanhados do diagrama do pipeline e das métricas colhidas automaticamente.',
     researchHeading: 'Pesquisa de Mestrado · UFSCar',
     researchSubtitle:
       'Estudo empírico sobre filtragem e completação de pseudo-rótulos sob deslocamento de domínio (COCO-C, Foggy Cityscapes e BDD100K).',
@@ -701,10 +700,9 @@ export const UI: Record<Locale, UiStrings> = {
         title: 'Separação entre coordenadas métricas e chamadas de modelo',
         formula: 'I(u,v) → H⁻¹ → (x, y, t) ∈ ℝ² × ℝ',
         summary:
-          'No [custody-watch](/projeto/custody-watch), a máquina de estados consome apenas metros e segundos projetados no plano do solo. No [VampireAI](/projeto/vampireai) (ADR-022), funções em NumPy extraem cartas e rotas no minimapa em 3,3 ms antes de acionar o VLM (1 a 2 vezes por turno).',
+          'No [custody-watch](/projeto/custody-watch), a máquina de estados consome apenas metros e segundos projetados no plano do solo.',
         projectLinks: [
           { label: 'custody-watch', href: '/projeto/custody-watch' },
-          { label: 'VampireAI', href: '/projeto/vampireai' },
           { label: 'ImageLab', href: '/projeto/imagelab' },
         ],
       },
@@ -833,14 +831,6 @@ export const UI: Record<Locale, UiStrings> = {
         invariant:
           'Sem reconhecimento facial (bloqueado em pré-commit). Posse modelada como depósito espacial no BagRegistry; evaluate.py valida o protocolo de teste.',
         metric: '397 testes · 0 falsos alarmes CAVIAR · 600k→fila',
-      },
-      fliperama: {
-        code: 'FIG. 03 // DIVISÃO GEOMETRIA (CV) × SEMÂNTICA (VLM)',
-        formula: 'Frame(78ms) → [CV NumPy 3,3ms: Cartas/BFS/Glifos] + [VLM 7B: 1–2×/turno]',
-        stages: ['CV Pura (3,3 ms)', 'Qwen2.5-VL 7B (Ollama)', 'DS4 Virtual (vgamepad)'],
-        invariant:
-          'ADR-022: visão em NumPy extrai contagens, coordenadas e rotas no minimapa; o VLM recebe apenas recortes semânticos e decide a jogada.',
-        metric: '3,3 ms slots · 1,6 ms HUD · 1–2 chamadas VLM/turno',
       },
       estacao: {
         code: 'FIG. 04 // TELEMETRIA DISTRIBUÍDA EM DUPLA FILA',
@@ -988,7 +978,7 @@ export const UI: Record<Locale, UiStrings> = {
     thesis: 'Computer vision, object detection, and machine-learning systems.',
     intro: [
       'I am a computer-vision engineer at Pix Force and an M.Sc. student in Computer Science at [PPGCC/UFSCar](https://www.ppgcc.dc.ufscar.br/), advised by [Prof. Dr. Jurandy Gomes de Almeida Junior](https://scholar.google.com/citations?user=a4L1sbcAAAAJ). My [M.Sc. research](/en/project/uda-ovd) studies how object detectors and teacher-student self-training behave under severe domain shift (fog, night scenes, and synthetic corruptions).',
-      'I hold a B.Sc. in Information Systems from the [Federal University of Viçosa (UFV)](https://www.crp.ufv.br/) and was a [FAPESP](https://bv.fapesp.br/) undergraduate research fellow on the SFI2 project. My open-source work includes [VisionForge](/en/project/visionforge) (archived on [Zenodo](https://doi.org/10.5281/zenodo.23425765) and published on [PyPI](https://pypi.org/project/visionforge-studio/)), the airport luggage custody tracker [custody-watch](/en/project/custody-watch), and the multimodal game agent [VampireAI](/en/project/vampireai).',
+      'I hold a B.Sc. in Information Systems from the [Federal University of Viçosa (UFV)](https://www.crp.ufv.br/) and was a [FAPESP](https://bv.fapesp.br/) undergraduate research fellow on the SFI2 project. My open-source work includes [VisionForge](/en/project/visionforge) (archived on [Zenodo](https://doi.org/10.5281/zenodo.23425765) and published on [PyPI](https://pypi.org/project/visionforge-studio/)) and the airport luggage custody tracker [custody-watch](/en/project/custody-watch).',
     ],
     researchAreasLabel: 'Focus areas',
     researchAreas: [
@@ -1345,7 +1335,7 @@ export const UI: Record<Locale, UiStrings> = {
     authorPhotoAlt: 'Portrait of Marcus Vinicius Diniz dos Reis',
     projectsHeading: 'Public Projects & Repositories',
     projectsSubtitle:
-      'Eight open-source repositories on [GitHub (@marcus-vreis)](https://github.com/marcus-vreis), paired with pipeline schematics and automated activity metrics.',
+      'Seven open-source repositories on [GitHub (@marcus-vreis)](https://github.com/marcus-vreis), paired with pipeline schematics and automated activity metrics.',
     researchHeading: 'Master’s Research · UFSCar',
     researchSubtitle:
       'Empirical study on pseudo-label filtering versus completion under domain shift (COCO-C, Foggy Cityscapes, and BDD100K).',
@@ -1374,10 +1364,9 @@ export const UI: Record<Locale, UiStrings> = {
         title: 'Separating metric coordinates from model calls',
         formula: 'I(u,v) → H⁻¹ → (x, y, t) ∈ ℝ² × ℝ',
         summary:
-          'In [custody-watch](/en/project/custody-watch), the state machine consumes only ground-plane metres and seconds. In [VampireAI](/en/project/vampireai) (ADR-022), NumPy functions extract card slots and minimap BFS paths in 3.3 ms before calling the VLM (1–2 times per turn).',
+          'In [custody-watch](/en/project/custody-watch), the state machine consumes only ground-plane metres and seconds.',
         projectLinks: [
           { label: 'custody-watch', href: '/en/project/custody-watch' },
-          { label: 'VampireAI', href: '/en/project/vampireai' },
           { label: 'ImageLab', href: '/en/project/imagelab' },
         ],
       },
@@ -1509,14 +1498,6 @@ export const UI: Record<Locale, UiStrings> = {
         invariant:
           'No facial recognition (blocked in pre-commit). Ownership is a spatial deposit in BagRegistry; evaluate.py validates the benchmark protocol.',
         metric: '397 tests · 0 CAVIAR false alarms · 600k→queue',
-      },
-      fliperama: {
-        code: 'FIG. 03 // GEOMETRY (CV) × SEMANTICS (VLM) SPLIT',
-        formula: 'Frame(78ms) → [NumPy CV 3.3ms: Cards/BFS/Glyphs] + [VLM 7B: 1–2×/turn]',
-        stages: ['Pure CV (3.3 ms)', 'Qwen2.5-VL 7B (Ollama)', 'Virtual DS4 (vgamepad)'],
-        invariant:
-          'ADR-022: NumPy vision extracts counts, coordinates, and minimap paths; the VLM receives only semantic crops and selects the action.',
-        metric: '3.3 ms slots · 1.6 ms HUD · 1–2 VLM calls/turn',
       },
       estacao: {
         code: 'FIG. 04 // DUAL-QUEUE DISTRIBUTED TELEMETRY',

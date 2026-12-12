@@ -25,9 +25,9 @@ describe('parsePath', () => {
   });
 
   it('ignora barra final', () => {
-    expect(parsePath('/projeto/vampireai/')).toEqual({
+    expect(parsePath('/projeto/airwatch/')).toEqual({
       locale: 'pt',
-      route: { kind: 'project', slug: 'vampireai' },
+      route: { kind: 'project', slug: 'airwatch' },
     });
   });
 
