@@ -105,14 +105,14 @@ test('o voltar do navegador fecha o painel e o avançar reabre', async ({ page }
 test('o link de volta do painel fecha sem recarregar', async ({ page }) => {
   await page.goto('/');
   await markPage(page);
-  await page.locator(rowOf('vampireai')).click();
-  const panel = page.locator(panelOf('vampireai'));
+  await page.locator(rowOf('imagelab')).click();
+  const panel = page.locator(panelOf('imagelab'));
   await expect(panel).toBeVisible();
 
   await panel.locator('[data-panel-close]').click();
   await expect(panel).toBeHidden();
   await expect(page).toHaveURL(HOME);
-  await expect(page.locator(rowOf('vampireai'))).toBeFocused();
+  await expect(page.locator(rowOf('imagelab'))).toBeFocused();
   expect(await samePage(page)).toBe(true);
 });
 

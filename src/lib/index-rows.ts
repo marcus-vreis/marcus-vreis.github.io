@@ -48,7 +48,6 @@ export interface IndexRow {
 const VALID_CHARACTERS = new Set<CharacterId>([
   'lente',
   'custodia',
-  'fliperama',
   'estacao',
   'scanner',
   'cafeteira',

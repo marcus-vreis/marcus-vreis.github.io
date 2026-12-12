@@ -53,17 +53,7 @@ inteiro, porque mostra a coisa funcionando em vez de parada.
 Ferramenta: Screen Studio ou Cursorful dão zoom suave e tratam o cursor. Uma
 gravação crua também serve.
 
-### 2. VampireAI — *tem uma, e precisa de vídeo*
-Já no site: uma tela de batalha.
-
-**O ativo que falta:** o agente **jogando**. Trinta segundos de captura com o
-overlay de percepção visível, se você tiver — caixas nas cartas, o JSON da decisão
-saindo, o gamepad virtual agindo. Se não tiver overlay, a tela do jogo com o log
-do agente ao lado numa janela já conta a história.
-
-Isso e o vídeo do VisionForge são os dois que mais mudam o site.
-
-### 3. UDA/OVD (mestrado) — *você tem os dados*
+### 2. UDA/OVD (mestrado) — *você tem os dados*
 Você tem acesso a Cityscapes e Foggy Cityscapes desde julho de 2025.
 
 **Capture:** o **mesmo quadro**, lado a lado, limpo e com neblina, com as caixas
@@ -76,39 +66,39 @@ ancoragem híbrida VFM+VLM com portão de concordância — a linha que você
 descartou. Publicar isso te representa errado. Se quiser um diagrama, precisa ser
 um novo, da direção atual (adaptação source-free do lado textual).
 
-### 4. AirWatch
+### 3. AirWatch
 `docker-compose up --build` e capture o **dashboard com dados fluindo**. Se der,
 capture um segundo quadro logo depois de derrubar um nó coletor, mostrando o
 agregador absorvendo — é a propriedade que o projeto implementa.
 
-### 5. ImageLab
+### 4. ImageLab
 Rode a aplicação, abra uma imagem e capture com **um filtro aplicado e o
 histograma visível ao lado**. Se puder, um par antes/depois de Otsu ou Sobel.
 Interface Tkinter é feia por natureza; capture só a janela, não a área de
 trabalho.
 
-### 6. ComputerVision-CoffeeBean
+### 5. ComputerVision-CoffeeBean
 Do notebook: a **matriz de confusão** e uma **grade de amostras de grãos** com o
 rótulo predito. Exporte em PNG com fundo transparente ou escuro, não branco.
 
-### 7. ComputerVision-KNN
+### 6. ComputerVision-KNN
 Duas opções, a segunda é melhor: uma grade de silhuetas MPEG7, ou o **espaço de
 características em 2D** com as classes coloridas e a fronteira de decisão. Se
 exportar do matplotlib, use `savefig(..., transparent=True, dpi=200)`.
 
-### 8. Sorting-Algorithms-Hub
+### 7. Sorting-Algorithms-Hub
 O mais fraco do conjunto e tudo bem. Um quadro de uma visualização de ordenação,
 ou nada. Não invente sofisticação para um repositório de fundamentos — o texto
 do site já é honesto sobre o que ele é.
 
-### 9. VoleiArena
+### 8. VoleiArena
 `npm run dev` e capture a **chave de torneio preenchida**. Se der, capture a
 mesma tela em dois dos cinco temas (`ocean-deep` e `volcanic` são os mais
 distintos) — eu mostro os dois lado a lado, que é a prova do white-label.
 
 O `hero.png` que está no repositório tem 343×361, pequeno demais para servir.
 
-### 10. RVH Construtora
+### 9. RVH Construtora
 Capture o **site publicado**, não o local. Página inicial, tela cheia, 2400 px. Se
 tiver antes/depois de alguma obra no site do cliente, melhor ainda.
 
@@ -138,17 +128,16 @@ já as tem — só considere isso como plano B.
 
 Fora disso: se você assinar o Higgsfield, assine porque quer usar em outra coisa.
 Para este site, o dinheiro rende muito mais numa boa gravação de tela do
-VisionForge treinando e do VampireAI jogando.
+VisionForge treinando.
 
 ---
 
 ## Prioridade
 
-Se você só fizer três coisas:
+Se você só fizer duas coisas:
 
 1. **Vídeo do VisionForge treinando**
-2. **Vídeo do VampireAI jogando**
-3. **O par limpo/neblina do mestrado**
+2. **O par limpo/neblina do mestrado**
 
-Esses três cobrem as três estações que mais te representam, e as duas primeiras
-transformam o site de estático em vivo.
+Esses dois cobrem as estações que mais te representam, e o primeiro
+transforma o site de estático em vivo.

@@ -34,7 +34,7 @@ describe('windowStart', () => {
 describe('toRepoSnapshot', () => {
   it('usa o commit mais recente entre todas as branches', () => {
     const snap = toRepoSnapshot(
-      'marcus-vreis/VampireAI',
+      'marcus-vreis/VisionForge',
       result({
         refs: {
           nodes: [
