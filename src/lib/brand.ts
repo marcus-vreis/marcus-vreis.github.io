@@ -44,3 +44,17 @@ export function faviconSvg(): string {
     `</svg>`
   );
 }
+
+/**
+ * Versão do favicon: um resumo curto do próprio SVG, para o endereço mudar
+ * quando a marca ou os tokens mudarem. Navegadores guardam o ícone da aba por
+ * muito tempo; sem isso, quem já visitou o site continua vendo o ícone antigo.
+ */
+export function faviconVersion(): string {
+  let h = 0x811c9dc5;
+  for (const ch of faviconSvg()) {
+    h ^= ch.codePointAt(0)!;
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}

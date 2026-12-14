@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { MARK } from '../../src/lib/brand';
 import { PALETTE } from '../../src/lib/tokens';
+import { UI } from '../../src/lib/ui-strings';
 
 const PROJECTS = [
   'visionforge',
@@ -146,4 +148,20 @@ test('sem JavaScript, o tema segue prefers-color-scheme', async ({ browser }) =>
     expect(pageBg).toBe(hexToRgb(PALETTE[scheme].bg));
     await context.close();
   }
+});
+
+test('a aba mostra o nome curto e o ícone da marca, com versão no endereço', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle(UI.pt.siteTitle);
+  expect(UI.pt.siteTitle).not.toContain(UI.pt.fullName);
+  const href = await page.locator('link[rel="icon"]').getAttribute('href');
+  expect(href).toMatch(/^\/favicon\.svg\?v=[0-9a-f]{8}$/);
+  const icon = await request.get(href!);
+  expect(icon.headers()['content-type']).toContain('image/svg+xml');
+  expect(await icon.text()).toContain(`points="${MARK.tile}"`);
+
+  await page.goto('/en/');
+  await expect(page).toHaveTitle(UI.en.siteTitle);
+  await page.goto('/projeto/visionforge/');
+  await expect(page).toHaveTitle(new RegExp(`^VisionForge — ${UI.pt.siteTitle}$`));
 });
