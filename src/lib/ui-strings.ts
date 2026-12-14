@@ -315,7 +315,7 @@ export interface UiStrings {
 
 export const UI: Record<Locale, UiStrings> = {
   pt: {
-    siteTitle: 'Marcus Vinicius Diniz dos Reis · Visão Computacional & Engenharia de ML',
+    siteTitle: 'Marcus Reis · Portfólio',
     siteDescription:
       'Portfólio e currículo acadêmico de Marcus Vinicius Diniz dos Reis: visão computacional, detecção de objetos, pesquisa de mestrado na UFSCar e software open-source.',
     thesis: 'Visão computacional, detecção de objetos e sistemas de aprendizado de máquina.',
@@ -991,7 +991,7 @@ export const UI: Record<Locale, UiStrings> = {
     ],
   },
   en: {
-    siteTitle: 'Marcus Vinicius Diniz dos Reis · Computer Vision & ML Engineering',
+    siteTitle: 'Marcus Reis · Portfolio',
     siteDescription:
       'Portfolio and academic CV of Marcus Vinicius Diniz dos Reis: computer vision, object detection, M.Sc. research at UFSCar, and open-source software.',
     thesis: 'Computer vision, object detection, and machine-learning systems.',

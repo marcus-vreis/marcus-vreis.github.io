@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { faviconSvg, MARK } from '../../src/lib/brand';
+import { faviconSvg, faviconVersion, MARK } from '../../src/lib/brand';
 import { PALETTE } from '../../src/lib/tokens';
 
 describe('favicon do Corrente', () => {
@@ -19,5 +19,10 @@ describe('favicon do Corrente', () => {
       expect(svg).toContain(`fill="${p.bg}"`);
     }
     expect(svg).toContain('@media (prefers-color-scheme: dark)');
+  });
+
+  it('tem uma versão curta e estável, derivada do próprio SVG', () => {
+    expect(faviconVersion()).toMatch(/^[0-9a-f]{8}$/);
+    expect(faviconVersion()).toBe(faviconVersion());
   });
 });
