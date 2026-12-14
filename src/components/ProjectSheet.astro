@@ -30,6 +30,9 @@ interface Props {
 
 const { entry, locale, headingLevel = 'h1', headingId, nav = true } = Astro.props;
 const Heading = headingLevel;
+// Display uma vez por página: no painel a ficha divide o documento com a home,
+// cujo h1 (a tese do hero) já é o display; o título dela desce um degrau.
+const headingClass = headingLevel === 'h1' ? 't-display' : 't-h1';
 const { Content } = await render(entry);
 const t = UI[locale];
 const d = entry.data;
@@ -69,7 +72,7 @@ const LINK_CUTS = ['cr-corte-canto', 'cr-corte-topo', 'cr-corte-esq'];
       {moodInfo && <span class="cr-tag mood-pill">{t.moods[moodInfo.mood]}</span>}
     </div>
 
-    <Heading class="t-display" id={headingId} tabindex={headingId ? -1 : undefined}>{d.title}</Heading>
+    <Heading class={headingClass} id={headingId} tabindex={headingId ? -1 : undefined}>{d.title}</Heading>
     <p class="tagline">{d.tagline}</p>
 
     {(d.repo || d.links.length > 0) && (

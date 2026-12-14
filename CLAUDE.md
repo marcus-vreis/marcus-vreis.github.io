@@ -55,7 +55,9 @@ decisões deliberadas, não acidentes de implementação.
   Mudança de desenho volta para o Corrente. As fontes (Archivo 500/700/800,
   Instrument Sans 400/500/600, JetBrains Mono 400/700) são auto-hospedadas via
   `@fontsource` em `Base.astro`: o site não chama terceiros em runtime.
-- **Regras do Corrente que o site segue.** `display` uma vez por página; no
+- **Regras do Corrente que o site segue.** `display` uma vez por página, com
+  ou sem JavaScript: é a tese do hero, e o título da ficha no painel, que
+  divide o documento com a home, fica em `t-h1`; no
   máximo um Recorte por título, de uma a três palavras, que vêm de
   `*Highlight` em `ui-strings.ts` (`splitHighlight` quebra o build se a
   expressão sumir do título) e nunca quebram linha; uma ação primária

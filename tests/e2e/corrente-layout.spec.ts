@@ -134,6 +134,39 @@ test('o esquemático dentro de um cartão não desenha uma caixa própria', asyn
   for (const f of frames) expect(f).toEqual({ left: '0px', right: '0px', bg: 'rgba(0, 0, 0, 0)' });
 });
 
+/** Textos dos `.t-display` que o documento renderiza (fora de <template> e de
+ *  <dialog> fechado, que não têm caixa). */
+const renderedDisplays = (page: Page) =>
+  page
+    .locator('.t-display')
+    .evaluateAll((els) =>
+      els.filter((el) => el.getClientRects().length > 0).map((el) => el.textContent!.trim().slice(0, 40)),
+    );
+
+test('display uma vez por página: home e endereço de projeto, sem JavaScript', async ({ browser }) => {
+  const noJs = await browser.newContext({ javaScriptEnabled: false });
+  const page = await noJs.newPage();
+  for (const path of ['/', '/projeto/visionforge', '/en/project/custody-watch']) {
+    await page.goto(path);
+    const displays = await renderedDisplays(page);
+    expect(displays, `${path}: ${displays.join(' | ')}`).toHaveLength(1);
+  }
+  await noJs.close();
+});
+
+test('display uma vez por página: com JavaScript, também com o painel aberto', async ({ page }) => {
+  await page.goto('/projeto/visionforge');
+  await expect(page.locator('dialog[data-project-panel="visionforge"]')).toBeVisible();
+  let displays = await renderedDisplays(page);
+  expect(displays, displays.join(' | ')).toHaveLength(1);
+
+  await page.goto('/');
+  await page.locator('#projetos a[data-slug="custody-watch"]').click();
+  await expect(page.locator('dialog[data-project-panel="custody-watch"]')).toBeVisible();
+  displays = await renderedDisplays(page);
+  expect(displays, displays.join(' | ')).toHaveLength(1);
+});
+
 test('caixa alta só em rótulo: período e regime da trajetória ficam em caixa normal', async ({ page }) => {
   await page.goto('/');
   const transforms = await page
