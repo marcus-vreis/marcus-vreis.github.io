@@ -125,7 +125,7 @@ function snip(el: HTMLElement): void {
   if ((el as HTMLButtonElement).disabled || el.getAttribute('aria-disabled') === 'true') return;
   paper(el);
   el.classList.remove('cr-is-snip');
-  void el.offsetWidth;
+  el.getBoundingClientRect(); // força o reflow para a animação recomeçar
   el.classList.add('cr-is-snip');
   clearTimeout(timers.get(el));
   timers.set(el, window.setTimeout(() => el.classList.remove('cr-is-snip'), 460));
