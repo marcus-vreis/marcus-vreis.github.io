@@ -100,7 +100,7 @@ describe('anotações e controles da cena', () => {
     expect(holes(vf.metricEpoch)).toEqual(['epoch', 'epochs']);
     const cw = UI.pt.scenes['custody-watch'];
     expect(holes(cw.code)).toEqual(['fps']);
-    expect(holes(cw.setup)).toEqual(['scenarios', 'seeds']);
+    expect(holes(cw.setup)).toEqual(['bucketed', 'scenarios', 'seeds']);
     expect(holes(cw.caption)).toEqual(['fps', 'p1', 'p2', 'p3', 'seeds']);
     expect(holes(cw.bucketLabel)).toEqual(['n']);
   });

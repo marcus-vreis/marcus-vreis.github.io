@@ -38,12 +38,26 @@ export interface IndexRow {
   accentLight: string;
   mood: Mood;
   moodLabel: string;
+  /** Grupo dos filtros do índice, pelo status efetivo (MDX corrigido pelo dado). */
+  group: IndexGroup;
   commits90d: number;
   latestTag: string | null;
   stars: number;
   /** "último commit há 24 dias · v0.10.0" */
   detail: string;
 }
+
+/**
+ * "Em operação" é só o que está ativo de fato; pausado (inclusive `ativo`
+ * parado há mais de `STALE_ACTIVE_DAYS`) não entra nele nem em "Formados".
+ */
+export type IndexGroup = 'active' | 'paused' | 'graduated';
+
+const GROUP_BY_STATUS: Record<Status, IndexGroup> = {
+  ativo: 'active',
+  pausado: 'paused',
+  concluido: 'graduated',
+};
 
 const VALID_CHARACTERS = new Set<CharacterId>([
   'lente',
@@ -110,6 +124,7 @@ export function buildIndexRows(
         accentLight: entry.data.accentLight,
         mood: result.mood,
         moodLabel: t.moods[result.mood],
+        group: GROUP_BY_STATUS[result.effectiveStatus],
         commits90d: repo.commits90d,
         latestTag: result.versionBadge,
         stars: repo.stars,

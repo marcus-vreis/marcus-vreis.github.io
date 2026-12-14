@@ -461,7 +461,6 @@ export const UI: Record<Locale, UiStrings> = {
         code: 'FAPESP proc. 2024/08973-2 · Projeto SFI2',
         title:
           'Construção e validação de um agente de Aprendizado por Reforço flexível para Arquiteturas de Fatiamento de Redes',
-        href: 'https://doi.org/10.1007/978-3-031-87772-8_8',
         org: 'UFV & Testbed FIBRE-NG da Rede Nacional de Ensino e Pesquisa (RNP)',
         advisor: 'Coordenador: Prof. Dr. Flávio de Oliveira Silva · Integrante: Rodrigo Moreira',
         detail:
@@ -507,7 +506,6 @@ export const UI: Record<Locale, UiStrings> = {
         year: '2024',
         title: 'Bolsa de Iniciação Científica FAPESP',
         venue: 'Fundação de Amparo à Pesquisa do Estado de São Paulo (proc. 2024/08973-2)',
-        href: 'https://doi.org/10.1007/978-3-031-87772-8_8',
       },
       {
         year: '2023',
@@ -721,7 +719,7 @@ export const UI: Record<Locale, UiStrings> = {
         id: 'rigor',
         code: 'NOTA 02 // REPRODUTIBILIDADE & AVALIAÇÃO',
         title: 'Réplicas multi-seed e validação de protocolo',
-        formula: 'μ ± CI₉₅(bootstrap, K=5 seeds) · run.json',
+        formula: 'μ ± CI₉₅(t, K=5 seeds) + bootstrap · run.json',
         summary:
           'No [VisionForge](/projeto/visionforge), cada treino registra ambiente e hiperparâmetros em `run.json` e compara modelos com intervalos de confiança multi-seed. No [custody-watch](/projeto/custody-watch), o script `evaluate.py` interrompe o cálculo de `P_miss` a 25 s no CAVIAR porque o maior abandono anotado dura 13,3 s.',
         projectLinks: [
@@ -795,7 +793,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       'custody-watch': {
         code: 'FIG. 02-A // TAXA DE ACERTO COM CADA PRINCÍPIO DESLIGADO, {fps} FPS',
-        setup: 'modo sintético · {scenarios} cenários · {seeds} seeds',
+        setup: 'modo sintético · {scenarios} cenários, {bucketed} deles em P1–P3 · {seeds} seeds',
         caption:
           'Taxa de acerto do sistema completo e da variante com um princípio desligado, nos cenários desse princípio ({p1}, {p2} e {p3} cenários), a {fps} fps, sem ruído e com ruído leve, moderado e forte. A queda é a taxa do sistema menos a da variante: com ruído, média de {seeds} seeds pareadas com IC 95 % (t de Student); sem ruído, uma execução, sem intervalo. Posições sintéticas, sem detector.',
         xLabel: 'taxa de acerto nos cenários do princípio',
@@ -829,11 +827,11 @@ export const UI: Record<Locale, UiStrings> = {
     schematics: {
       lente: {
         code: 'FIG. 01 // RÉPLICAS MULTI-SEED & PROVENIÊNCIA',
-        formula: 'Config(Pydantic) → {Seed s₁..s₅} → Bootstrap CI₉₅ + run.json',
-        stages: ['Pydantic v2 Config', '5× Seeds · GPU cu128', 'IC 95% + run.json'],
+        formula: 'Config(Pydantic) → {Seed s₁..s₅} → CI₉₅(t) + Bootstrap + run.json',
+        stages: ['Pydantic v2 Config', '5 seeds (padrão) · GPU cu128', 'IC 95% + run.json'],
         invariant:
           'Validação de configuração antes de alocar GPU (ADR-002) e registro de proveniência em run.json (ADR-013) com intervalo de confiança multi-seed.',
-        metric: '5 famílias de tarefa · 121 ADRs · v0.17.0',
+        metric: '5 famílias de tarefa · decisões em ADRs · {version}',
       },
       custodia: {
         code: 'FIG. 02 // FRONTEIRA PIXELS → METROS & SEGUNDOS',
@@ -841,7 +839,7 @@ export const UI: Record<Locale, UiStrings> = {
         stages: ['YOLO26 + Homografia', 'Plano (x, y, t) m·s', 'CustodyFSM + Fila'],
         invariant:
           'Sem reconhecimento facial (bloqueado em pré-commit). Posse modelada como depósito espacial no BagRegistry; evaluate.py valida o protocolo de teste.',
-        metric: '397 testes · 0 falsos alarmes CAVIAR · 600k→fila',
+        metric: '0 falsos alarmes CAVIAR · 600k→fila',
       },
       estacao: {
         code: 'FIG. 04 // TELEMETRIA DISTRIBUÍDA EM DUPLA FILA',
@@ -1137,7 +1135,6 @@ export const UI: Record<Locale, UiStrings> = {
         code: 'FAPESP grant 2024/08973-2 · SFI2 Project',
         title:
           'Building and validating a flexible Reinforcement Learning agent for Network Slicing Architectures',
-        href: 'https://doi.org/10.1007/978-3-031-87772-8_8',
         org: 'UFV & RNP FIBRE-NG National Testbed',
         advisor: 'Coordinator: Prof. Dr. Flávio de Oliveira Silva · Member: Rodrigo Moreira',
         detail:
@@ -1183,7 +1180,6 @@ export const UI: Record<Locale, UiStrings> = {
         year: '2024',
         title: 'FAPESP Undergraduate Research Fellowship',
         venue: 'São Paulo Research Foundation (grant 2024/08973-2)',
-        href: 'https://doi.org/10.1007/978-3-031-87772-8_8',
       },
       {
         year: '2023',
@@ -1397,7 +1393,7 @@ export const UI: Record<Locale, UiStrings> = {
         id: 'rigor',
         code: 'NOTE 02 // REPRODUCIBILITY & EVALUATION',
         title: 'Multi-seed replicates and protocol verification',
-        formula: 'μ ± CI₉₅(bootstrap, K=5 seeds) · run.json',
+        formula: 'μ ± CI₉₅(t, K=5 seeds) + bootstrap · run.json',
         summary:
           'In [VisionForge](/en/project/visionforge), each training run writes environment versions and hyperparameters to `run.json` and compares models across multi-seed replicates. In [custody-watch](/en/project/custody-watch), `evaluate.py` aborts `P_miss` at 25 s on CAVIAR because the longest annotated abandonment lasts 13.3 s.',
         projectLinks: [
@@ -1480,7 +1476,7 @@ export const UI: Record<Locale, UiStrings> = {
         caption:
           'Hit rate of the full system and of the variant with one principle switched off, on that principle\'s scenarios ({p1}, {p2} and {p3} scenarios), at {fps} fps, without noise and with leve, moderado and forte noise. The drop is the system rate minus the variant rate: with noise, mean over {seeds} paired seeds with a 95% CI (Student t); without noise, a single run with no interval. Synthetic positions, no detector.',
         code: 'FIG. 02-A // HIT RATE WITH EACH PRINCIPLE SWITCHED OFF, {fps} FPS',
-        setup: 'synthetic mode · {scenarios} scenarios · {seeds} seeds',
+        setup: 'synthetic mode · {scenarios} scenarios, {bucketed} of them in P1–P3 · {seeds} seeds',
         principles: {
           P1: 'ownership only flows through strong bonds',
           P2: 'a stationary bag is a spatial anchor, not re-ID',
@@ -1508,11 +1504,11 @@ export const UI: Record<Locale, UiStrings> = {
     schematics: {
       lente: {
         code: 'FIG. 01 // MULTI-SEED REPLICATES & PROVENANCE',
-        formula: 'Config(Pydantic) → {Seed s₁..s₅} → Bootstrap CI₉₅ + run.json',
-        stages: ['Pydantic v2 Config', '5× Seeds · GPU cu128', '95% CI + run.json'],
+        formula: 'Config(Pydantic) → {Seed s₁..s₅} → CI₉₅(t) + Bootstrap + run.json',
+        stages: ['Pydantic v2 Config', '5 seeds (default) · GPU cu128', '95% CI + run.json'],
         invariant:
           'Configuration validation before GPU allocation (ADR-002) and full provenance logging in run.json (ADR-013) with multi-seed confidence intervals.',
-        metric: '5 task families · 121 ADRs · v0.17.0',
+        metric: '5 task families · decisions logged as ADRs · {version}',
       },
       custodia: {
         code: 'FIG. 02 // PIXEL → METRE & SECOND BOUNDARY',
@@ -1520,7 +1516,7 @@ export const UI: Record<Locale, UiStrings> = {
         stages: ['YOLO26 + Homography', 'Plane (x, y, t) m·s', 'CustodyFSM + Queue'],
         invariant:
           'No facial recognition (blocked in pre-commit). Ownership is a spatial deposit in BagRegistry; evaluate.py validates the benchmark protocol.',
-        metric: '397 tests · 0 CAVIAR false alarms · 600k→queue',
+        metric: '0 CAVIAR false alarms · 600k→queue',
       },
       estacao: {
         code: 'FIG. 04 // DUAL-QUEUE DISTRIBUTED TELEMETRY',

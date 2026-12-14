@@ -16,8 +16,9 @@ interface Props {
 const { rows, heading, locale } = Astro.props;
 const t = UI[locale];
 
-const activeCount = rows.filter((r) => r.mood !== 'formado').length;
-const graduatedCount = rows.filter((r) => r.mood === 'formado').length;
+// Pausado fica só em "Todos": não está em operação nem formado.
+const activeCount = rows.filter((r) => r.group === 'active').length;
+const graduatedCount = rows.filter((r) => r.group === 'graduated').length;
 // Os projetos principais têm uma cena antes da ficha; ela mora no mesmo <li>,
 // então o filtro e a ordem de tabulação das fichas seguem como estavam.
 const hasScene = (slug: string): slug is SceneSlug => slug in t.scenes;
@@ -54,11 +55,10 @@ const hasScene = (slug: string): slug is SceneSlug => slug in t.scenes;
   <ol class="dossier-list">
     {rows.map((row) => {
       const spec = t.schematics[row.character];
-      const group = row.mood === 'formado' ? 'graduated' : 'active';
       return (
         <li
           class="dossier-item"
-          data-group={group}
+          data-group={row.group}
           style={`--project-accent: light-dark(${row.accentLight}, ${row.accent})`}
         >
           {hasScene(row.slug) && <ProjectScene slug={row.slug} locale={locale} />}
@@ -75,7 +75,7 @@ const hasScene = (slug: string): slug is SceneSlug => slug in t.scenes;
             </div>
 
             <div class="dossier-diagram">
-              <Schematic character={row.character} locale={locale} variant="card" />
+              <Schematic character={row.character} locale={locale} variant="card" version={row.latestTag} />
             </div>
 
             <div class="dossier-main">

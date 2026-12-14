@@ -44,7 +44,7 @@ if (locale === 'pt') {
 
 const snapshotDate = snapshot.generatedAt.slice(0, 10);
 const totalCommits90d = rows.reduce((sum, r) => sum + r.commits90d, 0);
-const activeCount = rows.filter((r) => r.mood !== 'formado').length;
+const activeCount = rows.filter((r) => r.group === 'active').length;
 const latestReleaseRow = rows.find((r) => r.latestTag);
 const latestRelease = latestReleaseRow?.latestTag ?? '—';
 const latestReleaseProject = latestReleaseRow?.title ?? '';
