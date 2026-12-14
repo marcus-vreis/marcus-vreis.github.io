@@ -64,7 +64,7 @@ const layout = groups.map((group) => {
   });
   return { ...group, head, rows };
 });
-const templateRows = ['auto', ...groups.flatMap((g) => ['auto', ...g.rows.map(() => 'minmax(0, 1fr)')])].join(' ');
+const templateRows = ['auto', ...groups.flatMap((g) => ['auto', ...g.rows.map(() => 'minmax(min-content, 1fr)')])].join(' ');
 
 const dropText = (row: (typeof layout)[number]['rows'][number]) => ({
   drop: signed(row.drop),
