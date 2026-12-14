@@ -64,7 +64,7 @@ const layout = groups.map((group) => {
   });
   return { ...group, head, rows };
 });
-const templateRows = ['auto', ...groups.flatMap((g) => ['auto', ...g.rows.map(() => 'minmax(0, 1fr)')])].join(' ');
+const templateRows = ['auto', ...groups.flatMap((g) => ['auto', ...g.rows.map(() => 'minmax(min-content, 1fr)')])].join(' ');
 
 const dropText = (row: (typeof layout)[number]['rows'][number]) => ({
   drop: signed(row.drop),
@@ -120,7 +120,7 @@ const caption = fill(s.caption, {
             return (
               <div
                 class="row layer"
-                style={`${phaseStyle(row.phase)};--sys:${row.system};--var:${row.variant};--line:${row.line}`}
+                style={`${phaseStyle(row.phase)};--sys:${row.system};--var:${row.variant};--row-line:${row.line}`}
               >
                 <span class="row-label layer" style={phaseStyle(PHASES.axes)}>{noiseText(row.noise)}</span>
                 <span class="track">
@@ -237,7 +237,7 @@ const caption = fill(s.caption, {
     min-height: 0;
     font-size: 0.75rem;
     line-height: 1.2;
-    color: var(--fg);
+    color: var(--ink);
   }
 
   .col-head {
@@ -246,7 +246,7 @@ const caption = fill(s.caption, {
     padding-bottom: 0.2rem;
     font-size: 0.6875rem;
     letter-spacing: 0.04em;
-    color: var(--muted);
+    color: var(--ink-muted);
     opacity: var(--v);
   }
 
@@ -271,13 +271,13 @@ const caption = fill(s.caption, {
     top: 0;
     bottom: 0;
     left: calc(var(--t) * 100%);
-    border-left: 1px solid color-mix(in srgb, var(--rule) 80%, transparent);
+    border-left: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
   }
 
   .axis-line {
     position: absolute;
     inset: 0;
-    border-bottom: 1px solid var(--muted);
+    border-bottom: 1px solid var(--ink-muted);
     pointer-events: none;
   }
 
@@ -289,7 +289,7 @@ const caption = fill(s.caption, {
     align-items: baseline;
     gap: 0 1rem;
     padding-top: 0.55rem;
-    border-bottom: 1px solid color-mix(in srgb, var(--rule) 80%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
     opacity: var(--v);
   }
 
@@ -299,7 +299,7 @@ const caption = fill(s.caption, {
 
   .group-meta {
     font-size: 0.6875rem;
-    color: var(--muted);
+    color: var(--ink-muted);
   }
 
   /* Uma linha da tabela: as três células entram na grade do gráfico. */
@@ -310,14 +310,14 @@ const caption = fill(s.caption, {
   .row-label,
   .track,
   .value {
-    grid-row: var(--line);
+    grid-row: var(--row-line);
   }
 
   .row-label {
     grid-column: 1;
     align-self: center;
     font-size: 0.6875rem;
-    color: var(--muted);
+    color: var(--ink-muted);
     opacity: var(--v);
   }
 
@@ -341,14 +341,14 @@ const caption = fill(s.caption, {
     width: calc((var(--sys) - var(--cur)) * 100%);
     height: 0.3rem;
     transform: translateY(-50%);
-    background: color-mix(in srgb, var(--accent) 60%, transparent);
+    background: color-mix(in srgb, var(--project-accent) 60%, transparent);
   }
 
   .sys {
     left: calc(var(--sys) * 100%);
     width: 0.75rem;
     height: 0.75rem;
-    border: 1.5px solid var(--fg);
+    border: 1.5px solid var(--ink);
     border-radius: 50%;
     background: var(--bg);
     transform: translate(-50%, -50%) scale(calc(0.4 + 0.6 * var(--v)));
@@ -360,7 +360,7 @@ const caption = fill(s.caption, {
     width: 0.45rem;
     height: 0.45rem;
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--project-accent);
     /* Halo fino: quando a variante empata com o sistema, o anel continua à vista. */
     box-shadow: 0 0 0 1px var(--bg);
     transform: translate(-50%, -50%);
@@ -377,7 +377,7 @@ const caption = fill(s.caption, {
   }
 
   .ci {
-    color: var(--muted);
+    color: var(--ink-muted);
   }
 
   /* --- Eixo x -------------------------------------------------------------------- */
@@ -402,7 +402,7 @@ const caption = fill(s.caption, {
     top: 0.45rem;
     transform: translateX(-50%);
     font-size: 0.6875rem;
-    color: var(--muted);
+    color: var(--ink-muted);
     line-height: 1;
   }
 
@@ -412,7 +412,7 @@ const caption = fill(s.caption, {
     left: 50%;
     top: -0.45rem;
     height: 0.35rem;
-    border-left: 1px solid var(--muted);
+    border-left: 1px solid var(--ink-muted);
   }
 
   .x-label {
@@ -421,7 +421,7 @@ const caption = fill(s.caption, {
     justify-self: end;
     margin-right: calc(var(--value-w) + var(--col-gap));
     font-size: 0.6875rem;
-    color: var(--muted);
+    color: var(--ink-muted);
     opacity: var(--v);
   }
 
@@ -441,12 +441,12 @@ const caption = fill(s.caption, {
   .key-var {
     width: 0.5rem;
     height: 0.5rem;
-    background: var(--accent);
+    background: var(--project-accent);
   }
 
   .key-drop {
     height: 0.3rem;
-    background: color-mix(in srgb, var(--accent) 60%, var(--bg));
+    background: color-mix(in srgb, var(--project-accent) 60%, var(--bg));
   }
 
   /* --- Conteúdo (sob o gráfico) ------------------------------------------------- */

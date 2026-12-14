@@ -1,0 +1,24 @@
+---
+title: ritmo
+persona: The Tempo
+tagline: Desktop routine and focus planner with a GPU monitor that tells you when a training run finishes or dies.
+accent: '#E8C547'
+accentLight: '#7A5C00'
+order: 9
+kind: projeto
+status: pausado
+github: 'marcus-vreis/ritmo'
+character: relogio
+year: '2026'
+stack: ['Tauri v2', 'Rust', 'JavaScript', 'NVML', 'WebView2']
+repo: 'https://github.com/marcus-vreis/ritmo'
+links:
+  - label: 'Installer (Releases)'
+    href: 'https://github.com/marcus-vreis/ritmo/releases'
+---
+
+[`ritmo`](https://github.com/marcus-vreis/ritmo) is a Windows desktop app built with Tauri v2, which uses the system's own WebView2 instead of bundling a browser. The day is split into anchored blocks (wake up, work, lunch, evening). Each block can open a guided script, a minimum version for bad days, or a focus block. The whole routine comes from an editable `config.json`, with text, timer, writing-field and counter steps.
+
+The focus block is a Pomodoro (25/5 or 50/10) that only starts once the task and its first concrete step are written down. An unfinished task rolls over to the next day on its own; on the third postponement, the app asks for a decision between focusing now, splitting the task or dropping it. Weekly habits are counted as x out of 7 rather than as a streak, so one missed day does not reset the history.
+
+The Rust side reads the NVIDIA GPU through NVML (usage, VRAM, temperature, power and compute processes), plus CPU, RAM and disks, every 2 s. When the GPU stays busy for 10 min and then sits idle for 5 min, the app reports that the training run finished or crashed. It also warns when VRAM stays full while the GPU is idle. An always-on-top widget shows the timer, the current block and the GPU.

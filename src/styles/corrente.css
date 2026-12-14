@@ -1,0 +1,523 @@
+/* Corrente — CSS dos componentes do sistema de design (components/bundle.css,
+   versão 1), adaptado ao site sem mudar o desenho:
+   - sem o @import do Google Fonts: as três fontes são auto-hospedadas via
+     @fontsource em Base.astro, e o site não chama terceiros em runtime;
+   - as máscaras SVG em data URI usam `black` em vez de hex (só o alfa conta);
+   - todo valor vem das custom properties emitidas por src/lib/tokens.ts.
+   Não edite o desenho aqui: mudanças de desenho voltam para o Corrente. */
+
+/* Corrente — um corte por peça, o resto flui.
+   Só classes; todo valor vem de tokens.css. bundle.js é opcional: ele só sorteia
+   as formas do papel e das sinapses; sem ele valem as formas padrão daqui.
+   Camadas de uma peça interativa: ::before é a face (com o corte), ::after é o que
+   aparece por trás dela (papel no clique, sinapses no hover). */
+
+/* ---------- Os quatro cortes ----------
+   Mesmo ângulo sempre (/), em quatro posições. Cada componente tem o seu padrão;
+   as classes cr-corte-* no fim do arquivo trocam. */
+.cr-btn,
+.cr-recorte {
+  --cr-shape: polygon(0 0, 100% 0, calc(100% - var(--cr-cut)) 100%, 0 100%);
+  --cr-cut-l: 0px;
+  --cr-cut-r: var(--cr-cut);
+  --cr-edge: var(--cr-g-tl);
+  --cr-edge-size: var(--cr-cut) 100%;
+  --cr-edge-pos: 100% 0;
+}
+.cr-tag {
+  --cr-shape: polygon(var(--cr-cut) 0, 100% 0, 100% 100%, 0 100%);
+  --cr-cut-l: var(--cr-cut);
+  --cr-cut-r: 0px;
+}
+.cr-btn--ghost {
+  --cr-shape: polygon(0 0, 100% 0, 100% 50%, calc(100% - var(--cr-cut) / 2) 100%, 0 100%);
+  --cr-cut-l: 0px;
+  --cr-cut-r: calc(var(--cr-cut) / 4);
+  --cr-edge: var(--cr-g-tl);
+  --cr-edge-size: calc(var(--cr-cut) / 2) 50%;
+  --cr-edge-pos: 100% 100%;
+}
+
+/* ---------- O papel ----------
+   Recorte irregular em ink atrás de Button e Link. No clique ele é cortado em
+   quatro tesouradas e solta; em peças selecionadas ele fica. */
+.cr-btn,
+.cr-link {
+  --cr-paper-0: polygon(0 0, 36% 0, 36% 0, 71% 0, 100% 0, 100% 22%, 100% 100%, 69% 100%, 0 100%, 0 58%);
+  --cr-paper-1: polygon(3% 14%, 36% 0, 37% 13%, 71% 12%, 100% 0, 100% 22%, 100% 100%, 69% 100%, 0 100%, 0 58%);
+  --cr-paper-2: polygon(3% 14%, 36% 0, 37% 13%, 71% 12%, 99% 2%, 100% 22%, 98% 86%, 69% 100%, 0 100%, 0 58%);
+  --cr-paper-3: polygon(3% 14%, 36% 0, 37% 13%, 71% 12%, 99% 2%, 100% 22%, 98% 86%, 67% 100%, 1% 97%, 0 58%);
+  --cr-paper: polygon(3% 14%, 36% 0, 37% 13%, 71% 12%, 99% 2%, 100% 22%, 98% 86%, 67% 100%, 1% 97%, 4% 58%);
+  --cr-tilt: -1.5deg;
+}
+.cr-btn::after,
+.cr-link::after {
+  content: "";
+  position: absolute;
+  inset: -9px -14px -10px -12px;
+  z-index: -2;
+  background: var(--ink);
+  clip-path: var(--cr-paper);
+  opacity: 0;
+  transform: rotate(var(--cr-tilt));
+  transition: opacity var(--dur-base) var(--ease-flow) 320ms;
+  pointer-events: none;
+}
+.cr-btn:active::after,
+.cr-btn:focus-visible::after,
+.cr-link:active::after {
+  opacity: 1;
+  transition-duration: 0ms;
+  transition-delay: 0ms;
+}
+:is(.cr-btn, .cr-link):is(.cr-is-snip, .is-selected, [aria-pressed="true"], [aria-current="page"], [aria-current="true"])::after {
+  opacity: 1;
+  transition-delay: 0ms;
+  animation: cr-snip calc(var(--dur-base) * 1.5) step-end both;
+}
+@keyframes cr-snip {
+  0% { clip-path: var(--cr-paper-0); }
+  25% { clip-path: var(--cr-paper-1); }
+  50% { clip-path: var(--cr-paper-2); }
+  75% { clip-path: var(--cr-paper-3); }
+  100% { clip-path: var(--cr-paper); }
+}
+
+/* ---------- Button ---------- */
+.cr-btn {
+  --cr-cut: var(--cut-md);
+  --cr-pad: var(--space-6);
+  --cr-g-tl: linear-gradient(to bottom right, transparent calc(50% - 2px), var(--line-strong) calc(50% - 2px) 50%, transparent 50%);
+  --cr-g-br: linear-gradient(to bottom right, transparent 50%, var(--line-strong) 50% calc(50% + 2px), transparent calc(50% + 2px));
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 calc(var(--cr-pad) + var(--cr-cut-r)) 0 calc(var(--cr-pad) + var(--cr-cut-l));
+  border: 0;
+  border-radius: var(--radius-sharp);
+  color: var(--on-accent);
+  background: none;
+  font: 600 15px/1 var(--font-sans);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast) var(--ease-flow);
+}
+/* a face: accent, com accent-strong escorrendo da esquerda no hover */
+.cr-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  box-sizing: border-box;
+  clip-path: var(--cr-shape);
+  background-color: var(--accent);
+  background-image: linear-gradient(104deg, var(--accent-strong) 50%, transparent 50.1%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  background-repeat: no-repeat;
+  transition: background-position var(--dur-base) var(--ease-flow);
+}
+.cr-btn:is(:hover, :focus-visible, .is-selected, [aria-pressed="true"], [aria-current="page"], [aria-current="true"])::before { background-position: 0 0; }
+.cr-btn:active { transform: translateY(1px); }
+.cr-btn--sm {
+  --cr-cut: var(--cut-sm);
+  --cr-pad: var(--space-4);
+  height: 32px;
+  font-size: 13px;
+}
+.cr-btn--sm::after { inset: -7px -11px -8px -9px; }
+.cr-btn--ghost { color: var(--ink); }
+.cr-btn--ghost::before {
+  border: 1.5px solid var(--line-strong);
+  background-color: var(--bg);
+  background-image: var(--cr-edge), linear-gradient(104deg, var(--accent-soft) 50%, transparent 50.1%);
+  background-size: var(--cr-edge-size), 250% 100%;
+  background-position: var(--cr-edge-pos), 100% 0;
+  background-origin: border-box, padding-box;
+  background-clip: border-box, padding-box;
+}
+.cr-btn--ghost:is(:hover, :focus-visible, .is-selected, [aria-pressed="true"], [aria-current="page"], [aria-current="true"])::before { background-position: var(--cr-edge-pos), 0 0; }
+.cr-btn:disabled,
+.cr-btn[aria-disabled="true"] {
+  color: var(--ink-muted);
+  cursor: not-allowed;
+  transform: none;
+}
+.cr-btn:disabled::before,
+.cr-btn[aria-disabled="true"]::before {
+  border-color: transparent;
+  background-color: var(--surface-raised);
+  background-image: none;
+}
+.cr-btn:disabled::after,
+.cr-btn[aria-disabled="true"]::after { display: none; }
+
+/* ---------- Recorte ---------- */
+.cr-recorte {
+  --cr-cut: 0.25em;
+  --cr-fill: var(--ink);
+  display: inline-block;
+  padding: 0 calc(0.28em + var(--cr-cut-r)) 0 calc(0.28em + var(--cr-cut-l));
+  color: var(--bg);
+  background: linear-gradient(var(--cr-fill), var(--cr-fill)) 0 0 / 100% 100% no-repeat;
+  clip-path: var(--cr-shape);
+}
+.cr-recorte--accent { --cr-fill: var(--accent); color: var(--on-accent); }
+.cr-recorte--in { animation: cr-recorte-in var(--dur-flow) var(--ease-flow) both; animation-delay: calc(var(--i, 0) * 80ms); }
+@keyframes cr-recorte-in {
+  from { background-size: 0 100%; }
+}
+
+/* ---------- Tag ---------- */
+.cr-tag {
+  --cr-cut: var(--cut-sm);
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 calc(var(--space-2) + var(--cr-cut-r)) 0 calc(var(--space-2) + var(--cr-cut-l));
+  color: var(--accent);
+  background: var(--accent-soft);
+  font: 700 11px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  clip-path: var(--cr-shape);
+}
+.cr-tag--solid { color: var(--bg); background: var(--ink); }
+
+/* ---------- Card ---------- */
+.cr-card {
+  --cr-card-shape: polygon(0 0, 100% 0, 100% calc(100% - var(--cut-lg) * 4), calc(100% - var(--cut-lg)) 100%, 0 100%);
+  --cr-sinapse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' stroke-width='1.5' d='M5 96L21 91 37 97 54 91 71 97 87 91 97 76 95 55 98 34M21 91L28 70M54 91L47 72M87 91L78 72M95 55L84 50M71 97L78 72'/%3E%3Cpath vector-effect='non-scaling-stroke' stroke-width='6' d='M5 96h.01M21 91h.01M37 97h.01M54 91h.01M71 97h.01M87 91h.01M97 76h.01M95 55h.01M98 34h.01'/%3E%3C/g%3E%3C/svg%3E");
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  padding: var(--space-6);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+/* a face: surface, fio em line (o chanfro ganha o fio por um degradê de corte seco)
+   e a linha d'água que corre pelo topo */
+.cr-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  clip-path: var(--cr-card-shape);
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(to bottom right, transparent calc(50% - 1.5px), var(--line) calc(50% - 1.5px) 50%, transparent 50%);
+  background-size: 0 2px, var(--cut-lg) calc(var(--cut-lg) * 4);
+  background-position: 0 0, 100% 100%;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-clip: border-box;
+  transition: background-size var(--dur-flow) var(--ease-flow);
+}
+.cr-card:is(:hover, :focus-within)::before { background-size: 100% 2px, var(--cut-lg) calc(var(--cut-lg) * 4); }
+/* as sinapses: uma rede de nós e ligações por baixo do cartão; no hover ela
+   acende da esquerda e pulsos de accent correm pelas ligações */
+.cr-card::after {
+  content: "";
+  position: absolute;
+  inset: -14px -18px -28px -14px;
+  z-index: -2;
+  background: linear-gradient(100deg, var(--line-strong) 35%, var(--accent) 50%, var(--line-strong) 65%) 100% 0 / 300% 100%;
+  -webkit-mask: var(--cr-sinapse) center / 100% 100% no-repeat;
+  mask: var(--cr-sinapse) center / 100% 100% no-repeat;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--dur-flow) var(--ease-flow), opacity var(--dur-base) var(--ease-flow);
+  pointer-events: none;
+}
+.cr-card:is(:hover, :focus-within)::after {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  animation: cr-energia var(--dur-tide) linear infinite;
+}
+@keyframes cr-energia {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+/* ---------- Field ---------- */
+.cr-field { display: grid; gap: var(--space-2); font-family: var(--font-sans); }
+.cr-field__label { font: 600 13px/16px var(--font-sans); color: var(--ink); }
+.cr-field__control { position: relative; }
+.cr-field__control::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-flow) var(--ease-flow);
+  pointer-events: none;
+}
+.cr-field__control:focus-within::after { transform: scaleX(1); }
+.cr-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-bottom: 2px solid var(--line-strong);
+  border-radius: var(--radius-soft) var(--radius-soft) 0 0;
+  color: var(--ink);
+  background: var(--surface);
+  font: 400 16px/1 var(--font-sans);
+}
+.cr-input::placeholder { color: var(--ink-muted); }
+.cr-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cr-field__hint { font: 400 13px/18px var(--font-sans); color: var(--ink-muted); }
+.cr-field--error .cr-input { border-bottom-color: var(--danger); }
+.cr-field--error .cr-field__hint { color: var(--danger); }
+
+/* ---------- Flow ---------- */
+.cr-flow {
+  display: block;
+  height: 12px;
+  background: var(--accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 12'%3E%3Cpath d='M0 6q12-8 24 0t24 0' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 48px 12px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 12'%3E%3Cpath d='M0 6q12-8 24 0t24 0' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 48px 12px repeat-x;
+  animation: cr-tide var(--dur-tide) linear infinite;
+}
+.cr-flow--muted { background: var(--line-strong); }
+@keyframes cr-tide {
+  to { -webkit-mask-position: 48px 0; mask-position: 48px 0; }
+}
+.cr-progress { height: 8px; background: var(--surface-raised); overflow: hidden; }
+.cr-progress__fill {
+  width: calc(var(--value, 0) * 1%);
+  height: 100%;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 2px) 100%, 0 100%);
+  transition: width var(--dur-flow) var(--ease-flow);
+}
+
+/* ---------- Link ---------- */
+.cr-link {
+  position: relative;
+  isolation: isolate;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  padding-bottom: 2px;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-size var(--dur-base) var(--ease-flow), color 0s 320ms;
+}
+.cr-link:hover,
+.cr-link:focus-visible { background-size: 100% 2px; text-decoration-color: transparent; }
+.cr-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cr-link::after { inset: -4px -8px -5px -7px; z-index: -1; }
+.cr-link:is(:active, .cr-is-snip, .is-selected, [aria-current="page"], [aria-current="true"]) {
+  color: var(--bg);
+  text-decoration-color: transparent;
+  transition: background-size var(--dur-base) var(--ease-flow), color 0s;
+}
+
+/* ---------- Logo ---------- */
+.cr-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--ink);
+  text-decoration: none;
+}
+.cr-logo__mark { flex: none; width: auto; height: 32px; overflow: visible; }
+.cr-logo__tile { fill: var(--ink); }
+.cr-logo__disco, .cr-logo__lua { fill: var(--bg); }
+.cr-logo__metade { fill: var(--accent); transition: transform var(--dur-base) var(--ease-flow); }
+/* no hover a metade solta desliza pelo corte */
+:is(a.cr-logo:hover, a.cr-logo:focus-visible, .cr-logo.is-open) .cr-logo__metade { transform: translate(1.4px, -6px); }
+/* nos tamanhos grandes a lua orbita, devagar */
+.cr-logo--lg .cr-logo__lua {
+  transform-box: view-box;
+  transform-origin: 41px 50px;
+  animation: cr-orbita calc(var(--dur-ambient) * 3) linear infinite;
+}
+@keyframes cr-orbita {
+  to { transform: rotate(360deg); }
+}
+.cr-logo__corte { fill: var(--accent); transition: transform var(--dur-base) var(--ease-flow); }
+a.cr-logo:hover .cr-logo__corte,
+a.cr-logo:focus-visible .cr-logo__corte { transform: translateX(6px); }
+a.cr-logo:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.cr-logo__nome { font: 800 20px/1 var(--font-display); letter-spacing: -0.01em; white-space: nowrap; }
+.cr-logo--lg { gap: var(--space-4); }
+.cr-logo--lg .cr-logo__mark { height: 64px; }
+.cr-logo--lg .cr-logo__nome { font-size: 40px; letter-spacing: -0.02em; }
+
+/* Logo que se revela: em repouso só a peça com o M e a barra; no hover a barra
+   corre para a direita e o nome aparece atrás dela; ao sair, a barra volta. */
+.cr-logo--revela { --cr-logo-h: 32px; gap: 0; }
+.cr-logo--revela.cr-logo--lg { --cr-logo-h: 64px; gap: 0; }
+.cr-logo--revela .cr-logo__mark { height: var(--cr-logo-h); }
+.cr-logo__janela {
+  display: grid;
+  grid-template-columns: 0fr;
+  align-items: center;
+  height: var(--cr-logo-h);
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cr-logo-h) * 0.25) 100%, 0 100%);
+  transition: grid-template-columns var(--dur-flow) var(--ease-swell);
+}
+.cr-logo__janela > span { min-width: 0; }
+.cr-logo--revela .cr-logo__nome {
+  display: block;
+  padding: 0 calc(var(--cr-logo-h) * 0.42) 0 calc(var(--cr-logo-h) * 0.16);
+  font-size: calc(var(--cr-logo-h) * 0.625);
+  line-height: var(--cr-logo-h);
+}
+.cr-logo__barra {
+  flex: none;
+  width: calc(var(--cr-logo-h) * 0.375);
+  height: var(--cr-logo-h);
+  margin-left: calc(var(--cr-logo-h) * -0.1667);
+  background: var(--accent);
+  clip-path: polygon(66.67% 0, 100% 0, 33.33% 100%, 0 100%);
+}
+.cr-logo--revela:is(:hover, :focus-visible, .is-open) .cr-logo__janela { grid-template-columns: 1fr; }
+
+/* ---------- Entrada ---------- */
+.cr-enter {
+  animation: cr-enter var(--dur-flow) var(--ease-flow) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+@keyframes cr-enter {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+/* ---------- Ambiente: o que se move com a página parada ---------- */
+/* Sinapse: rede esparsa no fundo de uma seção, com um pulso lento de accent */
+.cr-sinapse {
+  --cr-sinapse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' stroke-width='1.25' d='M52 20L64 42 58 70 72 82 86 90M64 42L74 16 90 30 98 10M64 42L80 50 94 66 86 90M80 50L90 30M80 50L72 82M74 16L52 20'/%3E%3Cpath vector-effect='non-scaling-stroke' stroke-width='5' d='M52 20h.01M64 42h.01M58 70h.01M74 16h.01M80 50h.01M72 82h.01M90 30h.01M94 66h.01M86 90h.01M98 10h.01'/%3E%3C/g%3E%3C/svg%3E");
+  position: relative;
+  isolation: isolate;
+}
+.cr-sinapse::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, var(--line) 40%, var(--accent) 50%, var(--line) 60%) 100% 0 / 300% 100%;
+  -webkit-mask: var(--cr-sinapse) center / 100% 100% no-repeat;
+  mask: var(--cr-sinapse) center / 100% 100% no-repeat;
+  animation: cr-energia calc(var(--dur-ambient) * 1.5) linear infinite;
+  pointer-events: none;
+}
+/* Maré: duas ondas lentas no fundo de uma seção, em sentidos opostos */
+.cr-mare { position: relative; isolation: isolate; overflow: hidden; }
+.cr-mare::before,
+.cr-mare::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30%;
+  height: 24px;
+  z-index: -1;
+  background: var(--line);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 24'%3E%3Cpath d='M0 12q24-14 48 0t48 0' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 96px 24px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 24'%3E%3Cpath d='M0 12q24-14 48 0t48 0' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 96px 24px repeat-x;
+  animation: cr-mare var(--dur-ambient) linear infinite;
+  pointer-events: none;
+}
+.cr-mare::after {
+  bottom: 12%;
+  background: var(--flow);
+  opacity: 0.55;
+  animation-duration: calc(var(--dur-ambient) * 1.6);
+  animation-direction: reverse;
+}
+@keyframes cr-mare {
+  to { -webkit-mask-position: 96px 0; mask-position: 96px 0; }
+}
+/* Respiro: um recorte que balança de leve, como papel preso por uma ponta */
+.cr-respiro {
+  transform-origin: 0 100%;
+  animation: cr-respiro var(--dur-ambient) var(--ease-swell) infinite alternate;
+}
+@keyframes cr-respiro {
+  from { transform: rotate(-0.9deg); }
+  to { transform: rotate(0.9deg); }
+}
+/* Rabisco: sublinhado à mão que se desenha, fica e some para a direita */
+.cr-rabisco { position: relative; white-space: nowrap; }
+.cr-rabisco::after {
+  content: "";
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: -0.3em;
+  height: 0.42em;
+  background: var(--accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath vector-effect='non-scaling-stroke' d='M3 8C40 2 70 12 104 6S170 3 197 8M22 13C70 9 120 14 182 10' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath vector-effect='non-scaling-stroke' d='M3 8C40 2 70 12 104 6S170 3 197 8M22 13C70 9 120 14 182 10' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  animation: cr-rabisco var(--dur-ambient) var(--ease-flow) infinite;
+  pointer-events: none;
+}
+@keyframes cr-rabisco {
+  0% { clip-path: inset(0 100% 0 0); }
+  14%, 86% { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(0 0 0 100%); }
+}
+
+/* ---------- Variações de corte (em Button, Recorte e Tag) ---------- */
+.cr-corte-lado {
+  --cr-shape: polygon(0 0, 100% 0, calc(100% - var(--cr-cut)) 100%, 0 100%);
+  --cr-cut-l: 0px;
+  --cr-cut-r: var(--cr-cut);
+  --cr-edge: var(--cr-g-tl);
+  --cr-edge-size: var(--cr-cut) 100%;
+  --cr-edge-pos: 100% 0;
+}
+.cr-corte-esq {
+  --cr-shape: polygon(var(--cr-cut) 0, 100% 0, 100% 100%, 0 100%);
+  --cr-cut-l: var(--cr-cut);
+  --cr-cut-r: 0px;
+  --cr-edge: var(--cr-g-br);
+  --cr-edge-size: var(--cr-cut) 100%;
+  --cr-edge-pos: 0 0;
+}
+.cr-corte-canto {
+  --cr-shape: polygon(0 0, 100% 0, 100% 50%, calc(100% - var(--cr-cut) / 2) 100%, 0 100%);
+  --cr-cut-l: 0px;
+  --cr-cut-r: calc(var(--cr-cut) / 4);
+  --cr-edge: var(--cr-g-tl);
+  --cr-edge-size: calc(var(--cr-cut) / 2) 50%;
+  --cr-edge-pos: 100% 100%;
+}
+.cr-corte-topo {
+  --cr-shape: polygon(calc(var(--cr-cut) / 2) 0, 100% 0, 100% 100%, 0 100%, 0 50%);
+  --cr-cut-l: calc(var(--cr-cut) / 4);
+  --cr-cut-r: 0px;
+  --cr-edge: var(--cr-g-br);
+  --cr-edge-size: calc(var(--cr-cut) / 2) 50%;
+  --cr-edge-pos: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-btn, .cr-btn::before, .cr-btn::after, .cr-card::before, .cr-card::after,
+  .cr-field__control::after, .cr-link, .cr-link::after, .cr-progress__fill, .cr-logo__corte, .cr-logo__janela, .cr-logo__metade { transition: none; }
+  .cr-btn::after, .cr-link::after, .cr-card::after, .cr-flow, .cr-enter, .cr-recorte--in,
+  .cr-sinapse::before, .cr-mare::before, .cr-mare::after, .cr-respiro, .cr-rabisco::after, .cr-logo__lua { animation: none !important; }
+}

@@ -24,6 +24,6 @@ const { id, caption, sourceLabel, repo, commit, href, phase } = Astro.props;
   <span class="visually-hidden">{caption}</span>
   <span class="source layer" style={phaseStyle(phase)}>
     {sourceLabel}:{' '}
-    <a href={href}>{repo}@{commit.slice(0, 7)}</a>
+    <a class="cr-link" href={href}>{repo}@{commit.slice(0, 7)}</a>
   </span>
 </p>

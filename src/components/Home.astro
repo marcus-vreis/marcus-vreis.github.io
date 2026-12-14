@@ -93,7 +93,7 @@ const panels = [...new Set([...(openSlug ? [openSlug] : []), ...rows.map((r) => 
       data-home={homeHref}
       data-path={path}
     >
-      <a slot="topbar" class="back" href={homeHref} data-panel-close>← {t.backLabel}</a>
+      <a slot="topbar" class="cr-link back" href={homeHref} data-panel-close>← {t.backLabel}</a>
       <LocaleToggle slot="topbar" current={locale} pathname={path} />
     </ProjectPanel>
   );
@@ -111,7 +111,11 @@ const panels = [...new Set([...(openSlug ? [openSlug] : []), ...rows.map((r) => 
   latestReleaseHref={latestReleaseHref}
 />
 <main>
+  {/* Divisor vivo do Corrente (Flow, versão muted): um por tela, entre as
+      seções longas. */}
+  <div class="wrap divider" aria-hidden="true"><span class="cr-flow cr-flow--muted"></span></div>
   <ProjectIndex rows={rows} heading={t.projectsHeading} locale={locale} />
+  <div class="wrap divider" aria-hidden="true"><span class="cr-flow cr-flow--muted"></span></div>
   <About locale={locale} research={research} />
 </main>
 
@@ -121,19 +125,17 @@ const panels = [...new Set([...(openSlug ? [openSlug] : []), ...rows.map((r) => 
 
 <style>
   /* Medida da largura da tela sem a barra de rolagem: as cenas de projeto
-     usam `100cqi` para ocupar a tela inteira (ProjectScene.astro). */
+     usam `100cqi` para ocupar a tela inteira (SceneShell.astro). */
   main {
     container-type: inline-size;
   }
 
-  .back {
-    color: var(--muted);
-    text-decoration: none;
-    font-size: 0.8125rem;
+  .divider .cr-flow {
+    max-width: 12rem;
   }
 
-  .back:hover,
-  .back:focus-visible {
-    color: var(--accent);
+  .back {
+    font-size: 0.875rem;
+    font-weight: 600;
   }
 </style>

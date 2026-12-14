@@ -1,0 +1,24 @@
+---
+title: ritmo
+persona: O Compasso
+tagline: Agenda de rotinas e foco para o desktop, com monitor de GPU que avisa quando o treino termina ou cai.
+accent: '#E8C547'
+accentLight: '#7A5C00'
+order: 9
+kind: projeto
+status: pausado
+github: 'marcus-vreis/ritmo'
+character: relogio
+year: '2026'
+stack: ['Tauri v2', 'Rust', 'JavaScript', 'NVML', 'WebView2']
+repo: 'https://github.com/marcus-vreis/ritmo'
+links:
+  - label: 'Instalador (Releases)'
+    href: 'https://github.com/marcus-vreis/ritmo/releases'
+---
+
+O [`ritmo`](https://github.com/marcus-vreis/ritmo) é um app de desktop para Windows feito com Tauri v2, que usa o WebView2 do próprio sistema em vez de embutir um navegador. O dia é dividido em blocos ancorados (acordar, trabalho, almoço, noite). Cada bloco pode abrir um roteiro guiado, uma versão mínima para dias ruins ou um bloco de foco. A rotina inteira vem de um `config.json` editável, com passos de texto, timer, campo de escrita e contador.
+
+O bloco de foco é um Pomodoro (25/5 ou 50/10) que só começa depois que a tarefa e o primeiro passo concreto estão escritos. Uma tarefa não feita passa sozinha para o dia seguinte; no terceiro adiamento, o app pede uma decisão entre focar agora, quebrar em partes ou descartar. Os hábitos da semana são contados como x de 7, e não como sequência, de modo que um dia perdido não zera o histórico.
+
+A parte em Rust lê a GPU NVIDIA via NVML (uso, VRAM, temperatura, potência e processos de computação), além de CPU, RAM e discos, a cada 2 s. Quando a GPU passa 10 min ocupada e depois fica 5 min parada, o app avisa que o treino acabou ou caiu. Ele também avisa quando a VRAM continua cheia com a GPU parada. Um widget sempre visível mostra o timer, o bloco atual e a GPU.

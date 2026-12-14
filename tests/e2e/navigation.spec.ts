@@ -9,6 +9,7 @@ const PROJECTS = [
   'coffeebean',
   'cv-knn',
   'sorting-hub',
+  'ritmo',
 ];
 const MOODS = ['formado', 'a-todo-vapor', 'ativo', 'bocejando', 'cochilando', 'dormindo'];
 
@@ -17,7 +18,7 @@ function hexToRgb(hex: string): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
-test('o índice lista os sete projetos públicos na ordem do conteúdo', async ({ page }) => {
+test('o índice lista os oito projetos públicos na ordem do conteúdo', async ({ page }) => {
   await page.goto('/');
   const slugs = await page
     .locator('#projetos a[data-slug]')
@@ -119,11 +120,30 @@ test('abrir o painel do VisionForge pela linha não repete id com o detalhe da c
   expect(await repeatedIds(page)).toEqual([]);
 });
 
-test('o hero é palco escuro mesmo no modo claro', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/');
-  const background = await page
-    .locator('header.stage')
-    .evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(background).toBe(hexToRgb(PALETTE.dark.bg));
+// O Corrente não mistura temas na mesma tela: o hero segue o tema da página,
+// marcado em data-theme a partir da preferência do sistema.
+for (const scheme of ['light', 'dark'] as const) {
+  test(`no tema ${scheme}, a página e o hero usam o fundo do tema`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', scheme);
+    const [pageBg, heroColor] = await page.evaluate(() => [
+      getComputedStyle(document.body).backgroundColor,
+      getComputedStyle(document.querySelector('header.hero h1')!).color,
+    ]);
+    expect(pageBg).toBe(hexToRgb(PALETTE[scheme].bg));
+    expect(heroColor).toBe(hexToRgb(PALETTE[scheme].ink));
+  });
+}
+
+test('sem JavaScript, o tema segue prefers-color-scheme', async ({ browser }) => {
+  for (const scheme of ['light', 'dark'] as const) {
+    const context = await browser.newContext({ javaScriptEnabled: false, colorScheme: scheme });
+    const page = await context.newPage();
+    await page.goto('/');
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.+/);
+    const pageBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(pageBg).toBe(hexToRgb(PALETTE[scheme].bg));
+    await context.close();
+  }
 });

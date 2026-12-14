@@ -16,13 +16,15 @@ function mixHex(a: string, p: number, b: string): string {
 }
 
 /**
- * Superfícies onde o texto de acento de fato aparece: o fundo, o cartão (fg a 4% sobre o
- * fundo, como no índice e nas barras de esquemático) e a pílula do próprio acento (acento a
- * 12% sobre o fundo). O axe mede contra elas; medir só contra o fundo deixava passar 4,0:1.
+ * Superfícies onde o acento do projeto de fato aparece: o fundo (ficha, cena sob a curva), a
+ * face do Card do Corrente (`surface`, esquemático e marcador no índice e na pesquisa), o
+ * cartão medido antes do Corrente (tinta a 4% sobre o fundo) e o acento a 12% sobre o fundo
+ * (a pílula de antes; hoje é o campo de cor da cena, `FIELD_MIX`). O axe mede contra elas;
+ * medir só contra o fundo deixava passar 4,0:1.
  */
 function surfacesFor(accent: string, mode: Mode): string[] {
-  const { bg, fg } = PALETTE[mode];
-  return [bg, mixHex(fg, 0.04, bg), mixHex(accent, 0.12, bg)];
+  const { bg, surface, ink } = PALETTE[mode];
+  return [bg, surface, mixHex(ink, 0.04, bg), mixHex(accent, 0.12, bg)];
 }
 
 // Os acentos vivem no frontmatter dos MDX, não em TypeScript. Este teste lê
@@ -115,6 +117,20 @@ describe('acentos por projeto atingem AA nos dois modos', () => {
           `${relPath}: accentLight ${accentLight} sobre ${PALETTE.light.bg} (light bg) = ${ratio.toFixed(2)}:1, abaixo do mínimo AA de 4.5:1`,
         ).toBeGreaterThanOrEqual(4.5);
       });
+
+      // Nos cartões do índice e da pesquisa o esquemático é desenhado sobre
+      // surface (a face do Card). Ali o acento é só traço e preenchimento,
+      // então vale o mínimo AA de componentes gráficos (WCAG 1.4.11, 3:1).
+      for (const mode of ['dark', 'light'] as const) {
+        it(`${locale}/${slug}: acento do modo ${mode} atinge 3:1 sobre --surface (esquemático no cartão)`, () => {
+          const color = mode === 'dark' ? accent : accentLight;
+          const ratio = contrastRatio(color, PALETTE[mode].surface);
+          expect(
+            ratio,
+            `${relPath}: ${color} sobre ${PALETTE[mode].surface} (${mode} surface) = ${ratio.toFixed(2)}:1, abaixo de 3:1`,
+          ).toBeGreaterThanOrEqual(3);
+        });
+      }
     }
   }
 
@@ -122,7 +138,7 @@ describe('acentos por projeto atingem AA nos dois modos', () => {
     for (const slug of listSlugs(locale)) {
       const { accent, accentLight } = readAccents(join(PROJECTS_DIR, locale, `${slug}.mdx`));
       for (const [mode, color] of [['dark', accent], ['light', accentLight]] as const) {
-        it(`${locale}/${slug}: acento do modo ${mode} atinge 4.5:1 também sobre cartão e pílula`, () => {
+        it(`${locale}/${slug}: acento do modo ${mode} atinge 4.5:1 também sobre surface, cartão e campo da cena`, () => {
           for (const surface of surfacesFor(color, mode)) {
             const ratio = contrastRatio(color, surface);
             expect(ratio, `${color} sobre ${surface} = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);

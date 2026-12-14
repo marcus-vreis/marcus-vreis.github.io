@@ -1,38 +1,157 @@
+/* Base do site sobre o Corrente. As cores, fontes, espaços, cortes, tempos e
+   curvas são custom properties emitidas por src/lib/tokens.ts; este arquivo
+   não escreve cor nenhuma. Os componentes do sistema (cr-*) vivem em
+   corrente.css; aqui ficam os elementos e a escala tipográfica. */
+
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
 
 html {
-  color-scheme: dark light;
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--bg);
-  color: var(--fg);
-  font-family: 'Geist Variable', system-ui, sans-serif;
-  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
-  line-height: 1.6;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.625;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* As sinapses do Card passam um pouco da borda do cartão; na borda da
+     tela elas são cortadas em vez de abrir rolagem lateral. */
+  overflow-x: clip;
 }
 
-h1, h2, h3 {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  font-weight: 700;
 }
 
 code, kbd, .tabular {
-  font-family: 'Geist Mono Variable', ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
 a { color: inherit; }
 
+img { max-width: 100%; }
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Peças sem corte usam outline de 2px em focus; o Button usa o papel. */
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 2px;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.cr-btn:focus-visible { outline: none; }
+
+/* ---------- Escala tipográfica do Corrente ---------- */
+/* display: uma vez por página. */
+.t-display {
+  font-family: var(--font-display);
+  overflow-wrap: break-word;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 1.6rem + 3.2vw, 4rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.t-h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 1.6rem + 1.4vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.t-h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  line-height: 1.15;
+}
+.t-h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+.t-small {
+  font-size: 0.875rem;
+  line-height: 1.5714;
+  color: var(--ink-muted);
+}
+/* label: caixa alta só aqui. */
+.t-label {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1.3333;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.t-code {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.5714;
+}
+
+/* ---------- Estrutura ---------- */
+.wrap {
+  max-width: 76rem;
+  margin-inline: auto;
+  /* No estreito, 20px: as sinapses do Card (18px além da borda) cabem na tela. */
+  padding-inline: clamp(calc(var(--space-4) + var(--space-1)), 4vw, var(--space-12));
+}
+
+/* No estreito o Card usa space-4 por dentro, para Tags longas caberem. O
+   chanfro (18px na base) continua livre de conteúdo. */
+@media (max-width: 36rem) {
+  .cr-card { padding: var(--space-4); }
+}
+
+/* Tecnologias, competências e linhas de atuação: texto em code, caixa
+   normal, com um ponto quadrado em line-strong antes de cada item. A Tag fica
+   para estado e versão (rótulo curto); uma parede de Tags pesaria mais que o
+   título. */
+.tech-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+.tech-list li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.tech-list li::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 4px;
+  background: var(--line-strong);
+  transform: translateY(-0.2em);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {

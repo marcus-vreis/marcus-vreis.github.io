@@ -41,7 +41,7 @@ const d = entry.data;
 const base = [
   `--scene-p:${REST}`,
   `--track-svh:${SCROLL.trackSvh}`,
-  `--accent: light-dark(${d.accentLight}, ${d.accent})`,
+  `--project-accent: light-dark(${d.accentLight}, ${d.accent})`,
   `--field-mix:${FIELD_MIX * 100}%`,
   `--grid-minor-mix:${GRID_MIX.minor * 100}%`,
   `--grid-major-mix:${GRID_MIX.major * 100}%`,
@@ -57,7 +57,7 @@ const base = [
 </article>
 
 <ProjectPanel entry={entry} locale={locale} id={ids.detail} headingId={ids.detailTitle} data-scene-detail={slug}>
-  <button slot="topbar" type="button" class="detail-close tabular" data-detail-close>
+  <button slot="topbar" type="button" class="cr-link detail-close" data-detail-close>
     ← {closeLabel}
   </button>
 </ProjectPanel>
@@ -174,9 +174,9 @@ const base = [
   }
 
   .scene {
-    --field: color-mix(in srgb, var(--accent) var(--field-mix), var(--bg));
-    --grid-minor: color-mix(in srgb, var(--accent) var(--grid-minor-mix), var(--bg));
-    --grid-major: color-mix(in srgb, var(--accent) var(--grid-major-mix), var(--bg));
+    --field: color-mix(in srgb, var(--project-accent) var(--field-mix), var(--bg));
+    --grid-minor: color-mix(in srgb, var(--project-accent) var(--grid-minor-mix), var(--bg));
+    --grid-major: color-mix(in srgb, var(--project-accent) var(--grid-major-mix), var(--bg));
     /*
      * Tela cheia: a cena sai da coluna de texto e ocupa a largura do <main>
      * (um contêiner de inline-size em Home.astro), que é a da tela sem a
@@ -263,14 +263,14 @@ const base = [
     grid-column: 1;
     grid-row: 1;
     font-size: clamp(2rem, 1.5rem + 1.6vw, 3rem);
-    color: var(--fg);
+    color: var(--ink);
   }
 
   :where(.scene) .scene-head .code,
   :where(.scene) .scene-head .setup {
     font-size: 0.6875rem;
     letter-spacing: 0.04em;
-    color: var(--muted);
+    color: var(--ink-muted);
   }
 
   :where(.scene) .scene-head .code {
@@ -296,7 +296,7 @@ const base = [
     gap: 0.35rem 1.5rem;
     font-size: 0.6875rem;
     letter-spacing: 0.04em;
-    color: var(--muted);
+    color: var(--ink-muted);
   }
 
   :where(.scene) .legend {
@@ -323,11 +323,6 @@ const base = [
     opacity: var(--v);
   }
 
-  :where(.scene) .source a {
-    color: var(--fg);
-    text-decoration-color: var(--accent);
-    text-underline-offset: 0.18em;
-  }
 
   :where(.scene) .visually-hidden {
     position: absolute;
@@ -368,48 +363,22 @@ const base = [
     font-size: 0.75rem;
   }
 
-  :where(.scene) .links a {
-    text-decoration-color: var(--accent);
-    text-underline-offset: 0.2em;
-  }
-
-  :where(.scene) .links a:hover,
-  :where(.scene) .links a:focus-visible {
-    color: var(--accent);
-  }
-
+  /* "Saber mais" é o Button fantasma do Corrente (cr-btn--ghost). */
   :where(.scene) .more {
     justify-self: start;
-    display: inline-block;
+    align-self: start;
     opacity: var(--v);
-    padding: 0.45rem 0.85rem;
-    border: 1px solid var(--accent);
-    background: var(--bg);
-    color: var(--fg);
-    font-size: 0.75rem;
-    text-decoration: none;
-  }
-
-  :where(.scene) .more:hover,
-  :where(.scene) .more:focus-visible {
-    background: color-mix(in srgb, var(--accent) 14%, var(--bg));
   }
 
   /* --- Detalhe aberto de dentro da cena ----------------------------------------- */
 
   .detail-close {
-    font: inherit;
-    font-size: 0.8125rem;
-    color: var(--muted);
+    font: 600 0.875rem/1.625 var(--font-sans);
+    color: var(--accent);
     background: none;
     border: 0;
     padding: 0;
     cursor: pointer;
-  }
-
-  .detail-close:hover,
-  .detail-close:focus-visible {
-    color: var(--accent);
   }
 
   @media (max-width: 54rem) {

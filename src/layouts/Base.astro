@@ -1,9 +1,18 @@
 ---
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource-variable/geist';
-import '@fontsource-variable/geist-mono';
+// Fontes do Corrente, auto-hospedadas (o site não chama terceiros em runtime).
+// Só os pesos que o sistema usa: Archivo 500/700/800, Instrument Sans
+// 400/500/600 e JetBrains Mono 400/700.
+import '@fontsource/archivo/500.css';
+import '@fontsource/archivo/700.css';
+import '@fontsource/archivo/800.css';
+import '@fontsource/instrument-sans/400.css';
+import '@fontsource/instrument-sans/500.css';
+import '@fontsource/instrument-sans/600.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/700.css';
+import '../styles/corrente.css';
 import '../styles/global.css';
-import { paletteToCss } from '../lib/tokens';
+import { themeCss } from '../lib/tokens';
 import type { Locale } from '../lib/i18n';
 
 interface Props {
@@ -21,24 +30,33 @@ const { title, description, locale } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {/* Marca provisória: uma lente no âmbar do site. Está aqui porque sem
-        nenhum ícone o navegador pede /favicon.ico e leva 404. É um
-        placeholder como o bonequinho no lugar do retrato — trocar o
-        arquivo basta. */}
+    {/* A marca do Corrente, gerada no build a partir de tokens.ts
+        (src/pages/favicon.svg.ts). */}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {/* O <link rel="canonical"> e os hreflang alternates para pt/en devem
         voltar aqui assim que um domínio real for definido em `site` no
         astro.config.mjs — apontar para https://example.com seria pior do
         que não emitir a tag. */}
-    <style is:inline set:html={`
-      :root { ${paletteToCss('dark')} }
-      @media (prefers-color-scheme: light) { :root { ${paletteToCss('light')} } }
-      :root[data-mode="dark"] { ${paletteToCss('dark')} color-scheme: dark; }
-      :root[data-mode="light"] { ${paletteToCss('light')} color-scheme: light; }
-      .stage { ${paletteToCss('dark')} color-scheme: dark; background: var(--bg); color: var(--fg); }
-    `} />
+    <style is:inline set:html={themeCss()} />
+    {/* O tema do Corrente é `data-theme` no <html>. Este script roda antes da
+        primeira pintura (sem flash) e segue a preferência do sistema, inclusive
+        quando ela muda com a página aberta. Sem JavaScript a media query de
+        themeCss() faz o mesmo. */}
+    <script is:inline>
+      (function () {
+        var q = window.matchMedia('(prefers-color-scheme: light)');
+        var apply = function () {
+          document.documentElement.setAttribute('data-theme', q.matches ? 'light' : 'dark');
+        };
+        apply();
+        q.addEventListener('change', apply);
+      })();
+    </script>
   </head>
   <body>
     <slot />
+    <script>
+      import '../scripts/corrente';
+    </script>
   </body>
 </html>

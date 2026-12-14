@@ -16,11 +16,11 @@ test.describe('sem JavaScript', () => {
     await expect(panel.locator('.schematic svg')).toHaveCount(1);
     await expect(panel.locator('[data-panel-close]')).toHaveAttribute('href', '/');
     // A mesma home: hero, índice e Sobre estão na página.
-    await expect(page.locator('header.stage h1')).toHaveCount(1);
-    await expect(page.locator('#projetos a[data-slug]')).toHaveCount(7);
+    await expect(page.locator('header.hero h1')).toHaveCount(1);
+    await expect(page.locator('#projetos a[data-slug]')).toHaveCount(8);
     await expect(page.locator('#pesquisa')).toHaveCount(1);
     // No fluxo, antes do hero: é o que se vê ao chegar.
-    const [p, h] = await Promise.all([panel.boundingBox(), page.locator('header.stage').boundingBox()]);
+    const [p, h] = await Promise.all([panel.boundingBox(), page.locator('header.hero').boundingBox()]);
     expect(p!.y).toBeLessThan(h!.y);
     expect(await panel.evaluate((el) => getComputedStyle(el).position)).toBe('static');
   });

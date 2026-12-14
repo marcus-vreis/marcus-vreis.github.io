@@ -1,0 +1,23 @@
+---
+// A assinatura do Corrente: o planeta cortado ao lado do nome (componente Logo,
+// versão fixa). As cores vêm de ink, bg e accent, então a marca segue o tema.
+import { MARK } from '../lib/brand';
+
+interface Props {
+  href: string;
+  name: string;
+}
+
+const { href, name } = Astro.props;
+---
+
+<a class="cr-logo" href={href}>
+  <svg class="cr-logo__mark" viewBox="0 0 116 96" aria-hidden="true">
+    <polygon class="cr-logo__tile" points={MARK.tile} />
+    <path class="cr-logo__disco" d={MARK.disco} />
+    <path class="cr-logo__metade" d={MARK.metade} />
+    <circle class="cr-logo__lua" cx={MARK.lua.cx} cy={MARK.lua.cy} r={MARK.lua.r} />
+    <polygon class="cr-logo__corte" points={MARK.corte} />
+  </svg>
+  <span class="cr-logo__nome">{name}</span>
+</a>

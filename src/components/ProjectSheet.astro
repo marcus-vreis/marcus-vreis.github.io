@@ -4,6 +4,9 @@
  * e captura de detalhe. Mostrada no painel do projeto (`ProjectPanel`), que
  * abre pelo endereço `/projeto/<slug>` e de dentro da cena (`ProjectScene`):
  * os dois mostram a mesma coisa. A barra do topo vem de quem usa (slot `topbar`).
+ *
+ * O acento do projeto (`--project-accent`) só pinta o marcador e o
+ * esquemático; o resto segue o Corrente (`--accent` do tema).
  */
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
@@ -27,6 +30,9 @@ interface Props {
 
 const { entry, locale, headingLevel = 'h1', headingId, nav = true } = Astro.props;
 const Heading = headingLevel;
+// Display uma vez por página: no painel a ficha divide o documento com a home,
+// cujo h1 (a tese do hero) já é o display; o título dela desce um degrau.
+const headingClass = headingLevel === 'h1' ? 't-display' : 't-h1';
 const { Content } = await render(entry);
 const t = UI[locale];
 const d = entry.data;
@@ -46,70 +52,85 @@ const nextEntry =
   currentIndex >= 0 && currentIndex < allLocale.length - 1
     ? allLocale[currentIndex + 1]
     : undefined;
+
+// Ações vizinhas não repetem o corte; o de lado inteiro fica com a principal.
+const LINK_CUTS = ['cr-corte-canto', 'cr-corte-topo', 'cr-corte-esq'];
 ---
 
 <article
-  class="spec-sheet"
-  style={`--accent: light-dark(${d.accentLight}, ${d.accent})`}
+  class="wrap spec-sheet"
+  style={`--project-accent: light-dark(${d.accentLight}, ${d.accent})`}
 >
-  <header class="sheet-topbar tabular">
+  <header class="sheet-topbar">
     <slot name="topbar" />
   </header>
 
   <div class="sheet-hero">
-    <div class="persona-row tabular">
-      <p class="persona">{d.persona}</p>
-      {moodInfo && <span class="mood-pill">{t.moods[moodInfo.mood]}</span>}
+    <div class="persona-row">
+      <span class="marker" aria-hidden="true"></span>
+      <p class="t-label persona">{d.persona}</p>
+      {moodInfo && <span class="cr-tag mood-pill">{t.moods[moodInfo.mood]}</span>}
     </div>
 
-    <Heading id={headingId} tabindex={headingId ? -1 : undefined}>{d.title}</Heading>
+    <Heading class={headingClass} id={headingId} tabindex={headingId ? -1 : undefined}>{d.title}</Heading>
     <p class="tagline">{d.tagline}</p>
 
     {(d.repo || d.links.length > 0) && (
-      <ul class="links tabular">
+      <ul class="links">
         {d.repo && (
           <li>
-            <a href={d.repo}>{t.repoLabel} ↗</a>
+            <a class="cr-btn" href={d.repo}>{t.repoLabel} ↗</a>
           </li>
         )}
-        {d.links.map((link) => (
+        {d.links.map((link, idx) => (
           <li>
-            <a href={link.href}>{link.label} ↗</a>
+            <a
+              class:list={['cr-btn', 'cr-btn--ghost', LINK_CUTS[idx % LINK_CUTS.length]]}
+              href={link.href}
+            >
+              {link.label} ↗
+            </a>
           </li>
         ))}
       </ul>
     )}
   </div>
 
-  <dl class="meta-grid tabular">
+  <dl class="meta-grid">
     <div class="meta-cell">
-      <dt>{t.yearLabel}</dt>
-      <dd>{d.year}</dd>
+      <dt class="t-label">{t.yearLabel}</dt>
+      <dd class="tabular">{d.year}</dd>
     </div>
 
     {moodInfo && sinceText && repoSnap && (
       <>
         <div class="meta-cell">
-          <dt>{t.lastCommitLabel}</dt>
-          <dd>{sinceText} ({repoSnap.lastCommitAt.slice(0, 10)})</dd>
+          <dt class="t-label">{t.lastCommitLabel}</dt>
+          <dd class="tabular">{sinceText} ({repoSnap.lastCommitAt.slice(0, 10)})</dd>
         </div>
         <div class="meta-cell">
-          <dt>{t.commits90dLabel}</dt>
-          <dd>{repoSnap.commits90d} {t.commits90dSuffix}</dd>
+          <dt class="t-label">{t.commits90dLabel}</dt>
+          <dd class="tabular">{repoSnap.commits90d} {t.commits90dSuffix}</dd>
         </div>
       </>
     )}
 
     {moodInfo?.versionBadge && (
       <div class="meta-cell">
-        <dt>{t.releaseLabel}</dt>
-        <dd class="accent-text">{moodInfo.versionBadge}</dd>
+        <dt class="t-label">{t.releaseLabel}</dt>
+        <dd><span class="cr-tag cr-corte-topo">{moodInfo.versionBadge}</span></dd>
       </div>
     )}
 
     <div class="meta-cell meta-stack">
-      <dt>{t.stackLabel}</dt>
-      <dd>{d.stack.join(' · ')}</dd>
+      <dt class="t-label">{t.stackLabel}</dt>
+      <dd>
+        <ul class="tech-list stack-list" aria-label={t.stackLabel}>
+          {d.stack.map((tech) => (
+            <li>{tech}</li>
+          ))}
+        </ul>
+      </dd>
     </div>
   </dl>
 
@@ -127,9 +148,11 @@ const nextEntry =
         loading="lazy"
         decoding="async"
       />
-      {d.coverAlt && <figcaption class="tabular">{d.coverAlt}</figcaption>}
+      {d.coverAlt && <figcaption class="t-small">{d.coverAlt}</figcaption>}
     </figure>
   )}
+
+  <span class="cr-flow cr-flow--muted divider" aria-hidden="true"></span>
 
   <div class="prose">
     <Content />
@@ -145,34 +168,34 @@ const nextEntry =
         loading="lazy"
         decoding="async"
       />
-      {d.detailImageAlt && <figcaption class="tabular">{d.detailImageAlt}</figcaption>}
+      {d.detailImageAlt && <figcaption class="t-small">{d.detailImageAlt}</figcaption>}
     </figure>
   )}
 
   {nav && (
-    <nav class="sheet-nav tabular" aria-label={t.projectsHeading}>
+    <nav class="sheet-nav" aria-label={t.projectsHeading}>
       {prevEntry ? (
         <a
-          class="nav-card"
+          class="cr-card nav-card"
           href={buildPath({ kind: 'project', slug: slugOf(prevEntry.id) }, locale)}
         >
-          <span class="nav-label">← {t.prevProjectLabel}</span>
-          <span class="nav-title">{prevEntry.data.title}</span>
+          <span class="t-label nav-label">← {t.prevProjectLabel}</span>
+          <span class="t-h3 nav-title">{prevEntry.data.title}</span>
         </a>
       ) : (
-        <a class="nav-card" href={homeHref}>
-          <span class="nav-label">← {t.backLabel}</span>
-          <span class="nav-title">{t.projectsHeading}</span>
+        <a class="cr-card nav-card" href={homeHref}>
+          <span class="t-label nav-label">← {t.backLabel}</span>
+          <span class="t-h3 nav-title">{t.projectsHeading}</span>
         </a>
       )}
 
       {nextEntry && (
         <a
-          class="nav-card nav-card--next"
+          class="cr-card nav-card nav-card--next"
           href={buildPath({ kind: 'project', slug: slugOf(nextEntry.id) }, locale)}
         >
-          <span class="nav-label">{t.nextProjectLabel} →</span>
-          <span class="nav-title">{nextEntry.data.title}</span>
+          <span class="t-label nav-label">{t.nextProjectLabel} →</span>
+          <span class="t-h3 nav-title">{nextEntry.data.title}</span>
         </a>
       )}
     </nav>
@@ -181,133 +204,102 @@ const nextEntry =
 
 <style>
   .spec-sheet {
-    max-width: 58rem;
-    margin-inline: auto;
-    padding: clamp(2rem, 1.5rem + 3vw, 4rem) 1.5rem clamp(4rem, 3rem + 4vw, 6rem);
+    max-width: 60rem;
+    padding-block: 0 var(--space-16);
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: var(--space-12);
   }
 
   .sheet-topbar {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--rule);
+    gap: var(--space-4) var(--space-8);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--line);
   }
 
   .sheet-hero {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: var(--space-6);
   }
 
   .persona-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--space-3);
+  }
+
+  /* O marcador discreto do projeto: a única cor dele fora do esquemático. */
+  .marker {
+    width: var(--space-3);
+    height: var(--space-3);
+    background: var(--project-accent);
   }
 
   .persona {
-    color: var(--accent);
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    font-weight: 600;
-  }
-
-  .mood-pill {
-    font-size: 0.75rem;
-    padding: 0.1rem 0.5rem;
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--rule));
-    background: color-mix(in srgb, var(--accent) 10%, var(--bg));
-    color: var(--accent);
-  }
-
-  h1,
-  h2 {
-    font-size: clamp(2.5rem, 1.6rem + 3.8vw, 4.25rem);
-    line-height: 1.06;
+    color: var(--ink);
+    margin-right: var(--space-2);
   }
 
   .tagline {
-    color: var(--muted);
-    font-size: 1.125rem;
-    max-width: 44rem;
+    color: var(--ink-muted);
+    font-size: 1.25rem;
+    line-height: 1.55;
+    max-width: 40rem;
   }
 
   .links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.65rem;
-    padding: 0;
-    margin: 0.35rem 0 0;
+    gap: var(--space-4) var(--space-6);
+    padding: var(--space-2) 0 0;
+    margin: 0;
     list-style: none;
-  }
-
-  .links a {
-    display: inline-block;
-    padding: 0.35rem 0.75rem;
-    border: 1px solid var(--accent);
-    background: color-mix(in srgb, var(--accent) 10%, var(--bg));
-    color: var(--fg);
-    font-size: 0.8125rem;
-    text-decoration: none;
-  }
-
-  .links a:hover,
-  .links a:focus-visible {
-    background: color-mix(in srgb, var(--accent) 20%, var(--bg));
   }
 
   .meta-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-    border: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--fg) 2%, var(--bg));
     margin: 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
 
   .meta-cell {
-    padding: 0.75rem 1rem;
-    border-right: 1px solid var(--rule);
-    border-bottom: 1px solid var(--rule);
+    padding: var(--space-4) var(--space-4) var(--space-4) 0;
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: var(--space-2);
   }
 
   .meta-stack {
     grid-column: 1 / -1;
-    border-right: 0;
-    border-bottom: 0;
+    border-top: 1px solid var(--line);
   }
 
   .meta-cell dt {
-    color: var(--muted);
-    font-size: 0.6875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+
+  .stack-list {
+    color: var(--ink);
   }
 
   .meta-cell dd {
     margin: 0;
-    font-size: 0.875rem;
-    color: var(--fg);
-  }
-
-  .accent-text {
-    color: var(--accent);
-    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--ink);
   }
 
   .figure {
     margin: 0;
-    border: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--fg) 2%, var(--bg));
+    border: 1px solid var(--line);
+    background: var(--surface);
   }
 
   .figure img {
@@ -317,58 +309,68 @@ const nextEntry =
   }
 
   .figure figcaption {
-    padding: 0.65rem 0.9rem;
-    border-top: 1px solid var(--rule);
-    color: var(--muted);
-    font-size: 0.75rem;
-    line-height: 1.5;
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .divider {
+    max-width: 12rem;
   }
 
   .prose {
     display: flex;
     flex-direction: column;
-    gap: 1.15rem;
-    max-width: 44rem;
+    gap: var(--space-4);
+    max-width: 42rem;
     font-size: 1.0625rem;
-    line-height: 1.7;
+    line-height: 1.75;
+  }
+
+  .prose :global(a) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .prose :global(a:hover),
+  .prose :global(a:focus-visible) {
+    text-decoration-thickness: 2px;
+  }
+
+  .prose :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    padding: 1px var(--space-1);
+    border-radius: var(--radius-soft);
+    background: var(--surface-raised);
   }
 
   .sheet-nav {
-    margin-top: 1rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--rule);
+    margin-top: var(--space-4);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--line);
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-    gap: 1rem;
+    gap: var(--space-8);
   }
 
   .nav-card {
-    border: 1px solid var(--rule);
-    padding: 0.9rem 1.1rem;
     text-decoration: none;
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    background: color-mix(in srgb, var(--fg) 1.5%, var(--bg));
+    gap: var(--space-2);
   }
 
   .nav-card--next {
     text-align: right;
   }
 
-  .nav-card:hover,
-  .nav-card:focus-visible {
-    border-color: var(--accent);
-  }
-
   .nav-label {
-    font-size: 0.75rem;
-    color: var(--muted);
+    color: var(--ink-muted);
   }
 
   .nav-title {
-    font-family: 'Instrument Serif', Georgia, serif;
-    font-size: 1.35rem;
-    color: var(--fg);
+    color: var(--ink);
   }
 </style>

@@ -49,6 +49,13 @@
       "commits90d": 325,
       "latestTag": null,
       "stars": 0
+    },
+    "marcus-vreis/ritmo": {
+      "repo": "marcus-vreis/ritmo",
+      "lastCommitAt": "2026-10-20T17:25:24Z",
+      "commits90d": 3,
+      "latestTag": "v0.2.0",
+      "stars": 0
     }
   }
 }

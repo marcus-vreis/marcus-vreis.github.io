@@ -67,8 +67,8 @@ describe('contraste sobre o campo de cor da cena', () => {
 
       for (const [name, surface] of Object.entries(surfaces)) {
         it(`${slug} (${mode}): título e legendas passam AA sobre ${name}`, () => {
-          expect(contrastRatio(p.fg, surface)).toBeGreaterThanOrEqual(4.5);
-          expect(contrastRatio(p.muted, surface)).toBeGreaterThanOrEqual(4.5);
+          expect(contrastRatio(p.ink, surface)).toBeGreaterThanOrEqual(4.5);
+          expect(contrastRatio(p['ink-muted'], surface)).toBeGreaterThanOrEqual(4.5);
         });
       }
 
