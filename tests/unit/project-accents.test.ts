@@ -94,6 +94,20 @@ describe('acentos por projeto atingem AA nos dois modos', () => {
           `${relPath}: accentLight ${accentLight} sobre ${PALETTE.light.bg} (light bg) = ${ratio.toFixed(2)}:1, abaixo do mínimo AA de 4.5:1`,
         ).toBeGreaterThanOrEqual(4.5);
       });
+
+      // Nos cartões do índice e da pesquisa o esquemático é desenhado sobre
+      // surface (a face do Card). Ali o acento é só traço e preenchimento,
+      // então vale o mínimo AA de componentes gráficos (WCAG 1.4.11, 3:1).
+      for (const mode of ['dark', 'light'] as const) {
+        it(`${locale}/${slug}: acento do modo ${mode} atinge 3:1 sobre --surface (esquemático no cartão)`, () => {
+          const color = mode === 'dark' ? accent : accentLight;
+          const ratio = contrastRatio(color, PALETTE[mode].surface);
+          expect(
+            ratio,
+            `${relPath}: ${color} sobre ${PALETTE[mode].surface} (${mode} surface) = ${ratio.toFixed(2)}:1, abaixo de 3:1`,
+          ).toBeGreaterThanOrEqual(3);
+        });
+      }
     }
   }
 

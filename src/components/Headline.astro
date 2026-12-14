@@ -1,0 +1,18 @@
+---
+// Um título com no máximo um Recorte do Corrente: a expressão destacada vem
+// de ui-strings e splitHighlight quebra o build se ela sumir do título.
+import { splitHighlight } from '../lib/highlight';
+
+interface Props {
+  text: string;
+  highlight: string;
+  /** Classes extras do Recorte: variante (cr-recorte--accent), posição do
+   *  corte (cr-corte-*) e movimento (cr-recorte--in, cr-respiro). */
+  cut?: string;
+}
+
+const { text, highlight, cut = '' } = Astro.props;
+const { before, match, after } = splitHighlight(text, highlight);
+---
+
+{before}<span class:list={['cr-recorte', cut]}>{match}</span>{after}

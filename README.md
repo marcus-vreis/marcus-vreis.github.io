@@ -11,6 +11,14 @@ is aimed at both Brazilian and international readers.)*
 
 ## The design
 
+The visual language is **Corrente**, Marcus's own design system: one diagonal
+cut per piece (always the same angle, in varying positions), colour and shape
+flowing in from the left, large type (Archivo, Instrument Sans and JetBrains
+Mono, self-hosted) and a single identity colour per theme — blue in light mode,
+red in dark mode. The theme follows the system preference through
+`data-theme` on `<html>`, with no flash and a pure-CSS fallback without
+JavaScript.
+
 Instead of generic project cards or placeholder illustrations, each project is
 documented like an **instrument specification sheet**:
 
@@ -56,11 +64,12 @@ pair is verified against WCAG AA (4.5:1) directly from the real MDX files.
 **No display text or hex colour lives in a component.** All copy, schematic
 labels, publications, awards and trajectory entries live in
 `src/lib/ui-strings.ts` or MDX frontmatter; all colours flow from
-`src/lib/tokens.ts` or per-project MDX accents.
+`src/lib/tokens.ts` (the Corrente tokens, for both themes) or per-project MDX
+accents, which are confined to each project's schematic and its small marker.
 
 | Light mode | English |
 |---|---|
-| ![Home in light mode — the hero stays a dark stage](docs/images/home-light.png) | ![Home in English](docs/images/home-en.png) |
+| ![Home in light mode](docs/images/home-light.png) | ![Home in English](docs/images/home-en.png) |
 
 ## Commands
 

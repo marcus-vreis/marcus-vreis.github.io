@@ -10,22 +10,21 @@ const { current, pathname } = Astro.props;
 const LABEL: Record<Locale, string> = { pt: 'Português', en: 'English' };
 ---
 
+{/* O idioma atual leva o papel do Corrente (aria-current), como o item
+    selecionado de uma navegação. */}
 <div class="toggle">
   {LOCALES.map((locale) => (
     locale === current
-      ? <span aria-current="true" lang={locale}>{LABEL[locale]}</span>
-      : <a href={switchLocale(pathname, locale)} lang={locale}>{LABEL[locale]}</a>
+      ? <span class="cr-link" aria-current="true" lang={locale}>{LABEL[locale]}</span>
+      : <a class="cr-link" href={switchLocale(pathname, locale)} lang={locale}>{LABEL[locale]}</a>
   ))}
 </div>
 
 <style>
   .toggle {
     display: flex;
-    gap: 0.75rem;
-    font-size: 0.8125rem;
+    gap: var(--space-6);
+    font-size: 0.875rem;
+    font-weight: 600;
   }
-
-  span[aria-current] { color: var(--accent); }
-  a { color: var(--muted); text-decoration: none; }
-  a:hover { color: var(--fg); }
 </style>

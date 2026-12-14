@@ -1,5 +1,6 @@
 ---
 import ContactIcon from './ContactIcon.astro';
+import Headline from './Headline.astro';
 import InlineText from './InlineText.astro';
 import Schematic from './Schematic.astro';
 import type { Locale } from '../lib/i18n';
@@ -24,13 +25,19 @@ interface Props {
 
 const { locale, research } = Astro.props;
 const t = UI[locale];
+
+/** Separa um endereço antes do @ para a quebra de linha cair ali. */
+const atBreak = (value: string): string[] => {
+  const at = value.indexOf('@');
+  return at > 0 ? [value.slice(0, at), value.slice(at)] : [value];
+};
 ---
 
-<section id="sobre" aria-labelledby="sobre-title">
+<section id="sobre" class="wrap" aria-labelledby="sobre-title">
   {research.length > 0 && (
     <div id="pesquisa" class="block">
       <div class="block-header">
-        <h3>{t.researchHeading}</h3>
+        <h3 class="t-h1">{t.researchHeading}</h3>
         <p class="block-subtitle">{t.researchSubtitle}</p>
       </div>
 
@@ -38,35 +45,31 @@ const t = UI[locale];
         {research.map((item) => {
           const spec = t.schematics[item.character];
           return (
-            <li style={`--accent: light-dark(${item.accentLight}, ${item.accent})`}>
-              <a class="research-card" href={item.href}>
-                <div class="research-topbar tabular">
-                  <div class="research-id">
+            <li style={`--project-accent: light-dark(${item.accentLight}, ${item.accent})`}>
+              <a class="cr-card research-card" href={item.href}>
+                <div class="research-main">
+                  <div class="research-id t-label">
+                    <span class="marker" aria-hidden="true"></span>
                     <span class="persona">{item.persona}</span>
                     <span class="year">{item.year}</span>
                   </div>
+                  <span class="t-h2 research-title">{item.title}</span>
+                  <span class="research-tagline">{item.tagline}</span>
+                  <p class="t-small invariant">
+                    <strong class="t-label">{t.invariantLabel}:</strong> {spec.invariant}
+                  </p>
+                  {item.stack.length > 0 && (
+                    <ul class="tech-list" aria-label={t.stackLabel}>
+                      {item.stack.map((tech) => (
+                        <li>{tech}</li>
+                      ))}
+                    </ul>
+                  )}
                   <span class="inspect-cta" aria-hidden="true">{t.inspectLabel} →</span>
                 </div>
 
-                <div class="research-body">
-                  <div class="research-main">
-                    <span class="research-title">{item.title}</span>
-                    <span class="research-tagline">{item.tagline}</span>
-                    <p class="invariant">
-                      <strong class="tabular">{t.invariantLabel}:</strong> {spec.invariant}
-                    </p>
-                    {item.stack.length > 0 && (
-                      <ul class="stack tabular" aria-label={t.stackLabel}>
-                        {item.stack.map((tech) => (
-                          <li>{tech}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-
-                  <div class="research-diagram">
-                    <Schematic character={item.character} locale={locale} variant="card" />
-                  </div>
+                <div class="research-diagram">
+                  <Schematic character={item.character} locale={locale} variant="card" />
                 </div>
               </a>
             </li>
@@ -78,18 +81,18 @@ const t = UI[locale];
 
   <div id="publicacoes" class="block">
     <div class="block-header">
-      <h3>{t.publicationsHeading}</h3>
+      <h3 class="t-h1">{t.publicationsHeading}</h3>
       <p class="block-subtitle">{t.publicationsSubtitle}</p>
     </div>
 
     <ol class="pub-grid">
       {t.publications.map((pub) => (
-        <li class="pub-card">
-          <div class="pub-meta tabular">
-            <span class="pub-year">{pub.year}</span>
-            <span class="pub-badge">{pub.badge}</span>
+        <li class="cr-card pub-card">
+          <div class="pub-meta">
+            <span class="t-label pub-year">{pub.year}</span>
+            <span class="t-label pub-badge">{pub.badge}</span>
           </div>
-          <h4 class="pub-title">
+          <h4 class="t-h3 pub-title">
             <a
               class="pub-title-link"
               href={pub.href}
@@ -100,13 +103,13 @@ const t = UI[locale];
             </a>
           </h4>
           <p class="pub-authors tabular">{pub.authors}</p>
-          <p class="pub-venue">{pub.venue}</p>
-          <p class="pub-note">
+          <p class="t-small pub-venue">{pub.venue}</p>
+          <p class="t-small pub-note">
             <InlineText text={pub.note} />
           </p>
           <div class="pub-footer tabular">
             <a
-              class="doi-link"
+              class="cr-link doi-link"
               href={pub.href}
               target="_blank"
               rel="noopener noreferrer"
@@ -121,7 +124,13 @@ const t = UI[locale];
 
   <div class="block">
     <div class="block-header">
-      <h2 id="sobre-title">{t.aboutHeading}</h2>
+      <h2 id="sobre-title" class="t-h1">
+        <Headline
+          text={t.aboutHeading}
+          highlight={t.aboutHeadingHighlight}
+          cut="cr-corte-esq cr-recorte--in"
+        />
+      </h2>
       <p class="block-subtitle">
         <InlineText text={t.aboutSubtitle} />
       </p>
@@ -131,9 +140,9 @@ const t = UI[locale];
       <dl class="indicators-grid">
         {t.indicators.map((ind) => (
           <div class="indicator-card">
-            <dt class="indicator-label tabular">{ind.label}</dt>
+            <dt class="t-label indicator-label">{ind.label}</dt>
             <dd class="indicator-value tabular">{ind.value}</dd>
-            <p class="indicator-detail">{ind.detail}</p>
+            <p class="t-small indicator-detail">{ind.detail}</p>
           </div>
         ))}
       </dl>
@@ -142,7 +151,7 @@ const t = UI[locale];
     <div class="about-grid">
       <div class="about-col">
         <div class="lattes-quote-box">
-          <span class="lattes-quote-label tabular">{t.lattesSummaryHeading}</span>
+          <span class="t-label lattes-quote-label">{t.lattesSummaryHeading}</span>
           <blockquote class="lattes-quote">“{t.lattesSummaryQuote}”</blockquote>
         </div>
 
@@ -156,16 +165,16 @@ const t = UI[locale];
       </div>
 
       <div class="about-col">
-        <div class="dossier-card">
+        <div class="cr-card dossier-card">
           <div class="dossier-header">
-            <h3 class="dossier-heading">{t.profileCardHeading}</h3>
-            <span class="dossier-citation tabular">{t.citationShort}</span>
+            <h3 class="t-h3 dossier-heading">{t.profileCardHeading}</h3>
+            <span class="t-label dossier-citation">{t.citationShort}</span>
           </div>
 
           <dl class="bio-list">
             {t.bioFields.map((field) => (
               <div class="bio-row">
-                <dt class="tabular">{field.label}</dt>
+                <dt class="t-label">{field.label}</dt>
                 <dd>
                   {field.href ? (
                     <a
@@ -189,17 +198,17 @@ const t = UI[locale];
 
     <div class="about-grid">
       <div class="about-col">
-        <h3 class="sub-heading">{t.experienceHeading}</h3>
+        <h3 class="t-h2 sub-heading">{t.experienceHeading}</h3>
         <ol class="timeline">
           {t.experience.map((item) => (
             <li class="timeline-item">
-              <div class="timeline-top tabular">
-                <span class="timeline-period">{item.period}</span>
-                <span class="timeline-regime">{item.regime}</span>
+              <div class="timeline-top">
+                <span class="t-code timeline-period">{item.period}</span>
+                <span class="t-small timeline-regime">{item.regime}</span>
               </div>
               <p class="timeline-role">{item.role}</p>
               <p class="timeline-org tabular">{item.org}</p>
-              <p class="timeline-detail">
+              <p class="t-small timeline-detail">
                 <InlineText text={item.detail} />
               </p>
             </li>
@@ -208,13 +217,13 @@ const t = UI[locale];
       </div>
 
       <div class="about-col">
-        <h3 class="sub-heading">{t.educationHeading}</h3>
+        <h3 class="t-h2 sub-heading">{t.educationHeading}</h3>
         <ol class="timeline">
           {t.education.map((item) => (
             <li class="timeline-item">
-              <div class="timeline-top tabular">
-                <span class="timeline-period">{item.period}</span>
-                <span class="timeline-regime">{item.regime}</span>
+              <div class="timeline-top">
+                <span class="t-code timeline-period">{item.period}</span>
+                <span class="t-small timeline-regime">{item.regime}</span>
               </div>
               <p class="timeline-role">{item.role}</p>
               <p class="timeline-org tabular">
@@ -231,7 +240,7 @@ const t = UI[locale];
                   item.org
                 )}
               </p>
-              <p class="timeline-detail">
+              <p class="t-small timeline-detail">
                 <InlineText text={item.detail} />
               </p>
             </li>
@@ -241,16 +250,16 @@ const t = UI[locale];
     </div>
 
     <div class="sub-section">
-      <h3 class="sub-heading">{t.academicProjectsHeading}</h3>
+      <h3 class="t-h2 sub-heading">{t.academicProjectsHeading}</h3>
       <ol class="academic-projects-grid">
         {t.academicProjects.map((proj) => (
-          <li class="academic-project-card">
-            <div class="pub-meta tabular">
-              <span class="pub-year">{proj.period}</span>
-              <span class="pub-badge">{proj.kind}</span>
+          <li class="cr-card academic-project-card">
+            <div class="pub-meta">
+              <span class="t-label pub-year">{proj.period}</span>
+              <span class="t-label pub-badge">{proj.kind}</span>
             </div>
-            <p class="proj-code tabular">{proj.code}</p>
-            <h4 class="pub-title">
+            <p class="t-code proj-code">{proj.code}</p>
+            <h4 class="t-h3 pub-title">
               {proj.href ? (
                 <a
                   class="pub-title-link"
@@ -265,8 +274,8 @@ const t = UI[locale];
               )}
             </h4>
             <p class="pub-authors tabular">{proj.org}</p>
-            <p class="pub-venue">{proj.advisor}</p>
-            <p class="pub-note">
+            <p class="t-small pub-venue">{proj.advisor}</p>
+            <p class="t-small pub-note">
               <InlineText text={proj.detail} />
             </p>
           </li>
@@ -274,115 +283,122 @@ const t = UI[locale];
       </ol>
     </div>
 
+    {/* Duas colunas que correm independentes, para nenhuma deixar um vão
+        no meio da página: a lista longa de eventos de um lado; prêmios,
+        competências e contato do outro. */}
     <div class="about-grid">
-      <div class="about-col">
-        <h3 class="sub-heading">{t.awardsHeading}</h3>
-        <ul class="awards">
-          {t.awards.map((award) => (
-            <li class="award-item">
-              <span class="award-year tabular">{award.year}</span>
-              <div class="award-copy">
-                <span class="award-title">
-                  {award.href ? (
+      <div class="about-col about-stack">
+        <div class="sub-block">
+          <h3 class="t-h2 sub-heading">{t.eventsHeading}</h3>
+          <ol class="events-list">
+            {t.events.map((ev) => (
+              <li class="event-item">
+                <div class="timeline-top">
+                  <span class="t-code timeline-period">{ev.year}</span>
+                  <span class="t-small timeline-regime">{ev.kind}</span>
+                </div>
+                <p class="event-work">
+                  {ev.href ? (
                     <a
                       class="bio-link"
-                      href={award.href}
+                      href={ev.href}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {award.title} ↗
+                      {ev.work} ↗
                     </a>
                   ) : (
-                    award.title
+                    ev.work
                   )}
-                </span>
-                <span class="award-venue">{award.venue}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
+                </p>
+                <p class="t-small event-venue">{ev.event}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
 
-        <h3 class="sub-heading">{t.languagesHeading}</h3>
-        <ul class="languages-list">
-          {t.languages.map((lang) => (
-            <li class="language-item">
-              <div class="language-top tabular">
-                <span class="language-name">{lang.language}</span>
-                <span class="language-level">{lang.level}</span>
-              </div>
-              <p class="language-detail">{lang.detail}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div class="about-col">
-        <h3 class="sub-heading">{t.eventsHeading}</h3>
-        <ol class="events-list">
-          {t.events.map((ev) => (
-            <li class="event-item">
-              <div class="timeline-top tabular">
-                <span class="timeline-period">{ev.year}</span>
-                <span class="timeline-regime">{ev.kind}</span>
-              </div>
-              <p class="event-work">
-                {ev.href ? (
-                  <a
-                    class="bio-link"
-                    href={ev.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {ev.work} ↗
-                  </a>
-                ) : (
-                  ev.work
-                )}
-              </p>
-              <p class="event-venue">{ev.event}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
-
-    <div class="about-grid">
-      <div class="about-col">
-        <h3 class="sub-heading">{t.skillsHeading}</h3>
-        <div class="skills-groups">
-          {t.skillGroups.map((group) => (
-            <div class="skill-group">
-              <h4 class="skill-category tabular">{group.category}</h4>
-              <ul class="stack tabular">
-                {group.items.map((skill) => (
-                  <li>{skill}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div class="sub-block">
+          <h3 class="t-h2 sub-heading">{t.languagesHeading}</h3>
+          <ul class="languages-list">
+            {t.languages.map((lang) => (
+              <li class="language-item">
+                <div class="language-top">
+                  <span class="language-name">{lang.language}</span>
+                  <span class="t-small language-level">{lang.level}</span>
+                </div>
+                <p class="t-small language-detail">{lang.detail}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
-      <div class="about-col">
-        <h3 class="sub-heading">{t.contactHeading}</h3>
-        <ul class="contact-cards tabular">
-          {t.contact.map((c) => (
-            <li>
-              <a
-                class="contact-card"
-                href={c.href}
-                target={c.href.startsWith('mailto:') ? undefined : '_blank'}
-                rel={c.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
-              >
-                <div class="contact-top">
-                  <ContactIcon name={c.icon} />
-                  <span class="contact-label">{c.label} ↗</span>
+      <div class="about-col about-stack">
+        <div class="sub-block">
+          <h3 class="t-h2 sub-heading">{t.awardsHeading}</h3>
+          <ul class="awards">
+            {t.awards.map((award) => (
+              <li class="award-item">
+                <span class="t-label award-year">{award.year}</span>
+                <div class="award-copy">
+                  <span class="award-title">
+                    {award.href ? (
+                      <a
+                        class="bio-link"
+                        href={award.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {award.title} ↗
+                      </a>
+                    ) : (
+                      award.title
+                    )}
+                  </span>
+                  <span class="t-small award-venue">{award.venue}</span>
                 </div>
-                <span class="contact-value">{c.value}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="sub-block">
+          <h3 class="t-h2 sub-heading">{t.skillsHeading}</h3>
+          <div class="skills-groups">
+            {t.skillGroups.map((group) => (
+              <div class="skill-group">
+                <h4 class="t-label skill-category">{group.category}</h4>
+                <ul class="tech-list skill-list">
+                  {group.items.map((skill) => (
+                    <li>{skill}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="sub-block">
+          <h3 class="t-h2 sub-heading">{t.contactHeading}</h3>
+          <ul class="contact-cards">
+            {t.contact.map((c) => (
+              <li>
+                <a
+                  class="cr-card contact-card"
+                  href={c.href}
+                  target={c.href.startsWith('mailto:') ? undefined : '_blank'}
+                  rel={c.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                >
+                  <span class="contact-top">
+                    <ContactIcon name={c.icon} />
+                    <span class="contact-label">{c.label} ↗</span>
+                  </span>
+                  <span class="contact-value tabular">{atBreak(c.value).map((part, i) => (i > 0 ? <><wbr />{part}</> : part))}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   </div>
@@ -390,48 +406,38 @@ const t = UI[locale];
 
 <style>
   section {
-    max-width: 76rem;
-    margin-inline: auto;
-    padding: 0 1.5rem clamp(3.5rem, 2.5rem + 4vw, 6rem);
+    padding-block: var(--space-16);
     display: flex;
     flex-direction: column;
-    gap: clamp(3rem, 2rem + 3vw, 4.75rem);
+    gap: var(--space-16);
   }
 
   .block {
-    border-top: 1px solid var(--rule);
-    padding-top: clamp(2.25rem, 1.5rem + 2.5vw, 3.5rem);
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: var(--space-12);
+  }
+
+  .block + .block {
+    border-top: 1px solid var(--line);
+    padding-top: var(--space-16);
   }
 
   .block-header {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
-    max-width: 52rem;
+    gap: var(--space-4);
+    max-width: 48rem;
   }
 
-  h2,
-  h3 {
-    font-size: clamp(1.85rem, 1.35rem + 1.8vw, 2.75rem);
-  }
-
-  .sub-heading {
-    font-size: 1.5rem;
-    margin-top: 0.25rem;
+  .block-subtitle {
+    color: var(--ink-muted);
   }
 
   .sub-section {
     display: flex;
     flex-direction: column;
-    gap: 1.15rem;
-  }
-
-  .block-subtitle {
-    color: var(--muted);
-    font-size: 0.9375rem;
+    gap: var(--space-6);
   }
 
   ul,
@@ -441,134 +447,93 @@ const t = UI[locale];
     margin: 0;
   }
 
+  /* ---------- Pesquisa ---------- */
   .research-card {
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--fg) 1.5%, var(--bg));
-    text-decoration: none;
-    transition: border-color 140ms ease, background-color 140ms ease;
-  }
-
-  .research-card:hover,
-  .research-card:focus-visible {
-    border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 4%, var(--bg));
-  }
-
-  .research-card:hover .research-title,
-  .research-card:focus-visible .research-title {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-underline-offset: 0.18em;
-  }
-
-  .research-topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.65rem 1.25rem;
-    border-bottom: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--fg) 3%, var(--bg));
-    font-size: 0.75rem;
-  }
-
-  .research-id {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .persona {
-    color: var(--accent);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-weight: 600;
-  }
-
-  .year {
-    color: var(--muted);
-  }
-
-  .inspect-cta {
-    color: var(--muted);
-  }
-
-  .research-body {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 1.5rem;
-    padding: 1.25rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-8);
     align-items: start;
+    text-decoration: none;
   }
 
   .research-main {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--space-3);
+  }
+
+  .research-id {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .marker {
+    width: var(--space-2);
+    height: var(--space-2);
+    background: var(--project-accent);
+  }
+
+  .persona {
+    color: var(--ink);
+  }
+
+  .year {
+    color: var(--ink-muted);
   }
 
   .research-title {
-    font-family: 'Instrument Serif', Georgia, serif;
-    font-size: clamp(1.65rem, 1.35rem + 1vw, 2.2rem);
-    line-height: 1.1;
-    color: var(--fg);
+    color: var(--ink);
   }
 
   .research-tagline {
-    color: var(--fg);
-    font-size: 0.975rem;
-  }
-
-  .invariant {
-    color: var(--muted);
-    font-size: 0.8125rem;
-    line-height: 1.55;
-    padding-left: 0.75rem;
-    border-left: 2px solid var(--accent);
+    color: var(--ink);
   }
 
   .invariant strong {
-    color: var(--accent);
+    color: var(--ink);
+    margin-right: var(--space-1);
+  }
+
+  .inspect-cta {
+    align-self: flex-start;
+    margin-top: var(--space-2);
+    font-size: 0.875rem;
     font-weight: 600;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+    padding-bottom: 2px;
+    transition: background-size var(--dur-base) var(--ease-flow);
   }
 
-  .stack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 0.25rem;
+  .research-card:is(:hover, :focus-visible) .inspect-cta {
+    background-size: 100% 2px;
+    text-decoration-color: transparent;
   }
 
-  .stack li {
-    font-size: 0.6875rem;
-    padding: 0.18rem 0.55rem;
-    border: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--fg) 3%, var(--bg));
-    color: var(--muted);
-  }
-
+  /* ---------- Publicações e projetos acadêmicos ---------- */
   .pub-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.1rem;
+    gap: var(--space-12) var(--space-8);
   }
 
   .academic-projects-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.1rem;
+    gap: var(--space-12) var(--space-8);
   }
 
   .pub-card,
   .academic-project-card {
-    border: 1px solid var(--rule);
-    padding: 1.2rem;
-    background: color-mix(in srgb, var(--fg) 1.5%, var(--bg));
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: var(--space-3);
+    min-width: 0;
+    overflow-wrap: break-word;
   }
 
   .pub-meta {
@@ -576,444 +541,362 @@ const t = UI[locale];
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 0.75rem;
+    gap: var(--space-2);
   }
 
   .pub-year {
-    color: var(--accent);
-    font-weight: 600;
+    color: var(--ink);
   }
 
+  /* Categorias longas demais para uma Tag (o Corrente pede uma ou duas
+     palavras nela) ficam como rótulo. */
   .pub-badge {
-    padding: 0.12rem 0.5rem;
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--rule));
-    background: color-mix(in srgb, var(--accent) 10%, var(--bg));
-    color: var(--accent);
-    font-size: 0.6875rem;
+    color: var(--ink-muted);
+    text-align: right;
   }
 
   .proj-code {
-    font-size: 0.6875rem;
-    color: var(--muted);
-    letter-spacing: 0.04em;
-  }
-
-  .pub-title {
-    font-family: 'Instrument Serif', Georgia, serif;
-    font-weight: 400;
-    font-size: 1.35rem;
-    line-height: 1.2;
-    color: var(--fg);
+    color: var(--ink-muted);
+    font-size: 0.8125rem;
   }
 
   .pub-title-link {
-    color: var(--fg);
-    text-decoration: none;
-    transition: color 140ms ease;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+    transition: text-decoration-color var(--dur-fast) var(--ease-flow);
   }
 
   .pub-title-link:hover,
   .pub-title-link:focus-visible {
-    color: var(--accent);
-    text-decoration: underline;
     text-decoration-color: var(--accent);
-    text-underline-offset: 0.18em;
   }
 
   .ext-arrow {
-    font-size: 0.9rem;
     color: var(--accent);
   }
 
   .pub-authors {
     font-size: 0.75rem;
-    color: var(--fg);
-  }
-
-  .pub-venue {
-    font-size: 0.8125rem;
-    color: var(--muted);
-    font-style: italic;
+    color: var(--ink);
   }
 
   .pub-note {
-    font-size: 0.8125rem;
-    color: var(--muted);
-    line-height: 1.5;
-    padding-top: 0.45rem;
-    border-top: 1px dashed var(--rule);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
   }
 
   .pub-footer {
     margin-top: auto;
-    padding-top: 0.35rem;
-    font-size: 0.6875rem;
+    padding-top: var(--space-2);
+    font-size: 0.8125rem;
   }
 
   .doi-link {
-    display: inline-block;
-    padding: 0.15rem 0.5rem;
-    border: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--fg) 3%, var(--bg));
-    color: var(--fg);
-    text-decoration: none;
-    transition: border-color 140ms ease, color 140ms ease;
+    overflow-wrap: anywhere;
   }
 
-  .doi-link:hover,
-  .doi-link:focus-visible {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
+  /* ---------- Indicadores ---------- */
   .indicators-grid {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    border: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--fg) 2%, var(--bg));
     margin: 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
 
+  /* Fios só entre células: à esquerda de quem não abre a linha e acima de
+     quem não está na primeira. Cada largura redefine as mesmas regras. */
   .indicator-card {
-    padding: 1rem;
-    border-right: 1px solid var(--rule);
+    padding: var(--space-6) var(--space-4);
+    border-left: 1px solid var(--line);
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: var(--space-2);
   }
 
-  .indicator-card:last-child {
-    border-right: 0;
+  .indicator-card:nth-child(6n + 1) {
+    padding-left: 0;
+    border-left: 0;
   }
 
   .indicator-label {
-    font-size: 0.6875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
+    color: var(--ink-muted);
+    order: 1;
   }
 
   .indicator-value {
     margin: 0;
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--accent);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    color: var(--ink);
   }
 
   .indicator-detail {
-    font-size: 0.75rem;
-    color: var(--muted);
-    line-height: 1.45;
+    order: 2;
   }
 
+  /* ---------- Sobre ---------- */
   .about-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-12);
     align-items: start;
   }
 
   .about-col {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: var(--space-6);
   }
 
   .lattes-quote-box {
-    border: 1px solid var(--rule);
-    border-left: 3px solid var(--accent);
-    padding: 1rem 1.15rem;
-    background: color-mix(in srgb, var(--fg) 2%, var(--bg));
+    padding: var(--space-6);
+    background: var(--surface);
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: var(--space-3);
   }
 
   .lattes-quote-label {
-    font-size: 0.6875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--accent);
+    color: var(--ink-muted);
   }
 
   .lattes-quote {
     margin: 0;
-    color: var(--fg);
-    font-size: 0.9375rem;
-    line-height: 1.6;
-    font-style: italic;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.125rem;
+    line-height: 1.55;
   }
 
   .prose {
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
+    gap: var(--space-4);
   }
 
   .prose p {
-    color: var(--muted);
-    line-height: 1.65;
-  }
-
-  .dossier-card {
-    border: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--fg) 1.5%, var(--bg));
+    color: var(--ink-muted);
   }
 
   .dossier-header {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
-    gap: 1rem;
-    padding: 0.85rem 1.15rem;
-    border-bottom: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--fg) 3.5%, var(--bg));
-  }
-
-  .dossier-heading {
-    font-size: 1.35rem;
-    color: var(--fg);
+    gap: var(--space-2) var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--line);
   }
 
   .dossier-citation {
-    font-size: 0.75rem;
-    color: var(--accent);
+    color: var(--ink-muted);
   }
 
   .bio-list {
     margin: 0;
-    padding: 0.35rem 1.15rem;
     display: flex;
     flex-direction: column;
   }
 
   .bio-row {
-    padding: 0.55rem 0;
-    border-bottom: 1px dashed var(--rule);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--line);
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: var(--space-1);
   }
 
   .bio-row:last-child {
     border-bottom: 0;
+    padding-bottom: 0;
   }
 
   .bio-row dt {
-    font-size: 0.6875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
+    color: var(--ink-muted);
   }
 
   .bio-row dd {
     margin: 0;
-    font-size: 0.8125rem;
-    color: var(--fg);
-    line-height: 1.45;
+    font-size: 0.9375rem;
+    color: var(--ink);
+    line-height: 1.5;
   }
 
+  /* Links que quebram linha não usam o papel do Link (ele não acompanha a
+     quebra): ficam no sublinhado fino e acendem em accent. */
   .bio-link {
-    color: inherit;
+    color: var(--accent);
     text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--accent) 70%, var(--rule));
-    text-underline-offset: 0.2em;
-    transition: color 140ms ease;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
   }
 
   .bio-link:hover,
   .bio-link:focus-visible {
-    color: var(--accent);
+    text-decoration-thickness: 2px;
   }
 
+  /* ---------- Trajetória ---------- */
   .timeline,
-  .events-list {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--rule);
-  }
-
-  .timeline-item,
-  .event-item {
-    padding: 0.9rem 0;
-    border-bottom: 1px solid var(--rule);
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .timeline-top {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.5rem;
-    font-size: 0.75rem;
-  }
-
-  .timeline-period {
-    color: var(--accent);
-    font-weight: 600;
-  }
-
-  .timeline-regime {
-    color: var(--muted);
-  }
-
-  .timeline-role,
-  .event-work {
-    color: var(--fg);
-    font-weight: 600;
-    font-size: 0.9375rem;
-  }
-
-  .timeline-org,
-  .event-venue {
-    color: var(--muted);
-    font-size: 0.75rem;
-  }
-
-  .timeline-detail {
-    color: var(--muted);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-  }
-
+  .events-list,
   .awards,
   .languages-list {
     display: flex;
     flex-direction: column;
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--line);
+  }
+
+  .timeline-item,
+  .event-item,
+  .language-item {
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  /* Período e regime são valores, não rótulos: caixa normal (o Corrente
+     reserva a caixa alta ao label). Período em code, regime em small. */
+  .timeline-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .timeline-period {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .timeline-regime {
+    text-align: right;
+  }
+
+  .timeline-role,
+  .event-work {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .timeline-org {
+    color: var(--ink-muted);
+    font-size: 0.8125rem;
   }
 
   .award-item {
     display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr);
-    gap: 0.75rem;
-    padding: 0.75rem 0;
-    border-bottom: 1px solid var(--rule);
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--line);
     align-items: baseline;
   }
 
   .award-year {
-    color: var(--accent);
-    font-size: 0.8125rem;
-    font-weight: 600;
+    color: var(--ink);
   }
 
   .award-copy {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: 2px;
   }
 
   .award-title {
-    color: var(--fg);
-    font-size: 0.9375rem;
-    font-weight: 500;
-  }
-
-  .award-venue {
-    color: var(--muted);
-    font-size: 0.8125rem;
-  }
-
-  .language-item {
-    padding: 0.75rem 0;
-    border-bottom: 1px solid var(--rule);
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
+    color: var(--ink);
+    font-weight: 600;
   }
 
   .language-top {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    font-size: 0.8125rem;
+    gap: var(--space-3);
   }
 
   .language-name {
-    color: var(--fg);
+    color: var(--ink);
     font-weight: 600;
   }
 
   .language-level {
-    color: var(--accent);
-    font-size: 0.75rem;
+    text-align: right;
   }
 
-  .language-detail {
-    color: var(--muted);
-    font-size: 0.8125rem;
+  .about-stack {
+    gap: var(--space-12);
   }
 
+  .sub-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  /* ---------- Competências e contato ---------- */
   .skills-groups {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-6);
   }
 
   .skill-group {
-    border: 1px solid var(--rule);
-    padding: 0.9rem 1rem;
-    background: color-mix(in srgb, var(--fg) 1.5%, var(--bg));
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--space-3);
   }
 
   .skill-category {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--accent);
-    font-weight: 600;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+  }
+
+  .skill-list {
+    color: var(--ink);
   }
 
   .contact-cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
+    gap: var(--space-8);
   }
 
   .contact-card {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
-    padding: 0.75rem 0.9rem;
-    border: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--fg) 2.5%, var(--bg));
+    gap: var(--space-2);
+    height: 100%;
     text-decoration: none;
-    transition: border-color 140ms ease, color 140ms ease;
-  }
-
-  .contact-card:hover,
-  .contact-card:focus-visible {
-    border-color: var(--accent);
   }
 
   .contact-top {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
-    color: var(--fg);
-  }
-
-  .contact-card:hover .contact-top,
-  .contact-card:focus-visible .contact-top {
-    color: var(--accent);
+    gap: var(--space-2);
+    color: var(--ink);
   }
 
   .contact-label {
-    font-size: 0.75rem;
+    font-size: 0.9375rem;
     font-weight: 600;
   }
 
+  /* Endereço longo quebra antes do @ (o <wbr> do markup), nunca no meio
+     do domínio; break-word só socorre o que não couber de jeito nenhum. */
   .contact-value {
-    font-size: 0.6875rem;
-    color: var(--muted);
-    overflow-wrap: anywhere;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    overflow-wrap: break-word;
   }
 
   @media (max-width: 68rem) {
@@ -1021,31 +904,57 @@ const t = UI[locale];
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .indicator-card {
-      border-bottom: 1px solid var(--rule);
+    .indicator-card:nth-child(n) {
+      padding: var(--space-4);
+      border-left: 1px solid var(--line);
+      border-top: 0;
+    }
+
+    .indicator-card:nth-child(3n + 1) {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .indicator-card:nth-child(n + 4) {
+      border-top: 1px solid var(--line);
     }
 
     .academic-projects-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
   @media (max-width: 56rem) {
-    .research-body,
+    .research-card,
     .pub-grid,
     .about-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
   @media (max-width: 36rem) {
-    .indicators-grid,
-    .contact-cards {
-      grid-template-columns: 1fr;
+    .indicators-grid {
+      grid-template-columns: 1fr 1fr;
     }
 
-    .indicator-card {
-      border-right: 0;
+    .indicator-card:nth-child(n),
+    .indicator-card:nth-child(3n + 1) {
+      padding: var(--space-4) var(--space-3);
+      border-left: 1px solid var(--line);
+      border-top: 0;
+    }
+
+    .indicator-card:nth-child(2n + 1) {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .indicator-card:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+
+    .contact-cards {
+      grid-template-columns: 1fr;
     }
   }
 </style>

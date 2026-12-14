@@ -2,9 +2,11 @@
 import { Image } from 'astro:assets';
 import portrait from '../assets/portrait.jpg';
 import ContactIcon from './ContactIcon.astro';
+import Headline from './Headline.astro';
 import InlineText from './InlineText.astro';
 import LocaleToggle from './LocaleToggle.astro';
-import type { Locale } from '../lib/i18n';
+import Logo from './Logo.astro';
+import { buildPath, type Locale } from '../lib/i18n';
 import { UI } from '../lib/ui-strings';
 
 interface Props {
@@ -31,18 +33,24 @@ const {
   latestReleaseHref,
 } = Astro.props;
 const t = UI[locale];
+const homeHref = buildPath({ kind: 'home' }, locale);
+
+// Botões vizinhos não repetem o corte; os de canto são os discretos.
+const CONTACT_CUTS = ['cr-corte-canto', 'cr-corte-topo'];
+const TAB_CUTS = ['cr-corte-canto', 'cr-corte-topo', 'cr-corte-esq', 'cr-corte-lado'];
 ---
 
-<header class="stage">
+<header class="hero">
   <div class="topbar">
-    <div class="topbar-inner">
-      <span class="doc-badge tabular">{t.heroBadge}</span>
+    <div class="wrap topbar-inner">
+      <Logo href={homeHref} name={t.brandName} />
+
       <div class="topbar-actions">
-        <nav class="section-nav tabular" aria-label={t.siteTitle}>
-          <a href="#projetos">{t.navProjects}</a>
-          <a href="#pesquisa">{t.navResearch}</a>
-          <a href="#publicacoes">{t.navPublications}</a>
-          <a href="#sobre">{t.navAbout}</a>
+        <nav class="section-nav" aria-label={t.siteTitle}>
+          <a class="cr-link" href="#projetos">{t.navProjects}</a>
+          <a class="cr-link" href="#pesquisa">{t.navResearch}</a>
+          <a class="cr-link" href="#publicacoes">{t.navPublications}</a>
+          <a class="cr-link" href="#sobre">{t.navAbout}</a>
         </nav>
 
         <ul class="topbar-icons" aria-label={t.contactHeading}>
@@ -67,44 +75,73 @@ const t = UI[locale];
     </div>
   </div>
 
-  <div class="inner">
-    <div class="copy">
-      <div class="profile-hero">
-        <figure class="portrait-card">
-          <div class="portrait-frame">
-            <Image
-              src={portrait}
-              alt={t.authorPhotoAlt}
-              width={360}
-              height={420}
-              class="portrait-img"
-              loading="eager"
-            />
-          </div>
-          <figcaption class="portrait-caption tabular">
-            <span>{t.citationShort}</span>
-            <span>{t.birthAndNationality}</span>
-          </figcaption>
-        </figure>
+  <div class="capa cr-sinapse">
+    <div class="wrap capa-inner">
+      <div class="capa-copy">
+        <p class="t-label badge">{t.heroBadge}</p>
+
+        <h1 class="t-display thesis">
+          <Headline
+            text={t.thesis}
+            highlight={t.thesisHighlight}
+            cut="cr-recorte--accent"
+          />
+        </h1>
 
         <div class="profile-identity">
-          <p class="author-name">{t.fullName}</p>
+          <p class="t-h2 author-name">{t.fullName}</p>
           <ul class="role-list">
             <li class="role-primary">{t.heroRolePrimary}</li>
             <li class="role-secondary">{t.heroRoleSecondary}</li>
             <li class="role-degree">{t.heroDegreeLine}</li>
           </ul>
-          <p class="location-line tabular">{t.locationLabel}</p>
-
-          <ul class="area-tags tabular" aria-label={t.researchAreasLabel}>
-            {t.researchAreas.map((area) => (
-              <li>{area}</li>
-            ))}
-          </ul>
+          <p class="t-label location-line">{t.locationLabel}</p>
         </div>
+
+        <ul class="hero-links" aria-label={t.contactHeading}>
+          {t.contact.map((item, idx) => (
+            <li>
+              <a
+                class:list={['cr-btn', 'cr-btn--ghost', 'cr-btn--sm', 'hero-link-pill', CONTACT_CUTS[idx % CONTACT_CUTS.length]]}
+                href={item.href}
+                target={item.href.startsWith('mailto:') ? undefined : '_blank'}
+                rel={item.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+              >
+                <ContactIcon name={item.icon} />
+                <span class="pill-label">{item.label}</span>
+                <span class="pill-arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <h1 class="thesis">{t.thesis}</h1>
+      <figure class="portrait-card">
+        <div class="portrait-frame">
+          <Image
+            src={portrait}
+            alt={t.authorPhotoAlt}
+            width={360}
+            height={420}
+            class="portrait-img"
+            loading="eager"
+          />
+        </div>
+        <figcaption class="portrait-caption tabular">
+          <span>{t.citationShort}</span>
+          <span>{t.birthAndNationality}</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="wrap hero-body">
+    <div class="copy">
+      <ul class="tech-list area-list" aria-label={t.researchAreasLabel}>
+        {t.researchAreas.map((area) => (
+          <li>{area}</li>
+        ))}
+      </ul>
 
       <div class="intro-prose">
         {t.intro.map((paragraph) => (
@@ -113,65 +150,50 @@ const t = UI[locale];
           </p>
         ))}
       </div>
-
-      <ul class="hero-links tabular" aria-label={t.contactHeading}>
-        {t.contact.map((item) => (
-          <li>
-            <a
-              class="hero-link-pill"
-              href={item.href}
-              target={item.href.startsWith('mailto:') ? undefined : '_blank'}
-              rel={item.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
-            >
-              <ContactIcon name={item.icon} />
-              <span class="pill-label">{item.label}</span>
-              <span class="pill-arrow" aria-hidden="true">↗</span>
-            </a>
-          </li>
-        ))}
-      </ul>
     </div>
 
     <aside class="console" aria-label={t.portraitAlt}>
-      <div class="telemetry-panel">
-        <div class="panel-header tabular">
-          <span class="panel-title">{t.telemetryHeading}</span>
-          <span class="panel-stamp">{t.telemetrySnapshotLabel}: {snapshotDate}</span>
+      <div class="cr-card telemetry-panel">
+        <div class="panel-header">
+          <span class="t-label panel-title">{t.telemetryHeading}</span>
+          <span class="t-label panel-stamp">{t.telemetrySnapshotLabel}: {snapshotDate}</span>
         </div>
-        <dl class="telemetry-grid tabular">
+        <dl class="telemetry-grid">
           <div class="stat">
-            <dt>{t.telemetryCommitsLabel}</dt>
-            <dd class="stat-accent">{totalCommits90d}</dd>
+            <dt class="t-label">{t.telemetryCommitsLabel}</dt>
+            <dd class="stat-value tabular">{totalCommits90d}</dd>
           </div>
           <div class="stat">
-            <dt>{t.telemetryActiveLabel}</dt>
-            <dd>{activeCount} / {totalRepos}</dd>
+            <dt class="t-label">{t.telemetryActiveLabel}</dt>
+            <dd class="stat-value tabular">{activeCount} / {totalRepos}</dd>
           </div>
           <div class="stat">
-            <dt>{t.telemetryReleaseLabel}</dt>
+            <dt class="t-label">{t.telemetryReleaseLabel}</dt>
             <dd class="stat-release">
               {latestReleaseProject ? (
-                <a class="stat-release-link" href={latestReleaseHref}>
-                  <span class="stat-release-project">{latestReleaseProject}</span>
-                  <span class="stat-accent">{latestRelease}</span>
-                </a>
+                <>
+                  <a class="cr-link stat-release-link" href={latestReleaseHref}>
+                    <span class="stat-release-project">{latestReleaseProject}</span>
+                  </a>
+                  <span class="cr-tag cr-corte-topo">{latestRelease}</span>
+                </>
               ) : (
-                <span>{latestRelease}</span>
+                <span class="stat-value tabular">{latestRelease}</span>
               )}
             </dd>
           </div>
         </dl>
       </div>
 
-      <div class="pillars-panel" data-pillars>
-        <div class="panel-header tabular">
-          <span class="panel-title">{t.pillarsHeading}</span>
+      <div class="cr-card pillars-panel" data-pillars>
+        <div class="panel-header">
+          <span class="t-label panel-title">{t.pillarsHeading}</span>
           <div class="pillar-tabs" role="tablist" aria-label={t.pillarsHeading}>
             {t.pillars.map((pillar, idx) => (
               <button
                 type="button"
                 role="tab"
-                class="pillar-tab tabular"
+                class:list={['cr-btn', 'cr-btn--ghost', 'cr-btn--sm', 'pillar-tab', 'tabular', TAB_CUTS[idx % TAB_CUTS.length], { 'is-selected': idx === 0 }]}
                 aria-selected={idx === 0 ? 'true' : 'false'}
                 data-pillar-tab={pillar.id}
               >
@@ -188,16 +210,16 @@ const t = UI[locale];
               data-pillar-panel={pillar.id}
               data-active={idx === 0 ? 'true' : 'false'}
             >
-              <p class="pillar-code tabular">{pillar.code}</p>
-              <h2 class="pillar-title">{pillar.title}</h2>
-              <code class="pillar-formula">{pillar.formula}</code>
-              <p class="pillar-summary">
+              <p class="t-label pillar-code">{pillar.code}</p>
+              <h2 class="t-h3 pillar-title">{pillar.title}</h2>
+              <code class="t-code pillar-formula">{pillar.formula}</code>
+              <p class="t-small pillar-summary">
                 <InlineText text={pillar.summary} />
               </p>
-              <ul class="pillar-projects tabular">
+              <ul class="pillar-projects">
                 {pillar.projectLinks.map((pl) => (
                   <li>
-                    <a href={pl.href}>{pl.label} →</a>
+                    <a class="cr-link" href={pl.href}>{pl.label} →</a>
                   </li>
                 ))}
               </ul>
@@ -220,6 +242,8 @@ const t = UI[locale];
         const target = tab.getAttribute('data-pillar-tab');
         for (const btn of tabs) {
           btn.setAttribute('aria-selected', String(btn === tab));
+          // O Corrente marca o selecionado com o papel que fica.
+          btn.classList.toggle('is-selected', btn === tab);
         }
         for (const panel of panels) {
           panel.setAttribute(
@@ -233,162 +257,107 @@ const t = UI[locale];
 </script>
 
 <style>
-  .stage {
-    border-bottom: 1px solid var(--rule);
-    background-image:
-      radial-gradient(circle at 82% 22%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 45%),
-      linear-gradient(to bottom, color-mix(in srgb, var(--fg) 2%, var(--bg)), var(--bg));
-  }
-
+  /* ---------- Cabeçalho ---------- */
   .topbar {
-    border-bottom: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--fg) 2%, var(--bg));
+    border-bottom: 1px solid var(--line);
   }
 
   .topbar-inner {
-    max-width: 76rem;
-    margin-inline: auto;
-    padding: 0.7rem 1.5rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
-  }
-
-  .doc-badge {
-    font-size: 0.75rem;
-    letter-spacing: 0.09em;
-    color: var(--accent);
-    font-weight: 600;
+    gap: var(--space-4) var(--space-8);
+    padding-block: var(--space-4);
   }
 
   .topbar-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1.15rem;
+    gap: var(--space-4) var(--space-8);
   }
 
   .section-nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
-    font-size: 0.8125rem;
-  }
-
-  .section-nav a {
-    color: var(--muted);
-    text-decoration: none;
-  }
-
-  .section-nav a:hover,
-  .section-nav a:focus-visible {
-    color: var(--fg);
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-underline-offset: 0.25em;
+    gap: var(--space-2) var(--space-6);
+    font-weight: 600;
+    font-size: 0.9375rem;
   }
 
   .topbar-icons {
     list-style: none;
     margin: 0;
-    padding: 0 0.85rem;
-    border-left: 1px solid var(--rule);
-    border-right: 1px solid var(--rule);
+    padding: 0;
     display: flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: var(--space-1);
   }
 
   .icon-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.9rem;
-    height: 1.9rem;
-    color: var(--muted);
-    border: 1px solid transparent;
-    transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+    width: 2rem;
+    height: 2rem;
+    color: var(--ink-muted);
+    transition: color var(--dur-fast) var(--ease-flow);
   }
 
   .icon-btn:hover,
   .icon-btn:focus-visible {
     color: var(--accent);
-    border-color: var(--rule);
-    background: color-mix(in srgb, var(--fg) 4%, var(--bg));
   }
 
-  .inner {
-    max-width: 76rem;
-    margin-inline: auto;
-    padding: clamp(2.5rem, 1.8rem + 3vw, 4.25rem) 1.5rem;
+  /* ---------- Capa ---------- */
+  .capa {
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* A rede do ambiente fica à direita do texto, em volta do retrato: o
+     Corrente pede o texto fora dela. */
+  .capa.cr-sinapse::before {
+    left: 36%;
+  }
+
+  .capa-inner {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
-    gap: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-12);
+    align-items: center;
+    padding-block: clamp(var(--space-8), 2rem + 3vw, var(--space-16));
   }
 
-  .copy {
+  .capa-copy {
     display: flex;
     flex-direction: column;
-    gap: 1.35rem;
+    gap: var(--space-6);
+    max-width: 42rem;
   }
 
-  .profile-hero {
-    display: grid;
-    grid-template-columns: 10.75rem minmax(0, 1fr);
-    gap: 1.35rem;
-    align-items: start;
-    padding-bottom: 1.35rem;
-    border-bottom: 1px solid var(--rule);
+  .badge {
+    color: var(--ink-muted);
   }
 
-  .portrait-card {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
+  /* O Recorte não quebra linha: no estreito a fonte encolhe até ele caber. */
+  .thesis {
+    font-size: clamp(1.75rem, 0.25rem + 6.6vw, 3.75rem);
   }
 
-  .portrait-frame {
-    width: 10.75rem;
-    height: 12.25rem;
-    border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--rule));
-    padding: 0.25rem;
-    background: color-mix(in srgb, var(--fg) 3%, var(--bg));
-  }
-
-  .portrait-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 18%;
-    display: block;
-    filter: contrast(1.04);
-  }
-
-  .portrait-caption {
-    display: flex;
-    flex-direction: column;
-    gap: 0.12rem;
-    font-size: 0.65rem;
-    color: var(--muted);
-    letter-spacing: 0.03em;
+  /* O display tem entrelinha 0,95 e a caixa de conteúdo do Archivo mede
+     1,1em: sem folga, o papel do Recorte cobriria acentos e descendentes das
+     linhas vizinhas. A margem abre só a linha dele (0,075em de déficit de
+     cada lado, mais uma folga). */
+  .thesis :global(.cr-recorte) {
+    white-space: nowrap;
+    margin-block: 0.15em;
   }
 
   .profile-identity {
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
-    min-width: 0;
-  }
-
-  .author-name {
-    font-family: 'Instrument Serif', Georgia, serif;
-    font-size: clamp(2rem, 1.55rem + 1.6vw, 2.65rem);
-    line-height: 1.06;
-    color: var(--fg);
+    gap: var(--space-2);
   }
 
   .role-list {
@@ -397,221 +366,186 @@ const t = UI[locale];
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: 2px;
   }
 
   .role-primary {
-    color: var(--accent);
+    color: var(--ink);
     font-weight: 600;
-    font-size: 0.9375rem;
   }
 
   .role-secondary {
-    color: var(--fg);
-    font-size: 0.875rem;
+    color: var(--ink);
   }
 
   .role-degree {
-    color: var(--muted);
-    font-size: 0.8125rem;
+    color: var(--ink-muted);
+    font-size: 0.875rem;
   }
 
   .location-line {
-    font-size: 0.75rem;
-    color: var(--muted);
-  }
-
-  .area-tags {
-    list-style: none;
-    padding: 0;
-    margin: 0.2rem 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-
-  .area-tags li {
-    font-size: 0.6875rem;
-    padding: 0.18rem 0.5rem;
-    border: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--fg) 3%, var(--bg));
-    color: var(--fg);
-  }
-
-  .thesis {
-    font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2.05rem);
-    line-height: 1.2;
-    color: var(--fg);
-  }
-
-  .intro-prose {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .intro {
-    color: var(--muted);
-    font-size: 0.95rem;
-    line-height: 1.65;
+    color: var(--ink-muted);
+    margin-top: var(--space-1);
   }
 
   .hero-links {
     list-style: none;
     padding: 0;
-    margin: 0.15rem 0 0;
+    margin: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-
-  .hero-link-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.38rem 0.68rem;
-    border: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--fg) 2.5%, var(--bg));
-    font-size: 0.75rem;
-    color: var(--fg);
-    text-decoration: none;
-    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
-  }
-
-  .hero-link-pill:hover,
-  .hero-link-pill:focus-visible {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+    gap: var(--space-4);
   }
 
   .pill-arrow {
-    color: var(--muted);
-    font-size: 0.6875rem;
+    color: var(--ink-muted);
+  }
+
+  /* O fundo bg tira a rede de trás do retrato e da legenda. */
+  .portrait-card {
+    margin: 0 var(--space-12) 0 0;
+    padding: var(--space-3);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  /* Um corte por peça: o retrato tem o chanfro no canto superior esquerdo. */
+  .portrait-frame {
+    width: 17rem;
+    aspect-ratio: 6 / 7;
+    clip-path: polygon(var(--cut-lg) 0, 100% 0, 100% 100%, 0 100%, 0 calc(var(--cut-lg) * 4));
+    background: var(--surface);
+  }
+
+  .portrait-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 18%;
+    display: block;
+  }
+
+  .portrait-caption {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  /* ---------- Corpo ---------- */
+  .hero-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-12);
+    align-items: start;
+    padding-block: var(--space-12) var(--space-16);
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .area-list {
+    color: var(--ink);
+  }
+
+  .intro-prose {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .intro {
+    color: var(--ink-muted);
+    font-size: 1.0625rem;
+    line-height: 1.7;
   }
 
   .console {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-8);
     width: 100%;
-  }
-
-  .telemetry-panel,
-  .pillars-panel {
-    border: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--fg) 3%, var(--bg));
   }
 
   .panel-header {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.6rem 1rem;
-    border-bottom: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--fg) 5%, var(--bg));
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    gap: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--line);
   }
 
   .panel-title {
-    color: var(--fg);
-    font-weight: 600;
+    color: var(--ink);
   }
 
   .panel-stamp {
-    color: var(--muted);
-    font-size: 0.6875rem;
+    color: var(--ink-muted);
   }
 
   .telemetry-grid {
     display: grid;
-    grid-template-columns: 0.9fr 0.9fr 1.2fr;
-    margin: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: var(--space-4) 0 0;
   }
 
   .stat {
-    padding: 0.85rem 1rem;
-    border-right: 1px solid var(--rule);
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 0.25rem;
+    gap: var(--space-2);
   }
 
-  .stat:last-child {
-    border-right: 0;
-  }
-
+  /* Rótulos de duas linhas não desalinham os números. */
   .stat dt {
-    color: var(--muted);
-    font-size: 0.6875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    min-height: 2lh;
   }
 
   .stat dd {
     margin: 0;
-    font-size: 1.35rem;
-    font-weight: 600;
-    color: var(--fg);
   }
 
-  .stat .stat-accent {
-    color: var(--accent);
+  .stat-value {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    color: var(--ink);
   }
 
   .stat-release {
-    font-size: 1rem;
-  }
-
-  .stat-release-link {
     display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    text-decoration: none;
-  }
-
-  .stat-release-link:hover .stat-release-project,
-  .stat-release-link:focus-visible .stat-release-project {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-underline-offset: 0.2em;
-  }
-
-  .stat-release-project {
-    font-size: 0.75rem;
-    color: var(--fg);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
     font-weight: 600;
   }
 
   .pillar-tabs {
     display: flex;
-    gap: 0.35rem;
+    gap: var(--space-4);
   }
 
-  .pillar-tab {
-    background: transparent;
-    border: 1px solid var(--rule);
-    color: var(--muted);
-    padding: 0.2rem 0.55rem;
-    font-size: 0.75rem;
-    cursor: pointer;
-  }
-
-  .pillar-tab[aria-selected='true'] {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  /* Sem JavaScript as quatro notas aparecem em lista; as abas só fazem
+     sentido quando o script as liga. */
+  [data-pillars]:not([data-enhanced='true']) .pillar-tabs {
+    display: none;
   }
 
   .pillar-list {
-    padding: 1.1rem 1rem;
+    padding-top: var(--space-6);
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-8);
   }
 
   [data-pillars][data-enhanced='true'] .pillar-card[data-active='false'] {
@@ -621,92 +555,81 @@ const t = UI[locale];
   .pillar-card {
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: var(--space-3);
   }
 
   .pillar-code {
-    color: var(--accent);
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .pillar-title {
-    font-size: 1.4rem;
-    color: var(--fg);
+    color: var(--ink-muted);
   }
 
   .pillar-formula {
     display: block;
-    padding: 0.45rem 0.65rem;
-    border: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--accent) 7%, var(--bg));
-    color: var(--fg);
-    font-size: 0.75rem;
-  }
-
-  .pillar-summary {
-    color: var(--muted);
-    font-size: 0.875rem;
-    line-height: 1.55;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-soft);
+    background: var(--surface-raised);
+    color: var(--ink);
+    overflow-x: auto;
   }
 
   .pillar-projects {
     list-style: none;
     margin: 0;
-    padding: 0.55rem 0 0;
-    border-top: 1px dashed var(--rule);
+    padding: var(--space-3) 0 0;
+    border-top: 1px solid var(--line);
     display: flex;
     flex-wrap: wrap;
-    gap: 0.65rem;
-    font-size: 0.75rem;
+    gap: var(--space-2) var(--space-6);
+    font-size: 0.875rem;
+    font-weight: 600;
   }
 
-  .pillar-projects a {
-    color: var(--fg);
-    text-decoration: none;
-  }
-
-  .pillar-projects a:hover,
-  .pillar-projects a:focus-visible {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  @media (max-width: 60rem) {
-    .inner {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  @media (max-width: 38rem) {
-    .profile-hero {
-      grid-template-columns: 1fr;
+  @media (max-width: 64rem) {
+    .portrait-card {
+      margin-right: 0;
     }
 
     .portrait-frame {
-      width: 9.5rem;
-      height: 11rem;
+      width: 14rem;
     }
+  }
 
-    .topbar-icons {
-      border-left: 0;
-      border-right: 0;
-      padding: 0;
-    }
-
-    .telemetry-grid {
+  @media (max-width: 56rem) {
+    .capa-inner,
+    .hero-body {
       grid-template-columns: 1fr;
     }
 
-    .stat {
-      border-right: 0;
-      border-bottom: 1px solid var(--rule);
+    /* A rede do ambiente pede a metade direita livre; empilhado, ela
+       passaria por trás do texto. */
+    .capa.cr-sinapse::before {
+      display: none;
+    }
+
+    .portrait-card {
+      order: -1;
+      padding: 0;
+    }
+
+    .portrait-frame {
+      width: 11rem;
+    }
+
+    .portrait-caption {
+      justify-content: flex-start;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .topbar-actions {
+      gap: var(--space-3) var(--space-6);
+    }
+
+    .telemetry-grid {
+      grid-template-columns: 1fr 1fr;
     }
 
     .stat:last-child {
-      border-bottom: 0;
+      grid-column: 1 / -1;
     }
   }
 </style>

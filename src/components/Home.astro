@@ -66,6 +66,16 @@ const t = UI[locale];
   latestReleaseHref={latestReleaseHref}
 />
 <main>
+  {/* Divisor vivo do Corrente (Flow, versão muted): um por tela, entre as
+      seções longas. */}
+  <div class="wrap divider" aria-hidden="true"><span class="cr-flow cr-flow--muted"></span></div>
   <ProjectIndex rows={rows} heading={t.projectsHeading} locale={locale} />
+  <div class="wrap divider" aria-hidden="true"><span class="cr-flow cr-flow--muted"></span></div>
   <About locale={locale} research={research} />
 </main>
+
+<style>
+  .divider .cr-flow {
+    max-width: 12rem;
+  }
+</style>

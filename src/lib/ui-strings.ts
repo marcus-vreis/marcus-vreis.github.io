@@ -154,6 +154,8 @@ export interface UiStrings {
   siteTitle: string;
   siteDescription: string;
   thesis: string;
+  /** Expressão do título destacada pelo Recorte do Corrente (1 a 3 palavras). */
+  thesisHighlight: string;
   intro: string[];
   researchAreasLabel: string;
   researchAreas: string[];
@@ -163,6 +165,7 @@ export interface UiStrings {
   backLabel: string;
   lastCommitLabel: string;
   aboutHeading: string;
+  aboutHeadingHighlight: string;
   aboutSubtitle: string;
   lattesSummaryHeading: string;
   lattesSummaryQuote: string;
@@ -188,6 +191,8 @@ export interface UiStrings {
   contactHeading: string;
   contact: ContactItem[];
   name: string;
+  /** O nome que a marca do Corrente assina ao lado do planeta cortado. */
+  brandName: string;
   fullName: string;
   citationShort: string;
   heroRolePrimary: string;
@@ -198,6 +203,7 @@ export interface UiStrings {
   portraitAlt: string;
   authorPhotoAlt: string;
   projectsHeading: string;
+  projectsHeadingHighlight: string;
   projectsSubtitle: string;
   researchHeading: string;
   researchSubtitle: string;
@@ -244,6 +250,7 @@ export const UI: Record<Locale, UiStrings> = {
     siteDescription:
       'Portfólio e currículo acadêmico de Marcus Vinicius Diniz dos Reis: visão computacional, detecção de objetos, pesquisa de mestrado na UFSCar e software open-source.',
     thesis: 'Visão computacional, detecção de objetos e sistemas de aprendizado de máquina.',
+    thesisHighlight: 'detecção de objetos',
     intro: [
       'Sou engenheiro de visão computacional na Pix Force e mestrando em Ciência da Computação no [PPGCC da UFSCar](https://www.ppgcc.dc.ufscar.br/), orientado pelo [Prof. Dr. Jurandy Gomes de Almeida Junior](https://scholar.google.com/citations?user=a4L1sbcAAAAJ). Minha [pesquisa de mestrado](/projeto/uda-ovd) investiga a degradação de detectores de objetos e esquemas professor-aluno sob deslocamento de domínio (neblina, noite e corrupções sintéticas).',
       'Graduado em Sistemas de Informação pela [Universidade Federal de Viçosa (UFV)](https://www.crp.ufv.br/) e ex-bolsista de Iniciação Científica da [FAPESP](https://bv.fapesp.br/) no projeto SFI2, desenvolvo ferramentas de código aberto como o [VisionForge](/projeto/visionforge) (registrado no [Zenodo](https://doi.org/10.5281/zenodo.23425765) e no [PyPI](https://pypi.org/project/visionforge-studio/)), o sistema de rastreamento de bagagem [custody-watch](/projeto/custody-watch) e o agente multimodal [VampireAI](/projeto/vampireai).',
@@ -261,6 +268,7 @@ export const UI: Record<Locale, UiStrings> = {
     backLabel: 'Voltar para o início',
     lastCommitLabel: 'último commit',
     aboutHeading: 'Currículo Acadêmico & Profissional',
+    aboutHeadingHighlight: 'Currículo',
     aboutSubtitle:
       'Dados compilados do [Currículo Lattes (CNPq 8185221944541336)](http://lattes.cnpq.br/8185221944541336), da Súmula Curricular FAPESP e dos registros na [UFSCar](https://www.ppgcc.dc.ufscar.br/) e na [UFV](https://www.crp.ufv.br/).',
     lattesSummaryHeading: 'Resumo Curricular (Currículo Lattes)',
@@ -592,6 +600,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
     ],
     name: 'Marcus Vinicius',
+    brandName: 'Marcus Reis',
     fullName: 'Marcus Vinicius Diniz dos Reis',
     citationShort: 'REIS, M. V. D.',
     heroRolePrimary: 'Engenheiro de Visão Computacional · Pix Force',
@@ -602,6 +611,7 @@ export const UI: Record<Locale, UiStrings> = {
     portraitAlt: 'Painel de telemetria e decisões arquiteturais dos repositórios',
     authorPhotoAlt: 'Foto de perfil de Marcus Vinicius Diniz dos Reis',
     projectsHeading: 'Projetos & Repositórios Públicos',
+    projectsHeadingHighlight: 'Projetos',
     projectsSubtitle:
       'Nove repositórios open-source no [GitHub (@marcus-vreis)](https://github.com/marcus-vreis), acompanhados do diagrama do pipeline e das métricas colhidas automaticamente.',
     researchHeading: 'Pesquisa de Mestrado · UFSCar',
@@ -750,6 +760,14 @@ export const UI: Record<Locale, UiStrings> = {
           'Medição empírica da transição para O(N²) sob vetores ordenados com pivô fixo e manutenção de O(N log N) com mediana de três e pivô aleatório.',
         metric: '7 algoritmos C++ · N até 1.000.000 · 3 distribuições',
       },
+      relogio: {
+        code: 'FIG. 10 // BLOCOS ANCORADOS & VIGIA DE GPU',
+        formula: 'GPU ocupada ≥ 10 min → parada ≥ 5 min ⇒ aviso de treino encerrado',
+        stages: ['Blocos ancorados do dia', 'Foco: tarefa + 1º passo', 'NVML a cada 2 s → aviso'],
+        invariant:
+          'O bloco de foco só começa com a tarefa e o primeiro passo concreto escritos; uma tarefa adiada três vezes exige decisão entre focar, quebrar ou descartar.',
+        metric: 'Tauri v2 · Rust + NVML · leitura a cada 2 s',
+      },
       nevoeiro: {
         code: 'FIG. 09 // TETO DE FILTRAGEM vs. COMPLETAÇÃO OPEN-VOCAB',
         formula: 'Alvo(β=0,02) → Prof(Colapso Recall) ∪ GDINO(Completação) → +0,023 F1',
@@ -760,14 +778,6 @@ export const UI: Record<Locale, UiStrings> = {
       },
     },
     publications: [
-      relogio: {
-        code: 'FIG. 10 // BLOCOS ANCORADOS & VIGIA DE GPU',
-        formula: 'GPU ocupada ≥ 10 min → parada ≥ 5 min ⇒ aviso de treino encerrado',
-        stages: ['Blocos ancorados do dia', 'Foco: tarefa + 1º passo', 'NVML a cada 2 s → aviso'],
-        invariant:
-          'O bloco de foco só começa com a tarefa e o primeiro passo concreto escritos; uma tarefa adiada três vezes exige decisão entre focar, quebrar ou descartar.',
-        metric: 'Tauri v2 · Rust + NVML · leitura a cada 2 s',
-      },
       {
         year: '2025',
         venue: 'Springer Nature · Lecture Notes in Networks and Systems / Data Engineering and Communications Technologies (pp. 89–100)',
@@ -862,6 +872,7 @@ export const UI: Record<Locale, UiStrings> = {
     siteDescription:
       'Portfolio and academic CV of Marcus Vinicius Diniz dos Reis: computer vision, object detection, M.Sc. research at UFSCar, and open-source software.',
     thesis: 'Computer vision, object detection, and machine-learning systems.',
+    thesisHighlight: 'object detection',
     intro: [
       'I am a computer-vision engineer at Pix Force and an M.Sc. student in Computer Science at [PPGCC/UFSCar](https://www.ppgcc.dc.ufscar.br/), advised by [Prof. Dr. Jurandy Gomes de Almeida Junior](https://scholar.google.com/citations?user=a4L1sbcAAAAJ). My [M.Sc. research](/en/project/uda-ovd) studies how object detectors and teacher-student self-training behave under severe domain shift (fog, night scenes, and synthetic corruptions).',
       'I hold a B.Sc. in Information Systems from the [Federal University of Viçosa (UFV)](https://www.crp.ufv.br/) and was a [FAPESP](https://bv.fapesp.br/) undergraduate research fellow on the SFI2 project. My open-source work includes [VisionForge](/en/project/visionforge) (archived on [Zenodo](https://doi.org/10.5281/zenodo.23425765) and published on [PyPI](https://pypi.org/project/visionforge-studio/)), the airport luggage custody tracker [custody-watch](/en/project/custody-watch), and the multimodal game agent [VampireAI](/en/project/vampireai).',
@@ -879,6 +890,7 @@ export const UI: Record<Locale, UiStrings> = {
     backLabel: 'Back to home',
     lastCommitLabel: 'last commit',
     aboutHeading: 'Academic & Professional Curriculum',
+    aboutHeadingHighlight: 'Curriculum',
     aboutSubtitle:
       'Compiled from the [CNPq Lattes CV (ID 8185221944541336)](http://lattes.cnpq.br/8185221944541336), the FAPESP Curricular Summary, and academic records at [UFSCar](https://www.ppgcc.dc.ufscar.br/) and [UFV](https://www.crp.ufv.br/).',
     lattesSummaryHeading: 'Curricular Summary (Lattes CV)',
@@ -1210,6 +1222,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
     ],
     name: 'Marcus Vinicius',
+    brandName: 'Marcus Reis',
     fullName: 'Marcus Vinicius Diniz dos Reis',
     citationShort: 'REIS, M. V. D.',
     heroRolePrimary: 'Computer Vision Engineer · Pix Force',
@@ -1220,6 +1233,7 @@ export const UI: Record<Locale, UiStrings> = {
     portraitAlt: 'Repository telemetry and architectural notes panel',
     authorPhotoAlt: 'Portrait of Marcus Vinicius Diniz dos Reis',
     projectsHeading: 'Public Projects & Repositories',
+    projectsHeadingHighlight: 'Projects',
     projectsSubtitle:
       'Nine open-source repositories on [GitHub (@marcus-vreis)](https://github.com/marcus-vreis), paired with pipeline schematics and automated activity metrics.',
     researchHeading: 'Master’s Research · UFSCar',
@@ -1368,6 +1382,14 @@ export const UI: Record<Locale, UiStrings> = {
           'Empirical measurement of O(N²) degradation on sorted arrays with fixed pivots and O(N log N) stability with median-of-three and random pivots.',
         metric: '7 C++ algorithms · N up to 1,000,000 · 3 distributions',
       },
+      relogio: {
+        code: 'FIG. 10 // ANCHORED BLOCKS & GPU WATCH',
+        formula: 'GPU busy ≥ 10 min → idle ≥ 5 min ⇒ training-ended alert',
+        stages: ['Anchored day blocks', 'Focus: task + 1st step', 'NVML every 2 s → alert'],
+        invariant:
+          'A focus block only starts once the task and its first concrete step are written; a task postponed three times forces a decision between focusing, splitting or dropping it.',
+        metric: 'Tauri v2 · Rust + NVML · sampled every 2 s',
+      },
       nevoeiro: {
         code: 'FIG. 09 // FILTERING CEILING vs. OPEN-VOCAB COMPLETION',
         formula: 'Target(β=0.02) → Teacher(Recall Collapse) ∪ GDINO(Completion) → +0.023 F1',
@@ -1382,14 +1404,6 @@ export const UI: Record<Locale, UiStrings> = {
         year: '2025',
         venue: 'Springer Nature · Lecture Notes in Networks and Systems / Data Engineering and Communications Technologies (pp. 89–100)',
         badge: 'International Book Chapter · 1st Author',
-      relogio: {
-        code: 'FIG. 10 // ANCHORED BLOCKS & GPU WATCH',
-        formula: 'GPU busy ≥ 10 min → idle ≥ 5 min ⇒ training-ended alert',
-        stages: ['Anchored day blocks', 'Focus: task + 1st step', 'NVML every 2 s → alert'],
-        invariant:
-          'A focus block only starts once the task and its first concrete step are written; a task postponed three times forces a decision between focusing, splitting or dropping it.',
-        metric: 'Tauri v2 · Rust + NVML · sampled every 2 s',
-      },
         title:
           'Estimating Application Performance in Container-Based Environments: A Cross-Domain Monitoring Approach',
         authors: 'dos REIS, Marcus V. Diniz; MOREIRA, Rodrigo; RODRIGUES MOREIRA, Larissa F.; de OLIVEIRA SILVA, Flávio',
