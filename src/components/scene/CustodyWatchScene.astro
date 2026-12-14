@@ -18,7 +18,13 @@ import SceneFoot from './SceneFoot.astro';
 import SceneHead from './SceneHead.astro';
 import SceneShell from './SceneShell.astro';
 import data from '../../data/custody-watch-ablation.json';
-import { formatCi, formatters, principleGroups, type AblationData } from '../../lib/ablation';
+import {
+  bucketedScenarios,
+  formatCi,
+  formatters,
+  principleGroups,
+  type AblationData,
+} from '../../lib/ablation';
 import type { Locale } from '../../lib/i18n';
 import { loadScene } from '../../lib/scene-entry';
 import { phaseStyle } from '../../lib/scene-timeline';
@@ -91,7 +97,11 @@ const caption = fill(s.caption, {
       id={ids.title}
       title={d.title}
       code={fill(s.code, { fps: bench.fps })}
-      setup={fill(s.setup, { scenarios: bench.scenarios, seeds: bench.seeds })}
+      setup={fill(s.setup, {
+        scenarios: bench.scenarios,
+        bucketed: bucketedScenarios(ablation),
+        seeds: bench.seeds,
+      })}
       phase={PHASES.title}
       setupPhase={PHASES.axes}
     />

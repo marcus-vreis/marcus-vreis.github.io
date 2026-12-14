@@ -1,5 +1,6 @@
 ---
 import type { Locale } from '../lib/i18n';
+import { schematicMetric } from '../lib/schematic';
 import { UI, type CharacterId } from '../lib/ui-strings';
 
 interface Props {
@@ -8,19 +9,22 @@ interface Props {
   variant?: 'card' | 'detail';
   /** Distingue o id da trama quando o mesmo esquemático aparece mais de uma vez na página. */
   uid?: string;
+  /** Tag do repositório no instantâneo do GitHub; preenche `{version}` da barra. */
+  version?: string | null;
 }
 
-const { character, locale, variant = 'card', uid } = Astro.props;
+const { character, locale, variant = 'card', uid, version } = Astro.props;
 const patternId = ['grid', character, variant, uid].filter(Boolean).join('-');
 const t = UI[locale];
 const spec = t.schematics[character];
+const metric = schematicMetric(spec.metric, version);
 const [s1, s2, s3] = spec.stages;
 ---
 
 <div class:list={['schematic', `schematic--${variant}`]}>
   <div class="schematic-bar">
     <span class="t-label schematic-code">{spec.code}</span>
-    <span class="t-label schematic-metric">{spec.metric}</span>
+    <span class="t-label schematic-metric">{metric}</span>
   </div>
 
   <div class="schematic-canvas" aria-hidden="true">

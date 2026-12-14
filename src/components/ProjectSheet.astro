@@ -135,7 +135,13 @@ const LINK_CUTS = ['cr-corte-canto', 'cr-corte-topo', 'cr-corte-esq'];
   </dl>
 
   <section class="schematic-section" aria-label={t.schematicLabel}>
-    <Schematic character={character} locale={locale} variant="detail" uid={headingId} />
+    <Schematic
+      character={character}
+      locale={locale}
+      variant="detail"
+      uid={headingId}
+      version={repoSnap?.latestTag}
+    />
   </section>
 
   {d.cover && (

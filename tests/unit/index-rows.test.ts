@@ -71,6 +71,33 @@ describe('buildIndexRows', () => {
     expect(warnings[0]).toContain('264 dias');
   });
 
+  it('o grupo do filtro segue o status efetivo: pausado não entra em "em operação"', () => {
+    const paused: Snapshot = {
+      generatedAt: '2026-12-13T00:00:00Z',
+      repos: {
+        // O caso do ritmo: pausado, último commit há 53 dias, 3 commits em 90 dias.
+        'o/ritmo': { repo: 'o/ritmo', lastCommitAt: '2026-10-20T17:25:24Z', commits90d: 3, latestTag: 'v0.2.0', stars: 0 },
+        'o/forge': { repo: 'o/forge', lastCommitAt: '2026-12-12T00:00:00Z', commits90d: 840, latestTag: 'v0.23.0', stars: 1 },
+        'o/knn': { repo: 'o/knn', lastCommitAt: '2024-11-19T00:00:00Z', commits90d: 0, latestTag: null, stars: 0 },
+        'o/stale': { repo: 'o/stale', lastCommitAt: '2026-01-01T00:00:00Z', commits90d: 0, latestTag: null, stars: 0 },
+      },
+    };
+    const entries = [
+      entry('pt/forge', 1, { status: 'ativo', github: 'o/forge' }),
+      entry('pt/ritmo', 2, { status: 'pausado', github: 'o/ritmo' }),
+      entry('pt/knn', 3, { status: 'concluido', github: 'o/knn' }),
+      entry('pt/stale', 4, { status: 'ativo', github: 'o/stale' }),
+    ];
+    const { rows } = buildIndexRows(entries, paused, 'pt');
+    expect(rows.map((r) => [r.slug, r.mood, r.group])).toEqual([
+      ['forge', 'a-todo-vapor', 'active'],
+      ['ritmo', 'bocejando', 'paused'],
+      ['knn', 'formado', 'graduated'],
+      // "ativo" no MDX, mas parado há mais de 180 dias: o dado manda.
+      ['stale', 'dormindo', 'paused'],
+    ]);
+  });
+
   it('falha alto quando o repositório não está no instantâneo', () => {
     const broken = [...all, entry('pt/novo', 5, { status: 'ativo', github: 'o/novo' })];
     expect(() => buildIndexRows(broken, snapshot, 'pt')).toThrow('refresh:github');

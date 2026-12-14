@@ -65,6 +65,15 @@ export function principleGroups(data: AblationData): AblationGroup[] {
   });
 }
 
+/**
+ * Cenários nos baldes dos princípios desligados (P1 a P3). Cada cenário do
+ * benchmark tem um só balde, então a soma não conta nenhum duas vezes; os
+ * demais (base e P4) só entram no total.
+ */
+export function bucketedScenarios(data: AblationData): number {
+  return principleGroups(data).reduce((sum, g) => sum + g.scenarios, 0);
+}
+
 /** Formatadores com 3 casas e arredondamento meio-para-par, como o `:.3f` do Python. */
 export function formatters(tag: string) {
   const base = {

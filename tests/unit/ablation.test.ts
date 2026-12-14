@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import data from '../../src/data/custody-watch-ablation.json';
 import readme from '../fixtures/custody-watch-readme-ablation.json';
 import {
+  bucketedScenarios,
   formatCi,
   formatters,
   principleGroups,
@@ -49,6 +50,16 @@ describe('dado real da ablação do custody-watch', () => {
       ['sem_p3_no_raio', 'P3'],
     ]);
     expect(ablation.benchmark.buckets).toEqual({ P1: 3, P2: 2, P3: 2 });
+  });
+
+  it('os baldes dos princípios cobrem 7 dos 11 cenários, e a cena diz isso', () => {
+    // No arquivo de origem cada cenário tem um só `invariant`: 3 base, 3 P1,
+    // 2 P2, 2 P3 e 1 P4. Os baldes desenhados são os de P1 a P3.
+    expect(bucketedScenarios(ablation)).toBe(7);
+    expect(bucketedScenarios(ablation)).toBeLessThan(ablation.benchmark.scenarios);
+    for (const locale of ['pt', 'en'] as const) {
+      expect(UI[locale].scenes['custody-watch'].setup).toContain('{bucketed}');
+    }
   });
 
   it('cada número bate com a linha publicada no README (copiada pelo extrator)', () => {

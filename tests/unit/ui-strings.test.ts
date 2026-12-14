@@ -55,6 +55,30 @@ describe('UI strings & schematics parity', () => {
     }
   });
 
+  it('o DOI de uma publicação não vira link de bolsa ou de projeto que não é ela', () => {
+    // A bolsa FAPESP e o projeto SFI2 apontavam para o capítulo Springer; o
+    // link do título tem de levar ao que o título diz. O capítulo segue citado
+    // no texto do projeto e na nota da própria publicação.
+    for (const locale of ['pt', 'en'] as const) {
+      const t = UI[locale];
+      const fapesp = [
+        ...t.awards.filter((a) => a.venue.includes('2024/08973-2')),
+        ...t.academicProjects.filter((p) => p.code.includes('2024/08973-2')),
+      ];
+      expect(fapesp, locale).toHaveLength(2);
+      for (const item of fapesp) expect(item.href, `${locale}: ${item.title}`).toBeUndefined();
+    }
+  });
+
+  it('a ficha do VisionForge não atribui o IC das réplicas ao bootstrap', () => {
+    // core/replicates.py: `ci95` é t de Student; o bootstrap vem ao lado.
+    for (const locale of ['pt', 'en'] as const) {
+      const mdx = readFileSync(join(process.cwd(), `src/content/projects/${locale}/visionforge.mdx`), 'utf-8');
+      expect(mdx, locale).not.toMatch(/intervalos de confiança por bootstrap|bootstrap confidence interval/i);
+      expect(mdx, locale).toMatch(/t de Student|Student-t/);
+    }
+  });
+
   it('parseInlineLinks extrai links internos e externos preservando o texto ao redor', () => {
     const parsed = parseInlineLinks(
       'Estudo na [UFSCar](https://www.ppgcc.dc.ufscar.br/) sobre o [VisionForge](/projeto/visionforge).',
