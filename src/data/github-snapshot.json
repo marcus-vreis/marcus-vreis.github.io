@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-19T00:00:00Z",
+  "generatedAt": "2026-12-13T00:00:00Z",
   "repos": {
     "marcus-vreis/AirWatch": {
       "repo": "marcus-vreis/AirWatch",
@@ -38,23 +38,30 @@
     },
     "marcus-vreis/VampireAI": {
       "repo": "marcus-vreis/VampireAI",
-      "lastCommitAt": "2026-09-02T00:57:43Z",
+      "lastCommitAt": "2026-12-04T13:24:08Z",
       "commits90d": 0,
       "latestTag": null,
       "stars": 0
     },
     "marcus-vreis/VisionForge": {
       "repo": "marcus-vreis/VisionForge",
-      "lastCommitAt": "2026-10-19T12:24:23Z",
-      "commits90d": 283,
-      "latestTag": "v0.17.0",
-      "stars": 0
+      "lastCommitAt": "2026-12-13T16:31:09Z",
+      "commits90d": 840,
+      "latestTag": "v0.23.0",
+      "stars": 1
     },
     "marcus-vreis/custody-watch": {
       "repo": "marcus-vreis/custody-watch",
-      "lastCommitAt": "2026-09-20T23:57:04Z",
-      "commits90d": 98,
+      "lastCommitAt": "2026-12-11T21:03:52Z",
+      "commits90d": 325,
       "latestTag": null,
+      "stars": 0
+    },
+    "marcus-vreis/ritmo": {
+      "repo": "marcus-vreis/ritmo",
+      "lastCommitAt": "2026-10-20T17:25:24Z",
+      "commits90d": 3,
+      "latestTag": "v0.2.0",
       "stars": 0
     }
   }

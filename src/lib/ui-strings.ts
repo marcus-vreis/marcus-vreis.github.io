@@ -10,6 +10,7 @@ export type CharacterId =
   | 'cafeteira'
   | 'plotter'
   | 'esteira'
+  | 'relogio'
   | 'nevoeiro';
 
 export type ContactIconId =
@@ -602,7 +603,7 @@ export const UI: Record<Locale, UiStrings> = {
     authorPhotoAlt: 'Foto de perfil de Marcus Vinicius Diniz dos Reis',
     projectsHeading: 'Projetos & Repositórios Públicos',
     projectsSubtitle:
-      'Oito repositórios open-source no [GitHub (@marcus-vreis)](https://github.com/marcus-vreis), acompanhados do diagrama do pipeline e das métricas colhidas automaticamente.',
+      'Nove repositórios open-source no [GitHub (@marcus-vreis)](https://github.com/marcus-vreis), acompanhados do diagrama do pipeline e das métricas colhidas automaticamente.',
     researchHeading: 'Pesquisa de Mestrado · UFSCar',
     researchSubtitle:
       'Estudo empírico sobre filtragem e completação de pseudo-rótulos sob deslocamento de domínio (COCO-C, Foggy Cityscapes e BDD100K).',
@@ -759,6 +760,14 @@ export const UI: Record<Locale, UiStrings> = {
       },
     },
     publications: [
+      relogio: {
+        code: 'FIG. 10 // BLOCOS ANCORADOS & VIGIA DE GPU',
+        formula: 'GPU ocupada ≥ 10 min → parada ≥ 5 min ⇒ aviso de treino encerrado',
+        stages: ['Blocos ancorados do dia', 'Foco: tarefa + 1º passo', 'NVML a cada 2 s → aviso'],
+        invariant:
+          'O bloco de foco só começa com a tarefa e o primeiro passo concreto escritos; uma tarefa adiada três vezes exige decisão entre focar, quebrar ou descartar.',
+        metric: 'Tauri v2 · Rust + NVML · leitura a cada 2 s',
+      },
       {
         year: '2025',
         venue: 'Springer Nature · Lecture Notes in Networks and Systems / Data Engineering and Communications Technologies (pp. 89–100)',
@@ -1212,7 +1221,7 @@ export const UI: Record<Locale, UiStrings> = {
     authorPhotoAlt: 'Portrait of Marcus Vinicius Diniz dos Reis',
     projectsHeading: 'Public Projects & Repositories',
     projectsSubtitle:
-      'Eight open-source repositories on [GitHub (@marcus-vreis)](https://github.com/marcus-vreis), paired with pipeline schematics and automated activity metrics.',
+      'Nine open-source repositories on [GitHub (@marcus-vreis)](https://github.com/marcus-vreis), paired with pipeline schematics and automated activity metrics.',
     researchHeading: 'Master’s Research · UFSCar',
     researchSubtitle:
       'Empirical study on pseudo-label filtering versus completion under domain shift (COCO-C, Foggy Cityscapes, and BDD100K).',
@@ -1373,6 +1382,14 @@ export const UI: Record<Locale, UiStrings> = {
         year: '2025',
         venue: 'Springer Nature · Lecture Notes in Networks and Systems / Data Engineering and Communications Technologies (pp. 89–100)',
         badge: 'International Book Chapter · 1st Author',
+      relogio: {
+        code: 'FIG. 10 // ANCHORED BLOCKS & GPU WATCH',
+        formula: 'GPU busy ≥ 10 min → idle ≥ 5 min ⇒ training-ended alert',
+        stages: ['Anchored day blocks', 'Focus: task + 1st step', 'NVML every 2 s → alert'],
+        invariant:
+          'A focus block only starts once the task and its first concrete step are written; a task postponed three times forces a decision between focusing, splitting or dropping it.',
+        metric: 'Tauri v2 · Rust + NVML · sampled every 2 s',
+      },
         title:
           'Estimating Application Performance in Container-Based Environments: A Cross-Domain Monitoring Approach',
         authors: 'dos REIS, Marcus V. Diniz; MOREIRA, Rodrigo; RODRIGUES MOREIRA, Larissa F.; de OLIVEIRA SILVA, Flávio',

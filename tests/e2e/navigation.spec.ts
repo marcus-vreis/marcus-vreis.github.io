@@ -10,6 +10,7 @@ const PROJECTS = [
   'coffeebean',
   'cv-knn',
   'sorting-hub',
+  'ritmo',
 ];
 const MOODS = ['formado', 'a-todo-vapor', 'ativo', 'bocejando', 'cochilando', 'dormindo'];
 

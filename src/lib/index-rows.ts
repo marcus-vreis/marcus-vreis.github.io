@@ -54,6 +54,7 @@ const VALID_CHARACTERS = new Set<CharacterId>([
   'cafeteira',
   'plotter',
   'esteira',
+  'relogio',
   'nevoeiro',
 ]);
 
