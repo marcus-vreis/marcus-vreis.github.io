@@ -12,6 +12,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/700.css';
 import '../styles/corrente.css';
 import '../styles/global.css';
+import { faviconVersion } from '../lib/brand';
 import { themeCss } from '../lib/tokens';
 import type { Locale } from '../lib/i18n';
 
@@ -32,7 +33,7 @@ const { title, description, locale } = Astro.props;
     <meta name="description" content={description} />
     {/* A marca do Corrente, gerada no build a partir de tokens.ts
         (src/pages/favicon.svg.ts). */}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={`/favicon.svg?v=${faviconVersion()}`} />
     {/* O <link rel="canonical"> e os hreflang alternates para pt/en devem
         voltar aqui assim que um domínio real for definido em `site` no
         astro.config.mjs — apontar para https://example.com seria pior do
