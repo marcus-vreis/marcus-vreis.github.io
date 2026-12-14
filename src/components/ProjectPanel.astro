@@ -1,0 +1,71 @@
+---
+/**
+ * Painel de um projeto (spec §7): um <dialog> de tela cheia com a ficha
+ * técnica (`ProjectSheet`). A barra do topo vem de quem usa (slot `topbar`).
+ *
+ * Dois usos. A cena abre o painel por cima da home, com a própria animação.
+ * E o painel de cada projeto da home (`Home`), que leva `data-project-panel`
+ * e é tratado por `src/lib/panel/history.ts`:
+ *
+ * - `/projeto/<slug>` é a mesma home com o painel já aberto (§7.2): sem
+ *   JavaScript ele chega renderizado aberto no fluxo, no topo da página, com o
+ *   link de volta para o início; com JavaScript vira modal.
+ * - As linhas do índice são links para esse endereço (§7.3). Com JavaScript o
+ *   clique é interceptado: o painel (que veio num <template>) abre como modal
+ *   crescendo a partir da linha (FLIP, Web Animations), e `pushState` leva ao
+ *   endereço do projeto, sem carregar outro documento.
+ * - Esc ou o link de volta fecham e devolvem o foco à linha; o voltar e o
+ *   avançar do navegador fecham e reabrem (`popstate`). Sob
+ *   `prefers-reduced-motion`, sem animação.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import type { CollectionEntry } from 'astro:content';
+import ProjectSheet from './ProjectSheet.astro';
+import type { Locale } from '../lib/i18n';
+
+interface Props extends Omit<HTMLAttributes<'dialog'>, 'class'> {
+  entry: CollectionEntry<'projects'>;
+  locale: Locale;
+  headingId: string;
+  /** Navegação para o projeto anterior e o próximo. */
+  nav?: boolean;
+}
+
+const { entry, locale, headingId, nav = false, ...attrs } = Astro.props;
+---
+
+<dialog class="panel" aria-labelledby={headingId} {...attrs}>
+  <ProjectSheet entry={entry} locale={locale} headingLevel="h2" headingId={headingId} nav={nav}>
+    <Fragment slot="topbar"><slot name="topbar" /></Fragment>
+  </ProjectSheet>
+</dialog>
+
+<style>
+  .panel {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: 100%;
+    max-width: none;
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  /* Sem JavaScript, o painel aberto ocupa o topo da página, no fluxo. */
+  .panel[open]:not(:modal) {
+    position: static;
+  }
+
+  .panel:modal {
+    position: fixed;
+    inset: 0;
+    height: 100%;
+    max-height: none;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .panel::backdrop {
+    background: transparent;
+  }
+</style>

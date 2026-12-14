@@ -1,7 +1,8 @@
 ---
+// Mesmo lugar que a home, em outro estado: o painel do projeto já aberto (spec §7.2).
 import { getCollection } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
-import ProjectDetail from '../../../components/ProjectDetail.astro';
+import Home from '../../../components/Home.astro';
 import { UI } from '../../../lib/ui-strings';
 import { entriesFor, slugOf } from '../../../lib/projects';
 
@@ -23,5 +24,5 @@ const d = entry.data;
   description={d.tagline}
   locale="en"
 >
-  <ProjectDetail entry={entry} locale="en" pathname={Astro.url.pathname} />
+  <Home locale="en" openSlug={slugOf(entry.id)} />
 </Base>

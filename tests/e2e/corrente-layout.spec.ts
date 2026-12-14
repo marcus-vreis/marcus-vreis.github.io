@@ -148,7 +148,7 @@ test('sem JavaScript, os filtros do índice não aparecem; com ele, filtram', as
   await page.goto('/');
   await expect(page.locator('#projetos .filter-btn')).toHaveCount(3);
   for (const btn of await page.locator('#projetos .filter-btn').all()) await expect(btn).toBeHidden();
-  await expect(page.locator('#projetos a[data-slug]')).toHaveCount(9);
+  await expect(page.locator('#projetos a[data-slug]')).toHaveCount(8);
   await noJs.close();
 
   const withJs = await browser.newContext();
@@ -159,6 +159,6 @@ test('sem JavaScript, os filtros do índice não aparecem; com ele, filtram', as
   await graduated.click();
   await expect(graduated).toHaveAttribute('aria-pressed', 'true');
   const visible = await page2.locator('#projetos .dossier-item:not([hidden])').count();
-  expect(visible).toBeLessThan(9);
+  expect(visible).toBeLessThan(8);
   await withJs.close();
 });

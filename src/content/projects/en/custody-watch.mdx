@@ -12,9 +12,6 @@ character: custodia
 year: '2026'
 stack: ['Python 3.12', 'YOLO26', 'OpenCV', 'Homography', 'Re-ID']
 repo: 'https://github.com/marcus-vreis/custody-watch'
-links:
-  - label: 'GitHub Repository'
-    href: 'https://github.com/marcus-vreis/custody-watch'
 ---
 
 [`custody-watch`](https://github.com/marcus-vreis/custody-watch) formulates airport luggage theft as an object custody-transfer problem. The pipeline checks whether the person walking away with a bag is the same person who placed it on that ground-plane coordinate. Biometric identification is excluded by design. A pre-commit hook blocks imports of facial recognition libraries (`insightface`, `deepface`, and `dlib`). Because the base rate of actual theft (~1 in 30,000 events) makes binary alarms unusable, the system reduces roughly 600,000 daily events into a ranked review queue of short video clips for human operators.

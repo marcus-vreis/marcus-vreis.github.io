@@ -1,0 +1,22 @@
+---
+/** Cabeçalho de uma cena: título do projeto, código da figura e a montagem do experimento. */
+import { phaseStyle, type Phase } from '../../lib/scene-timeline';
+
+interface Props {
+  id: string;
+  title: string;
+  code: string;
+  setup: string;
+  /** Rampa do cabeçalho e a da linha de montagem (que entra com os eixos). */
+  phase: Phase;
+  setupPhase: Phase;
+}
+
+const { id, title, code, setup, phase, setupPhase } = Astro.props;
+---
+
+<header class="scene-head layer" style={phaseStyle(phase)}>
+  <h3 id={id}>{title}</h3>
+  <p class="code tabular" aria-hidden="true">{code}</p>
+  <p class="setup tabular layer" style={phaseStyle(setupPhase)}>{setup}</p>
+</header>

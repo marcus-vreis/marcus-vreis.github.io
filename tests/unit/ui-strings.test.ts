@@ -36,6 +36,16 @@ describe('UI strings & schematics parity', () => {
     expect(UI.en.contact).toHaveLength(UI.pt.contact.length);
   });
 
+  it('nomes de idioma do alternador são endônimos idênticos em PT e EN', () => {
+    expect(UI.pt.localeNames).toEqual({ pt: 'Português', en: 'English' });
+    expect(UI.en.localeNames).toEqual(UI.pt.localeNames);
+  });
+
+  it('LocaleToggle não carrega rótulos de idioma fixos', () => {
+    const src = readFileSync(join(process.cwd(), 'src/components/LocaleToggle.astro'), 'utf-8');
+    expect(src).not.toMatch(/Português|English/);
+  });
+
   it('todas as publicações possuem DOI e link direto para o artigo', () => {
     for (const locale of ['pt', 'en'] as const) {
       for (const pub of UI[locale].publications) {

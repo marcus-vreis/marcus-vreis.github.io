@@ -1,10 +1,11 @@
 ---
 import Headline from './Headline.astro';
 import InlineText from './InlineText.astro';
+import ProjectScene from './ProjectScene.astro';
 import Schematic from './Schematic.astro';
 import type { Locale } from '../lib/i18n';
 import type { IndexRow } from '../lib/index-rows';
-import { UI } from '../lib/ui-strings';
+import { UI, type SceneSlug } from '../lib/ui-strings';
 
 interface Props {
   rows: IndexRow[];
@@ -17,6 +18,9 @@ const t = UI[locale];
 
 const activeCount = rows.filter((r) => r.mood !== 'formado').length;
 const graduatedCount = rows.filter((r) => r.mood === 'formado').length;
+// Os projetos principais têm uma cena antes da ficha; ela mora no mesmo <li>,
+// então o filtro e a ordem de tabulação das fichas seguem como estavam.
+const hasScene = (slug: string): slug is SceneSlug => slug in t.scenes;
 ---
 
 <section id="projetos" class="wrap" aria-labelledby="projetos-title" data-project-index>
@@ -57,6 +61,7 @@ const graduatedCount = rows.filter((r) => r.mood === 'formado').length;
           data-group={group}
           style={`--project-accent: light-dark(${row.accentLight}, ${row.accent})`}
         >
+          {hasScene(row.slug) && <ProjectScene slug={row.slug} locale={locale} />}
           <a class="cr-card dossier-link" href={row.href} data-slug={row.slug} data-mood={row.mood}>
             <div class="dossier-topbar">
               <div class="dossier-id t-label">
@@ -182,6 +187,20 @@ const graduatedCount = rows.filter((r) => r.mood === 'formado').length;
 
   .dossier-item[hidden] {
     display: none;
+  }
+
+  /* Projeto com cena: a cena ocupa a tela inteira (SceneShell.astro) e o
+     item toma a linha toda da grade; a ficha logo abaixo fica na primeira
+     coluna, com a mesma largura dos outros cartões. */
+  .dossier-item:has(> .scene) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    row-gap: var(--space-12);
+  }
+
+  .dossier-item:has(> .scene) > :global(.scene) {
+    grid-column: 1 / -1;
   }
 
   .dossier-link {

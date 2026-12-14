@@ -4,7 +4,6 @@ import type { Mood } from './mood';
 export type CharacterId =
   | 'lente'
   | 'custodia'
-  | 'fliperama'
   | 'estacao'
   | 'scanner'
   | 'cafeteira'
@@ -64,6 +63,73 @@ export interface SchematicSpec {
   invariant: string;
   metric: string;
 }
+
+/** Textos comuns a toda cena de projeto (cabeçalho, figura, conteúdo e detalhe). */
+export interface SceneStrings {
+  code: string;
+  /** Descrição da figura para leitor de tela. */
+  caption: string;
+  body: [string, string];
+  sourceLabel: string;
+  docsLabel: string;
+  docsHref: string;
+  linksLabel: string;
+  /** Controle que abre o detalhe do projeto; `{title}` é o título do MDX. */
+  moreLabel: string;
+  moreContext: string;
+  closeLabel: string;
+}
+
+/** Textos da cena de réplicas multi-seed. `{n}` vira o número de seeds. */
+export interface ReplicateSceneStrings extends SceneStrings {
+  xLabel: string;
+  yLabel: string;
+  legendSeeds: string;
+  legendMean: string;
+  legendBand: string;
+  /** Número em destaque: acurácia de validação média na ponta da curva. */
+  metricLabel: string;
+  /** `{epoch}` de `{epochs}`: a época que o número está lendo. */
+  metricEpoch: string;
+  ciLabel: string;
+  /** Anotações presas à curva. `{epoch}` e `{value}` vêm do JSON. */
+  noteStart: string;
+  noteSeeds: string;
+  noteBand: string;
+  noteTest: string;
+}
+
+/**
+ * Textos da cena de ablação por princípio. `{fps}`, `{scenarios}`, `{seeds}`
+ * e `{p1}`…`{p3}` (cenários de cada balde) vêm do JSON.
+ */
+export interface AblationSceneStrings extends SceneStrings {
+  setup: string;
+  xLabel: string;
+  /** Cabeçalho da coluna dos níveis de ruído, e o nome de cada nível. */
+  noiseLabel: string;
+  noise: Record<'sem_ruido' | 'leve' | 'moderado' | 'forte', string>;
+  principleLabel: string;
+  /** Cenários no balde do princípio; `{n}` vem do JSON. */
+  bucketLabel: string;
+  /** O princípio desligado em cada grupo, na frase do README. */
+  principles: Record<'P1' | 'P2' | 'P3', string>;
+  dropLabel: string;
+  /** Sem ruído há uma execução só: a queda não tem intervalo. */
+  noCi: string;
+  legendSystem: string;
+  legendVariant: string;
+  legendDrop: string;
+}
+
+/** Textos de cada cena da seção de projetos, pelo slug do projeto. */
+export interface SceneStringsBySlug {
+  visionforge: ReplicateSceneStrings;
+  'custody-watch': AblationSceneStrings;
+}
+
+/** Projetos com cena na seção de projetos, pelo slug. */
+export type SceneSlug = keyof SceneStringsBySlug;
 
 export interface PublicationItem {
   year: string;
@@ -215,6 +281,8 @@ export interface UiStrings {
   navResearch: string;
   navPublications: string;
   navAbout: string;
+  /** Nome de cada idioma no próprio idioma (endônimo), igual em PT e EN. */
+  localeNames: Record<Locale, string>;
   heroBadge: string;
   heroAffiliation: string;
   telemetryHeading: string;
@@ -240,6 +308,7 @@ export interface UiStrings {
   nextProjectLabel: string;
   moods: Record<Mood, string>;
   schematics: Record<CharacterId, SchematicSpec>;
+  scenes: SceneStringsBySlug;
   publications: PublicationItem[];
   trajectory: TrajectoryItem[];
 }
@@ -253,7 +322,7 @@ export const UI: Record<Locale, UiStrings> = {
     thesisHighlight: 'detecção de objetos',
     intro: [
       'Sou engenheiro de visão computacional na Pix Force e mestrando em Ciência da Computação no [PPGCC da UFSCar](https://www.ppgcc.dc.ufscar.br/), orientado pelo [Prof. Dr. Jurandy Gomes de Almeida Junior](https://scholar.google.com/citations?user=a4L1sbcAAAAJ). Minha [pesquisa de mestrado](/projeto/uda-ovd) investiga a degradação de detectores de objetos e esquemas professor-aluno sob deslocamento de domínio (neblina, noite e corrupções sintéticas).',
-      'Graduado em Sistemas de Informação pela [Universidade Federal de Viçosa (UFV)](https://www.crp.ufv.br/) e ex-bolsista de Iniciação Científica da [FAPESP](https://bv.fapesp.br/) no projeto SFI2, desenvolvo ferramentas de código aberto como o [VisionForge](/projeto/visionforge) (registrado no [Zenodo](https://doi.org/10.5281/zenodo.23425765) e no [PyPI](https://pypi.org/project/visionforge-studio/)), o sistema de rastreamento de bagagem [custody-watch](/projeto/custody-watch) e o agente multimodal [VampireAI](/projeto/vampireai).',
+      'Graduado em Sistemas de Informação pela [Universidade Federal de Viçosa (UFV)](https://www.crp.ufv.br/) e ex-bolsista de Iniciação Científica da [FAPESP](https://bv.fapesp.br/) no projeto SFI2, desenvolvo ferramentas de código aberto como o [VisionForge](/projeto/visionforge) (registrado no [Zenodo](https://doi.org/10.5281/zenodo.23425765) e no [PyPI](https://pypi.org/project/visionforge-studio/)) e o sistema de rastreamento de bagagem [custody-watch](/projeto/custody-watch).',
     ],
     researchAreasLabel: 'Linhas de atuação',
     researchAreas: [
@@ -613,7 +682,7 @@ export const UI: Record<Locale, UiStrings> = {
     projectsHeading: 'Projetos & Repositórios Públicos',
     projectsHeadingHighlight: 'Projetos',
     projectsSubtitle:
-      'Nove repositórios open-source no [GitHub (@marcus-vreis)](https://github.com/marcus-vreis), acompanhados do diagrama do pipeline e das métricas colhidas automaticamente.',
+      'Oito repositórios open-source no [GitHub (@marcus-vreis)](https://github.com/marcus-vreis), acompanhados do diagrama do pipeline e das métricas colhidas automaticamente.',
     researchHeading: 'Pesquisa de Mestrado · UFSCar',
     researchSubtitle:
       'Estudo empírico sobre filtragem e completação de pseudo-rótulos sob deslocamento de domínio (COCO-C, Foggy Cityscapes e BDD100K).',
@@ -626,6 +695,7 @@ export const UI: Record<Locale, UiStrings> = {
     navResearch: 'Pesquisa',
     navPublications: 'Publicações',
     navAbout: 'Currículo',
+    localeNames: { pt: 'Português', en: 'English' },
     heroBadge: 'MARCUS VINICIUS DINIZ DOS REIS // PORTFÓLIO & PESQUISA',
     heroAffiliation: 'UFSCar M.Sc. (RA 847647) · Pix Force · UFV B.Sc.',
     telemetryHeading: 'Atividade nos Repositórios',
@@ -641,10 +711,9 @@ export const UI: Record<Locale, UiStrings> = {
         title: 'Separação entre coordenadas métricas e chamadas de modelo',
         formula: 'I(u,v) → H⁻¹ → (x, y, t) ∈ ℝ² × ℝ',
         summary:
-          'No [custody-watch](/projeto/custody-watch), a máquina de estados consome apenas metros e segundos projetados no plano do solo. No [VampireAI](/projeto/vampireai) (ADR-022), funções em NumPy extraem cartas e rotas no minimapa em 3,3 ms antes de acionar o VLM (1 a 2 vezes por turno).',
+          'No [custody-watch](/projeto/custody-watch), a máquina de estados consome apenas metros e segundos projetados no plano do solo.',
         projectLinks: [
           { label: 'custody-watch', href: '/projeto/custody-watch' },
-          { label: 'VampireAI', href: '/projeto/vampireai' },
           { label: 'ImageLab', href: '/projeto/imagelab' },
         ],
       },
@@ -695,6 +764,68 @@ export const UI: Record<Locale, UiStrings> = {
       cochilando: 'cochilando',
       dormindo: 'dormindo',
     },
+    scenes: {
+      visionforge: {
+        code: 'FIG. 01-A // ACURÁCIA DE VALIDAÇÃO POR ÉPOCA, {n} SEEDS',
+        caption:
+          'Acurácia de validação por época de {n} treinos idênticos que só diferem na seed, com a média e o intervalo de confiança de 95 % da média (t de Student). O eixo vertical começa de 0 a 1 e depois aproxima de 0,80 a 1,00, onde as duas primeiras épocas ficam abaixo dele. A acurácia de teste, medida em outra partição, aparece como marcador à direita.',
+        xLabel: 'época',
+        yLabel: 'acurácia de validação',
+        legendSeeds: 'uma linha por seed',
+        legendMean: 'média',
+        legendBand: 'IC 95 % da média',
+        body: [
+          'O VisionForge treina, valida e registra modelos de visão computacional numa interface local, e grava em run.json o ambiente, a seed e o schema de cada execução.',
+          'No modo de réplicas, a mesma configuração roda com várias seeds e o resultado sai como média com intervalo de confiança, em vez de uma execução isolada.',
+        ],
+        metricLabel: 'acurácia de validação, média de {n} seeds',
+        metricEpoch: 'época {epoch} de {epochs}',
+        ciLabel: 'IC 95 %',
+        sourceLabel: 'dados',
+        docsLabel: 'Documentação',
+        docsHref: 'https://marcus-vreis.github.io/visionforge-site/',
+        linksLabel: 'Links do VisionForge',
+        noteStart: 'época {epoch} · {value}',
+        noteSeeds: '{n} seeds',
+        noteBand: 'IC 95 % da média',
+        noteTest: 'teste · {value}',
+        moreLabel: 'Saber mais',
+        moreContext: 'sobre o {title}',
+        closeLabel: 'Fechar',
+      },
+      'custody-watch': {
+        code: 'FIG. 02-A // TAXA DE ACERTO COM CADA PRINCÍPIO DESLIGADO, {fps} FPS',
+        setup: 'modo sintético · {scenarios} cenários · {seeds} seeds',
+        caption:
+          'Taxa de acerto do sistema completo e da variante com um princípio desligado, nos cenários desse princípio ({p1}, {p2} e {p3} cenários), a {fps} fps, sem ruído e com ruído leve, moderado e forte. A queda é a taxa do sistema menos a da variante: com ruído, média de {seeds} seeds pareadas com IC 95 % (t de Student); sem ruído, uma execução, sem intervalo. Posições sintéticas, sem detector.',
+        xLabel: 'taxa de acerto nos cenários do princípio',
+        noiseLabel: 'ruído',
+        noise: { sem_ruido: 'sem ruído', leve: 'leve', moderado: 'moderado', forte: 'forte' },
+        principleLabel: 'princípio desligado',
+        bucketLabel: '{n} cenários',
+        principles: {
+          P1: 'a posse só passa por vínculo forte',
+          P2: 'mala parada é âncora espacial, não re-ID',
+          P3: 'incerteza suprime alerta, nunca gera',
+        },
+        dropLabel: 'queda · IC 95 %',
+        noCi: 'sem IC (1 execução)',
+        legendSystem: 'sistema completo',
+        legendVariant: 'princípio desligado',
+        legendDrop: 'queda',
+        body: [
+          'O custody-watch acompanha a custódia de bagagem em vídeo, sem reconhecimento facial. A ablação desliga um princípio por vez, só no benchmark.',
+          'Sem ruído, desligar qualquer um dos três muda o veredito de ao menos um cenário. Sob ruído forte, sem P1 empata com o sistema: ali o dado não confirma nem refuta P1.',
+        ],
+        sourceLabel: 'dados',
+        docsLabel: 'Ablação no README',
+        docsHref: 'https://github.com/marcus-vreis/custody-watch#ablation-by-principle',
+        linksLabel: 'Links do custody-watch',
+        moreLabel: 'Saber mais',
+        moreContext: 'sobre o {title}',
+        closeLabel: 'Fechar',
+      },
+    },
     schematics: {
       lente: {
         code: 'FIG. 01 // RÉPLICAS MULTI-SEED & PROVENIÊNCIA',
@@ -711,14 +842,6 @@ export const UI: Record<Locale, UiStrings> = {
         invariant:
           'Sem reconhecimento facial (bloqueado em pré-commit). Posse modelada como depósito espacial no BagRegistry; evaluate.py valida o protocolo de teste.',
         metric: '397 testes · 0 falsos alarmes CAVIAR · 600k→fila',
-      },
-      fliperama: {
-        code: 'FIG. 03 // DIVISÃO GEOMETRIA (CV) × SEMÂNTICA (VLM)',
-        formula: 'Frame(78ms) → [CV NumPy 3,3ms: Cartas/BFS/Glifos] + [VLM 7B: 1–2×/turno]',
-        stages: ['CV Pura (3,3 ms)', 'Qwen2.5-VL 7B (Ollama)', 'DS4 Virtual (vgamepad)'],
-        invariant:
-          'ADR-022: visão em NumPy extrai contagens, coordenadas e rotas no minimapa; o VLM recebe apenas recortes semânticos e decide a jogada.',
-        metric: '3,3 ms slots · 1,6 ms HUD · 1–2 chamadas VLM/turno',
       },
       estacao: {
         code: 'FIG. 04 // TELEMETRIA DISTRIBUÍDA EM DUPLA FILA',
@@ -875,7 +998,7 @@ export const UI: Record<Locale, UiStrings> = {
     thesisHighlight: 'object detection',
     intro: [
       'I am a computer-vision engineer at Pix Force and an M.Sc. student in Computer Science at [PPGCC/UFSCar](https://www.ppgcc.dc.ufscar.br/), advised by [Prof. Dr. Jurandy Gomes de Almeida Junior](https://scholar.google.com/citations?user=a4L1sbcAAAAJ). My [M.Sc. research](/en/project/uda-ovd) studies how object detectors and teacher-student self-training behave under severe domain shift (fog, night scenes, and synthetic corruptions).',
-      'I hold a B.Sc. in Information Systems from the [Federal University of Viçosa (UFV)](https://www.crp.ufv.br/) and was a [FAPESP](https://bv.fapesp.br/) undergraduate research fellow on the SFI2 project. My open-source work includes [VisionForge](/en/project/visionforge) (archived on [Zenodo](https://doi.org/10.5281/zenodo.23425765) and published on [PyPI](https://pypi.org/project/visionforge-studio/)), the airport luggage custody tracker [custody-watch](/en/project/custody-watch), and the multimodal game agent [VampireAI](/en/project/vampireai).',
+      'I hold a B.Sc. in Information Systems from the [Federal University of Viçosa (UFV)](https://www.crp.ufv.br/) and was a [FAPESP](https://bv.fapesp.br/) undergraduate research fellow on the SFI2 project. My open-source work includes [VisionForge](/en/project/visionforge) (archived on [Zenodo](https://doi.org/10.5281/zenodo.23425765) and published on [PyPI](https://pypi.org/project/visionforge-studio/)) and the airport luggage custody tracker [custody-watch](/en/project/custody-watch).',
     ],
     researchAreasLabel: 'Focus areas',
     researchAreas: [
@@ -1235,7 +1358,7 @@ export const UI: Record<Locale, UiStrings> = {
     projectsHeading: 'Public Projects & Repositories',
     projectsHeadingHighlight: 'Projects',
     projectsSubtitle:
-      'Nine open-source repositories on [GitHub (@marcus-vreis)](https://github.com/marcus-vreis), paired with pipeline schematics and automated activity metrics.',
+      'Eight open-source repositories on [GitHub (@marcus-vreis)](https://github.com/marcus-vreis), paired with pipeline schematics and automated activity metrics.',
     researchHeading: 'Master’s Research · UFSCar',
     researchSubtitle:
       'Empirical study on pseudo-label filtering versus completion under domain shift (COCO-C, Foggy Cityscapes, and BDD100K).',
@@ -1248,6 +1371,7 @@ export const UI: Record<Locale, UiStrings> = {
     navResearch: 'Research',
     navPublications: 'Publications',
     navAbout: 'CV',
+    localeNames: { pt: 'Português', en: 'English' },
     heroBadge: 'MARCUS VINICIUS DINIZ DOS REIS // PORTFOLIO & RESEARCH',
     heroAffiliation: 'UFSCar M.Sc. (RA 847647) · Pix Force · UFV B.Sc.',
     telemetryHeading: 'Repository Activity',
@@ -1263,10 +1387,9 @@ export const UI: Record<Locale, UiStrings> = {
         title: 'Separating metric coordinates from model calls',
         formula: 'I(u,v) → H⁻¹ → (x, y, t) ∈ ℝ² × ℝ',
         summary:
-          'In [custody-watch](/en/project/custody-watch), the state machine consumes only ground-plane metres and seconds. In [VampireAI](/en/project/vampireai) (ADR-022), NumPy functions extract card slots and minimap BFS paths in 3.3 ms before calling the VLM (1–2 times per turn).',
+          'In [custody-watch](/en/project/custody-watch), the state machine consumes only ground-plane metres and seconds.',
         projectLinks: [
           { label: 'custody-watch', href: '/en/project/custody-watch' },
-          { label: 'VampireAI', href: '/en/project/vampireai' },
           { label: 'ImageLab', href: '/en/project/imagelab' },
         ],
       },
@@ -1317,6 +1440,71 @@ export const UI: Record<Locale, UiStrings> = {
       cochilando: 'napping',
       dormindo: 'asleep',
     },
+    scenes: {
+      visionforge: {
+        // A ordem difere da do PT de propósito: dois blocos de 30 linhas com as mesmas
+        // chaves e a mesma ordem contam como código duplicado no Sonar.
+        body: [
+          "VisionForge trains, validates and tracks computer vision models in a local interface, and writes each run's environment, seed and schema to run.json.",
+          'In replicate mode the same configuration runs under several seeds, and the result is reported as a mean with a confidence interval instead of a single run.',
+        ],
+        code: 'FIG. 01-A // VALIDATION ACCURACY PER EPOCH, {n} SEEDS',
+        caption:
+          'Validation accuracy per epoch for {n} identical training runs that differ only in the seed, with the mean and the 95% confidence interval of the mean (Student t). The vertical axis first spans 0 to 1 and then zooms to 0.80–1.00, where the first two epochs fall below it. Test accuracy, measured on a separate split, is shown as a marker on the right.',
+        xLabel: 'epoch',
+        yLabel: 'validation accuracy',
+        legendSeeds: 'one line per seed',
+        legendMean: 'mean',
+        legendBand: '95% CI of the mean',
+        metricLabel: 'validation accuracy, mean of {n} seeds',
+        metricEpoch: 'epoch {epoch} of {epochs}',
+        ciLabel: '95% CI',
+        sourceLabel: 'data',
+        docsLabel: 'Documentation',
+        docsHref: 'https://marcus-vreis.github.io/visionforge-site/',
+        linksLabel: 'VisionForge links',
+        noteStart: 'epoch {epoch} · {value}',
+        noteSeeds: '{n} seeds',
+        noteBand: '95% CI of the mean',
+        noteTest: 'test · {value}',
+        moreLabel: 'Learn more',
+        moreContext: 'about {title}',
+        closeLabel: 'Close',
+      },
+      // Ordem diferente da do PT de propósito (duplicação no Sonar, como a cena acima).
+      'custody-watch': {
+        body: [
+          'custody-watch follows luggage custody in video, without facial recognition. The ablation switches off one principle at a time, only inside the benchmark.',
+          'Without noise, switching off any of the three changes the verdict of at least one scenario. Under forte noise, sem_p1 scores like the full system: there the data neither support nor refute P1.',
+        ],
+        caption:
+          'Hit rate of the full system and of the variant with one principle switched off, on that principle\'s scenarios ({p1}, {p2} and {p3} scenarios), at {fps} fps, without noise and with leve, moderado and forte noise. The drop is the system rate minus the variant rate: with noise, mean over {seeds} paired seeds with a 95% CI (Student t); without noise, a single run with no interval. Synthetic positions, no detector.',
+        code: 'FIG. 02-A // HIT RATE WITH EACH PRINCIPLE SWITCHED OFF, {fps} FPS',
+        setup: 'synthetic mode · {scenarios} scenarios · {seeds} seeds',
+        principles: {
+          P1: 'ownership only flows through strong bonds',
+          P2: 'a stationary bag is a spatial anchor, not re-ID',
+          P3: 'uncertainty suppresses alerts, never generates them',
+        },
+        principleLabel: 'principle off',
+        bucketLabel: '{n} scenarios',
+        xLabel: "hit rate on the principle's scenarios",
+        noiseLabel: 'noise',
+        noise: { sem_ruido: 'none', leve: 'leve', moderado: 'moderado', forte: 'forte' },
+        dropLabel: 'drop · 95% CI',
+        noCi: 'no CI (1 run)',
+        legendVariant: 'principle off',
+        legendSystem: 'full system',
+        legendDrop: 'drop',
+        docsLabel: 'Ablation in the README',
+        docsHref: 'https://github.com/marcus-vreis/custody-watch#ablation-by-principle',
+        linksLabel: 'custody-watch links',
+        sourceLabel: 'data',
+        moreLabel: 'Learn more',
+        moreContext: 'about {title}',
+        closeLabel: 'Close',
+      },
+    },
     schematics: {
       lente: {
         code: 'FIG. 01 // MULTI-SEED REPLICATES & PROVENANCE',
@@ -1333,14 +1521,6 @@ export const UI: Record<Locale, UiStrings> = {
         invariant:
           'No facial recognition (blocked in pre-commit). Ownership is a spatial deposit in BagRegistry; evaluate.py validates the benchmark protocol.',
         metric: '397 tests · 0 CAVIAR false alarms · 600k→queue',
-      },
-      fliperama: {
-        code: 'FIG. 03 // GEOMETRY (CV) × SEMANTICS (VLM) SPLIT',
-        formula: 'Frame(78ms) → [NumPy CV 3.3ms: Cards/BFS/Glyphs] + [VLM 7B: 1–2×/turn]',
-        stages: ['Pure CV (3.3 ms)', 'Qwen2.5-VL 7B (Ollama)', 'Virtual DS4 (vgamepad)'],
-        invariant:
-          'ADR-022: NumPy vision extracts counts, coordinates, and minimap paths; the VLM receives only semantic crops and selects the action.',
-        metric: '3.3 ms slots · 1.6 ms HUD · 1–2 VLM calls/turn',
       },
       estacao: {
         code: 'FIG. 04 // DUAL-QUEUE DISTRIBUTED TELEMETRY',

@@ -12,9 +12,6 @@ character: custodia
 year: '2026'
 stack: ['Python 3.12', 'YOLO26', 'OpenCV', 'Homografia', 'Re-ID']
 repo: 'https://github.com/marcus-vreis/custody-watch'
-links:
-  - label: 'Repositório GitHub'
-    href: 'https://github.com/marcus-vreis/custody-watch'
 ---
 
 O [`custody-watch`](https://github.com/marcus-vreis/custody-watch) trata o furto de bagagem em saguões de aeroporto como mudança de custódia de objeto. O sistema verifica se a pessoa que retira uma mala é a mesma que a depositou naquele ponto do piso. Essa modelagem dispensa identificação biométrica. Um hook de pré-commit bloqueia a importação de bibliotecas de reconhecimento facial (`insightface`, `deepface` e `dlib`). Como a taxa base de furto real (~1 a cada 30.000 eventos) inviabiliza alarmes binários, o pipeline filtra cerca de 600.000 eventos diários em uma fila ranqueada de clipes curtos para revisão humana.

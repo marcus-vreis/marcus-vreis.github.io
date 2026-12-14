@@ -1,8 +1,15 @@
 ---
+/**
+ * Ficha técnica de um projeto: cabeçalho, metadados, esquemático, capa, texto
+ * e captura de detalhe. Mostrada no painel do projeto (`ProjectPanel`), que
+ * abre pelo endereço `/projeto/<slug>` e de dentro da cena (`ProjectScene`):
+ * os dois mostram a mesma coisa. A barra do topo vem de quem usa (slot `topbar`).
+ *
+ * O acento do projeto (`--project-accent`) só pinta o marcador e o
+ * esquemático; o resto segue o Corrente (`--accent` do tema).
+ */
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
-import LocaleToggle from './LocaleToggle.astro';
-import Logo from './Logo.astro';
 import Schematic from './Schematic.astro';
 import { snapshot } from '../lib/github/load';
 import { resolveMood } from '../lib/mood';
@@ -14,10 +21,15 @@ import { UI, type CharacterId } from '../lib/ui-strings';
 interface Props {
   entry: CollectionEntry<'projects'>;
   locale: Locale;
-  pathname: string;
+  /** `h1` na página própria; `h2` dentro do detalhe aberto na home. */
+  headingLevel?: 'h1' | 'h2';
+  headingId?: string;
+  /** Navegação para o projeto anterior e o próximo. */
+  nav?: boolean;
 }
 
-const { entry, locale, pathname } = Astro.props;
+const { entry, locale, headingLevel = 'h1', headingId, nav = true } = Astro.props;
+const Heading = headingLevel;
 const { Content } = await render(entry);
 const t = UI[locale];
 const d = entry.data;
@@ -42,128 +54,122 @@ const nextEntry =
 const LINK_CUTS = ['cr-corte-canto', 'cr-corte-topo', 'cr-corte-esq'];
 ---
 
-<header class="sheet-header">
-  <div class="wrap sheet-topbar">
-    <Logo href={homeHref} name={t.brandName} />
-    <div class="sheet-actions">
-      <a class="cr-link back" href={homeHref}>← {t.backLabel}</a>
-      <LocaleToggle current={locale} pathname={pathname} />
+<article
+  class="wrap spec-sheet"
+  style={`--project-accent: light-dark(${d.accentLight}, ${d.accent})`}
+>
+  <header class="sheet-topbar">
+    <slot name="topbar" />
+  </header>
+
+  <div class="sheet-hero">
+    <div class="persona-row">
+      <span class="marker" aria-hidden="true"></span>
+      <p class="t-label persona">{d.persona}</p>
+      {moodInfo && <span class="cr-tag mood-pill">{t.moods[moodInfo.mood]}</span>}
     </div>
+
+    <Heading class="t-display" id={headingId} tabindex={headingId ? -1 : undefined}>{d.title}</Heading>
+    <p class="tagline">{d.tagline}</p>
+
+    {(d.repo || d.links.length > 0) && (
+      <ul class="links">
+        {d.repo && (
+          <li>
+            <a class="cr-btn" href={d.repo}>{t.repoLabel} ↗</a>
+          </li>
+        )}
+        {d.links.map((link, idx) => (
+          <li>
+            <a
+              class:list={['cr-btn', 'cr-btn--ghost', LINK_CUTS[idx % LINK_CUTS.length]]}
+              href={link.href}
+            >
+              {link.label} ↗
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
   </div>
-</header>
 
-<main>
-  <article
-    class="wrap spec-sheet"
-    style={`--project-accent: light-dark(${d.accentLight}, ${d.accent})`}
-  >
-    <div class="sheet-hero">
-      <div class="persona-row">
-        <span class="marker" aria-hidden="true"></span>
-        <p class="t-label persona">{d.persona}</p>
-        {moodInfo && <span class="cr-tag mood-pill">{t.moods[moodInfo.mood]}</span>}
+  <dl class="meta-grid">
+    <div class="meta-cell">
+      <dt class="t-label">{t.yearLabel}</dt>
+      <dd class="tabular">{d.year}</dd>
+    </div>
+
+    {moodInfo && sinceText && repoSnap && (
+      <>
+        <div class="meta-cell">
+          <dt class="t-label">{t.lastCommitLabel}</dt>
+          <dd class="tabular">{sinceText} ({repoSnap.lastCommitAt.slice(0, 10)})</dd>
+        </div>
+        <div class="meta-cell">
+          <dt class="t-label">{t.commits90dLabel}</dt>
+          <dd class="tabular">{repoSnap.commits90d} {t.commits90dSuffix}</dd>
+        </div>
+      </>
+    )}
+
+    {moodInfo?.versionBadge && (
+      <div class="meta-cell">
+        <dt class="t-label">{t.releaseLabel}</dt>
+        <dd><span class="cr-tag cr-corte-topo">{moodInfo.versionBadge}</span></dd>
       </div>
+    )}
 
-      <h1 class="t-display">{d.title}</h1>
-      <p class="tagline">{d.tagline}</p>
-
-      {(d.repo || d.links.length > 0) && (
-        <ul class="links">
-          {d.repo && (
-            <li>
-              <a class="cr-btn" href={d.repo}>{t.repoLabel} ↗</a>
-            </li>
-          )}
-          {d.links.map((link, idx) => (
-            <li>
-              <a
-                class:list={['cr-btn', 'cr-btn--ghost', LINK_CUTS[idx % LINK_CUTS.length]]}
-                href={link.href}
-              >
-                {link.label} ↗
-              </a>
-            </li>
+    <div class="meta-cell meta-stack">
+      <dt class="t-label">{t.stackLabel}</dt>
+      <dd>
+        <ul class="tech-list stack-list" aria-label={t.stackLabel}>
+          {d.stack.map((tech) => (
+            <li>{tech}</li>
           ))}
         </ul>
-      )}
+      </dd>
     </div>
+  </dl>
 
-    <dl class="meta-grid">
-      <div class="meta-cell">
-        <dt class="t-label">{t.yearLabel}</dt>
-        <dd class="tabular">{d.year}</dd>
-      </div>
+  <section class="schematic-section" aria-label={t.schematicLabel}>
+    <Schematic character={character} locale={locale} variant="detail" uid={headingId} />
+  </section>
 
-      {moodInfo && sinceText && repoSnap && (
-        <>
-          <div class="meta-cell">
-            <dt class="t-label">{t.lastCommitLabel}</dt>
-            <dd class="tabular">{sinceText} ({repoSnap.lastCommitAt.slice(0, 10)})</dd>
-          </div>
-          <div class="meta-cell">
-            <dt class="t-label">{t.commits90dLabel}</dt>
-            <dd class="tabular">{repoSnap.commits90d} {t.commits90dSuffix}</dd>
-          </div>
-        </>
-      )}
+  {d.cover && (
+    <figure class="figure">
+      <Image
+        src={d.cover}
+        alt={d.coverAlt ?? ''}
+        width={1200}
+        format="webp"
+        loading="lazy"
+        decoding="async"
+      />
+      {d.coverAlt && <figcaption class="t-small">{d.coverAlt}</figcaption>}
+    </figure>
+  )}
 
-      {moodInfo?.versionBadge && (
-        <div class="meta-cell">
-          <dt class="t-label">{t.releaseLabel}</dt>
-          <dd><span class="cr-tag cr-corte-topo">{moodInfo.versionBadge}</span></dd>
-        </div>
-      )}
+  <span class="cr-flow cr-flow--muted divider" aria-hidden="true"></span>
 
-      <div class="meta-cell meta-stack">
-        <dt class="t-label">{t.stackLabel}</dt>
-        <dd>
-          <ul class="tech-list stack-list" aria-label={t.stackLabel}>
-            {d.stack.map((tech) => (
-              <li>{tech}</li>
-            ))}
-          </ul>
-        </dd>
-      </div>
-    </dl>
+  <div class="prose">
+    <Content />
+  </div>
 
-    <section class="schematic-section" aria-label={t.schematicLabel}>
-      <Schematic character={character} locale={locale} variant="detail" />
-    </section>
+  {d.detailImage && (
+    <figure class="figure">
+      <Image
+        src={d.detailImage}
+        alt={d.detailImageAlt ?? ''}
+        width={1200}
+        format="webp"
+        loading="lazy"
+        decoding="async"
+      />
+      {d.detailImageAlt && <figcaption class="t-small">{d.detailImageAlt}</figcaption>}
+    </figure>
+  )}
 
-    {d.cover && (
-      <figure class="figure">
-        <Image
-          src={d.cover}
-          alt={d.coverAlt ?? ''}
-          width={1200}
-          format="webp"
-          loading="lazy"
-          decoding="async"
-        />
-        {d.coverAlt && <figcaption class="t-small">{d.coverAlt}</figcaption>}
-      </figure>
-    )}
-
-    <span class="cr-flow cr-flow--muted divider" aria-hidden="true"></span>
-
-    <div class="prose">
-      <Content />
-    </div>
-
-    {d.detailImage && (
-      <figure class="figure">
-        <Image
-          src={d.detailImage}
-          alt={d.detailImageAlt ?? ''}
-          width={1200}
-          format="webp"
-          loading="lazy"
-          decoding="async"
-        />
-        {d.detailImageAlt && <figcaption class="t-small">{d.detailImageAlt}</figcaption>}
-      </figure>
-    )}
-
+  {nav && (
     <nav class="sheet-nav" aria-label={t.projectsHeading}>
       {prevEntry ? (
         <a
@@ -190,12 +196,16 @@ const LINK_CUTS = ['cr-corte-canto', 'cr-corte-topo', 'cr-corte-esq'];
         </a>
       )}
     </nav>
-  </article>
-</main>
+  )}
+</article>
 
 <style>
-  .sheet-header {
-    border-bottom: 1px solid var(--line);
+  .spec-sheet {
+    max-width: 60rem;
+    padding-block: 0 var(--space-16);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
   }
 
   .sheet-topbar {
@@ -205,26 +215,7 @@ const LINK_CUTS = ['cr-corte-canto', 'cr-corte-topo', 'cr-corte-esq'];
     align-items: center;
     gap: var(--space-4) var(--space-8);
     padding-block: var(--space-4);
-  }
-
-  .sheet-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4) var(--space-8);
-  }
-
-  .back {
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
-
-  .spec-sheet {
-    max-width: 60rem;
-    padding-block: var(--space-12) var(--space-16);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-12);
+    border-bottom: 1px solid var(--line);
   }
 
   .sheet-hero {
@@ -250,10 +241,6 @@ const LINK_CUTS = ['cr-corte-canto', 'cr-corte-topo', 'cr-corte-esq'];
   .persona {
     color: var(--ink);
     margin-right: var(--space-2);
-  }
-
-  h1 {
-    overflow-wrap: break-word;
   }
 
   .tagline {

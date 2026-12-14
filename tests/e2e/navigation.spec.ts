@@ -1,10 +1,9 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { PALETTE } from '../../src/lib/tokens';
 
 const PROJECTS = [
   'visionforge',
   'custody-watch',
-  'vampireai',
   'airwatch',
   'imagelab',
   'coffeebean',
@@ -19,7 +18,7 @@ function hexToRgb(hex: string): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
-test('o índice lista os nove projetos públicos na ordem do conteúdo', async ({ page }) => {
+test('o índice lista os oito projetos públicos na ordem do conteúdo', async ({ page }) => {
   await page.goto('/');
   const slugs = await page
     .locator('#projetos a[data-slug]')
@@ -50,27 +49,41 @@ test('a pesquisa de mestrado e as publicações ficam no Sobre, com links direto
   await expect(page.locator('.stat-release-project')).toHaveText('VisionForge');
 });
 
+// O endereço do projeto é a home com o painel aberto (spec §7.2).
 test('uma ficha do índice leva à especificação técnica do projeto', async ({ page }) => {
   await page.goto('/');
   await page.locator('#projetos a[data-slug="custody-watch"]').click();
   await expect(page).toHaveURL(/\/projeto\/custody-watch\/?$/);
-  await expect(page.locator('h1')).toHaveText('custody-watch');
-  await expect(page.locator('.schematic svg')).toHaveCount(1);
+  const panel = page.locator('dialog[data-project-panel="custody-watch"]');
+  await expect(panel.getByRole('heading', { level: 2 })).toHaveText('custody-watch');
+  await expect(panel.locator('.schematic svg')).toHaveCount(1);
 });
 
 test('o seletor de idioma preserva o projeto aberto', async ({ page }) => {
   await page.goto('/projeto/uda-ovd');
-  await page.getByRole('link', { name: 'English' }).click();
+  await page.locator('dialog[open]').getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/project\/uda-ovd\/?$/);
-  await page.getByRole('link', { name: 'Português' }).click();
+  await page.locator('dialog[open]').getByRole('link', { name: 'Português' }).click();
   await expect(page).toHaveURL(/\/projeto\/uda-ovd\/?$/);
 });
 
-test('o índice é percorrível por teclado', async ({ page }) => {
+// No Safari/WebKit o Tab só pára em controles de formulário e botões; links entram
+// com Option+Tab (ou ajuste do sistema). O teste vale para Chromium e Firefox.
+test('o índice é percorrível por teclado', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Tab não foca links no WebKit por padrão');
   await page.goto('/');
   const rows = page.locator('#projetos a[data-slug]');
   await rows.first().focus();
   await expect(rows.first()).toBeFocused();
+  // A segunda ficha tem uma cena antes dela, no mesmo item: o Tab passa pelos
+  // links e pelo "Saber mais" da cena, na ordem, e chega à ficha.
+  const sceneControls = page.locator('#projetos [data-scene="custody-watch"] a');
+  const count = await sceneControls.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i++) {
+    await page.keyboard.press('Tab');
+    await expect(sceneControls.nth(i)).toBeFocused();
+  }
   await page.keyboard.press('Tab');
   await expect(rows.nth(1)).toBeFocused();
 });
@@ -82,6 +95,29 @@ test('a home em inglês aponta para as rotas em inglês', async ({ page }) => {
     'href',
     '/en/project/visionforge',
   );
+});
+
+/** Ids que aparecem mais de uma vez no documento. */
+const repeatedIds = (page: Page) =>
+  page.evaluate(() => {
+    const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
+    return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+  });
+
+// HTML válido: cada id aparece uma vez. O endereço do VisionForge tem a ficha
+// duas vezes (o painel aberto e o detalhe da cena), cada uma com seu esquemático.
+for (const path of ['/', '/projeto/visionforge', '/en/project/visionforge']) {
+  test(`nenhum id se repete em ${path}`, async ({ page }) => {
+    await page.goto(path);
+    expect(await repeatedIds(page)).toEqual([]);
+  });
+}
+
+test('abrir o painel do VisionForge pela linha não repete id com o detalhe da cena', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#projetos a[data-slug="visionforge"]').click();
+  await expect(page.locator('dialog[data-project-panel="visionforge"]')).toBeVisible();
+  expect(await repeatedIds(page)).toEqual([]);
 });
 
 // O Corrente não mistura temas na mesma tela: o hero segue o tema da página,

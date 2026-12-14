@@ -1,0 +1,24 @@
+---
+/**
+ * Cena de um projeto na seção de projetos (spec §7.4), pelo slug. Cada cena
+ * desenha o próprio gráfico sobre a casca comum (`scene/SceneShell.astro`).
+ */
+import CustodyWatchScene from './scene/CustodyWatchScene.astro';
+import VisionForgeScene from './scene/VisionForgeScene.astro';
+import type { Locale } from '../lib/i18n';
+import type { SceneSlug } from '../lib/ui-strings';
+
+interface Props {
+  slug: SceneSlug;
+  locale: Locale;
+}
+
+const { slug, locale } = Astro.props;
+const scenes = { visionforge: VisionForgeScene, 'custody-watch': CustodyWatchScene } satisfies Record<
+  SceneSlug,
+  unknown
+>;
+const Scene = scenes[slug];
+---
+
+<Scene locale={locale} />

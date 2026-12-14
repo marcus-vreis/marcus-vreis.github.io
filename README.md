@@ -26,8 +26,7 @@ documented like an **instrument specification sheet**:
    project renders a custom SVG blueprint of its actual internal pipeline —
    VisionForge's multi-seed bootstrap confidence intervals and `run.json`
    contract, `custody-watch`'s strict pixel-to-metre homography seam,
-   VampireAI's ADR-022 split between 3.3 ms NumPy geometry and local 7B VLM
-   semantics, AirWatch's dual RabbitMQ queues, ImageLab's spatial/FFT signal
+   AirWatch's dual RabbitMQ queues, ImageLab's spatial/FFT signal
    chain, CoffeeBean's CLAHE + Wavelet CNN ensemble, KNN's MPEG7 descriptor
    boundary, Sorting-Hub's empirical $N = 10 \dots 10^6$ pivot curves, and the
    UFSCar Master's research on filtering ceilings vs. open-vocabulary
