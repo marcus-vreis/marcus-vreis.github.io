@@ -24,17 +24,20 @@ documented like an **instrument specification sheet**:
 
 1. **Vector Architectural Schematics (`src/components/Schematic.astro`)**: Every
    project renders a custom SVG blueprint of its actual internal pipeline —
-   VisionForge's multi-seed bootstrap confidence intervals and `run.json`
-   contract, `custody-watch`'s strict pixel-to-metre homography seam,
+   VisionForge's multi-seed Student-t confidence intervals (with a percentile
+   bootstrap alongside) and `run.json` contract, `custody-watch`'s strict
+   pixel-to-metre homography seam,
    AirWatch's dual RabbitMQ queues, ImageLab's spatial/FFT signal
    chain, CoffeeBean's CLAHE + Wavelet CNN ensemble, KNN's MPEG7 descriptor
-   boundary, Sorting-Hub's empirical $N = 10 \dots 10^6$ pivot curves, and the
+   boundary, Sorting-Hub's empirical $N = 10 \dots 10^6$ pivot curves, ritmo's
+   GPU watch that flags when a training run ends, and the
    UFSCar Master's research on filtering ceilings vs. open-vocabulary
    pseudo-label completion.
 2. **Hero Calibration & Telemetry Console (`src/components/Hero.astro`)**:
    Displays live repository telemetry aggregated from the committed GitHub
-   snapshot alongside an interactive switcher for the three core engineering
-   seams (*Geometry vs. Semantics*, *Provenance & Refusal*, *Domain Shift*).
+   snapshot alongside an interactive switcher for the three *Architectural
+   Notes* (*Geometry × Semantics*, *Reproducibility & Evaluation*, *Domain
+   Shift*).
 3. **Computed Operational Mood (`src/lib/mood.ts`)**: A daily job reads the
    latest commit across all branches, 90-day commit activity, release tags and
    stars, and crosses that with each project's status:
@@ -46,7 +49,7 @@ documented like an **instrument specification sheet**:
 | active | active, fewer commits |
 | yawning / napping / asleep | paused, for under 90 / 90–180 / over 180 days |
 
-![The instrument dossiers with schematics and live GitHub telemetry](docs/images/index.png)
+![The project index: state filters and the full-screen VisionForge scene that opens it](docs/images/index.png)
 
 ## Architectural invariants
 
@@ -55,16 +58,17 @@ documented like an **instrument specification sheet**:
 it daily. The mood's "today" is the snapshot's date, never the system clock, so
 every build is reproducible.
 
-**Parity and contrast are enforced by tests.** Missing translations or
-frontmatter drift between PT and EN fail the build (`src/lib/parity.ts`,
-`tests/unit/project-accents.test.ts`), and every project's dark/light accent
-pair is verified against WCAG AA (4.5:1) directly from the real MDX files.
+**Parity and contrast are enforced by tests.** Missing translations fail the
+build (`src/lib/parity.ts`), frontmatter drift between PT and EN fails the
+tests (`tests/unit/project-accents.test.ts`), and every project's dark/light
+accent pair is verified against WCAG AA (4.5:1) directly from the real MDX files.
 
 **No display text or hex colour lives in a component.** All copy, schematic
 labels, publications, awards and trajectory entries live in
 `src/lib/ui-strings.ts` or MDX frontmatter; all colours flow from
 `src/lib/tokens.ts` (the Corrente tokens, for both themes) or per-project MDX
-accents, which are confined to each project's schematic and its small marker.
+accents, which are confined to each project's schematic, its small marker and
+the figure of its scene.
 
 | Light mode | English |
 |---|---|
