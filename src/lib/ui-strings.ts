@@ -296,6 +296,8 @@ export interface UiStrings {
   filterActive: string;
   filterGraduated: string;
   commits90dSuffix: string;
+  /** O mesmo rótulo quando há um só commit na janela. */
+  commits90dSuffixOne: string;
   starsSuffix: string;
   inspectLabel: string;
   schematicLabel: string;
@@ -344,7 +346,7 @@ export const UI: Record<Locale, UiStrings> = {
     lattesSummaryQuote:
       'Engenheiro de Machine Learning e pesquisador em Visão Computacional, com experiência em pesquisa aplicada de IA e desenvolvimento de modelos de Deep Learning. Atua com CNNs, detecção de objetos e processamento de imagens, com histórico em treinamento e deploy de modelos dentro de pipelines de MLOps e sistemas escaláveis.',
     aboutBody: [
-      'Ingressei na Pix Force em janeiro de 2025 como estagiário de visão computacional e passo a atuar como engenheiro celetista em tempo integral em janeiro de 2026, trabalhando com preparação de dados, treinamento, avaliação e implantação de detectores de objetos em vídeo. Paralelamente, curso o mestrado em Ciência da Computação na [UFSCar](https://www.ppgcc.dc.ufscar.br/) (RA 847647) sob orientação do [Prof. Dr. Jurandy Gomes de Almeida Junior](https://scholar.google.com/citations?user=a4L1sbcAAAAJ).',
+      'Ingressei na Pix Force em janeiro de 2025 como estagiário de visão computacional e passei a atuar como engenheiro celetista em tempo integral em janeiro de 2026, trabalhando com preparação de dados, treinamento, avaliação e implantação de detectores de objetos em vídeo. Paralelamente, curso o mestrado em Ciência da Computação na [UFSCar](https://www.ppgcc.dc.ufscar.br/) (RA 847647) sob orientação do [Prof. Dr. Jurandy Gomes de Almeida Junior](https://scholar.google.com/citations?user=a4L1sbcAAAAJ).',
       'Durante o bacharelado em Sistemas de Informação na [UFV](https://www.crp.ufv.br/) (2022–2026), fui bolsista de Iniciação Científica da [FAPESP](https://bv.fapesp.br/) (processo 2024/08973-2) no projeto SFI2, com experimentos executados no testbed nacional FIBRE-NG da RNP sob coordenação do Prof. Dr. Flávio de Oliveira Silva. Na mesma instituição, desenvolvi pesquisa de iniciação científica e TCC sobre inspeção de grãos de café com redes convolucionais, Transformada Wavelet e CLAHE ([ComputerVision-CoffeeBean](/projeto/coffeebean)), além de atuar como monitor remunerado de Matemática Discreta sob orientação do Prof. Dr. Pedro Moises de Sousa.',
     ],
     profileCardHeading: 'Identificação & Registros',
@@ -388,7 +390,7 @@ export const UI: Record<Locale, UiStrings> = {
       {
         value: '3',
         label: 'Artigos em Anais',
-        detail: 'Artigos completos publicados no WSIS 2024 e no XV WSIS 2025 (SBC).',
+        detail: 'Artigos completos publicados no WSIS 2024 e no XVI WSIS 2025 (SBC).',
       },
       {
         value: '7',
@@ -403,7 +405,7 @@ export const UI: Record<Locale, UiStrings> = {
       {
         value: 'h = 1',
         label: 'Google Scholar',
-        detail: 'Citações indexadas no perfil acadêmico (ID 5jCt_wYAAAAJ).',
+        detail: 'Índice h no Google Scholar (ID 5jCt_wYAAAAJ).',
       },
     ],
     experienceHeading: 'Experiência Profissional',
@@ -494,7 +496,7 @@ export const UI: Record<Locale, UiStrings> = {
       {
         year: '2025',
         title: 'Prêmio de Melhor Artigo',
-        venue: 'XV Workshop de Sistemas de Informação (WSIS), UFV / SBC',
+        venue: 'XVI Workshop de Sistemas de Informação (WSIS), UFV / SBC',
         href: 'https://doi.org/10.5753/wsis.2025.15733',
       },
       {
@@ -523,14 +525,14 @@ export const UI: Record<Locale, UiStrings> = {
       {
         year: '2025',
         kind: 'Oficina · Artigo Premiado',
-        event: 'XV Workshop de Sistemas de Informação (WSIS 2025)',
+        event: 'XVI Workshop de Sistemas de Informação (WSIS 2025)',
         work: 'Unsupervised Specialization of Visual Subclasses Using K-Means in YOLO-Based Detection Pipelines',
         href: 'https://doi.org/10.5753/wsis.2025.15733',
       },
       {
         year: '2025',
         kind: 'Oficina · Artigo Completo',
-        event: 'XV Workshop de Sistemas de Informação (WSIS 2025)',
+        event: 'XVI Workshop de Sistemas de Informação (WSIS 2025)',
         work: 'Automated Correction of Multiple Choice Tests Using Computer Vision',
         href: 'https://doi.org/10.5753/wsis.2025.15732',
       },
@@ -721,7 +723,7 @@ export const UI: Record<Locale, UiStrings> = {
         title: 'Réplicas multi-seed e validação de protocolo',
         formula: 'μ ± CI₉₅(t, K=5 seeds) + bootstrap · run.json',
         summary:
-          'No [VisionForge](/projeto/visionforge), cada treino registra ambiente e hiperparâmetros em `run.json` e compara modelos com intervalos de confiança multi-seed. No [custody-watch](/projeto/custody-watch), o script `evaluate.py` interrompe o cálculo de `P_miss` a 25 s no CAVIAR porque o maior abandono anotado dura 13,3 s.',
+          'No [VisionForge](/projeto/visionforge), cada treino registra ambiente e hiperparâmetros em run.json e compara modelos com intervalos de confiança multi-seed. No [custody-watch](/projeto/custody-watch), o script evaluate.py interrompe o cálculo de P_miss a 25 s no CAVIAR porque o maior abandono anotado dura 13,3 s.',
         projectLinks: [
           { label: 'VisionForge', href: '/projeto/visionforge' },
           { label: 'custody-watch', href: '/projeto/custody-watch' },
@@ -744,6 +746,7 @@ export const UI: Record<Locale, UiStrings> = {
     filterActive: 'Em operação',
     filterGraduated: 'Formados',
     commits90dSuffix: 'commits / 90d',
+    commits90dSuffixOne: 'commit / 90d',
     starsSuffix: 'estrelas',
     inspectLabel: 'Ficha técnica',
     schematicLabel: 'Esquemático arquitetural',
@@ -867,7 +870,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       plotter: {
         code: 'FIG. 07 // ESPAÇO DE DESCRITORES DE FORMA MPEG7',
-        formula: 'Silhueta → Descritores(scikit-image) → Projeção → k-NN (k=3) vs. SVM',
+        formula: 'Silhueta → Descritores(scikit-image) → Normalização → k-NN (k=3) vs. SVM',
         stages: ['Silhueta MPEG7', 'Descritores Geométricos', 'Fronteira k-NN / SVM'],
         invariant:
           'Extração de descritores morfológicos de contorno e região para comparar fronteiras por vizinhança (k-NN) e margem máxima (SVM).',
@@ -912,7 +915,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       {
         year: '2025',
-        venue: 'Anais do XV Workshop de Sistemas de Informação (WSIS 2025, SBC, pp. 11–19)',
+        venue: 'Anais do XVI Workshop de Sistemas de Informação (WSIS 2025, SBC, pp. 11–19)',
         badge: 'Prêmio de Melhor Artigo',
         title:
           'Unsupervised Specialization of Visual Subclasses Using K-Means in YOLO-Based Detection Pipelines',
@@ -923,7 +926,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       {
         year: '2025',
-        venue: 'Anais do XV Workshop de Sistemas de Informação (WSIS 2025, SBC, pp. 1–10)',
+        venue: 'Anais do XVI Workshop de Sistemas de Informação (WSIS 2025, SBC, pp. 1–10)',
         badge: 'Artigo Completo',
         title: 'Automated Correction of Multiple Choice Tests Using Computer Vision',
         authors: 'MOREIRA, Pedro Henrique Campos; FERREIRA, Bianca Panacho; REIS, Marcus Vinicius Diniz dos',
@@ -933,7 +936,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       {
         year: '2024',
-        venue: 'Anais do XIV Workshop de Sistemas de Informação (WSIS 2024, SBC, pp. 33–38)',
+        venue: 'Anais do XV Workshop de Sistemas de Informação (WSIS 2024, SBC, pp. 33–38)',
         badge: 'Artigo Completo · 1º Autor',
         title:
           'Quality Assessment of Coffee Beans Using Convolutional Neural Networks with Wavelet and CLAHE Techniques',
@@ -1010,11 +1013,11 @@ export const UI: Record<Locale, UiStrings> = {
     repoLabel: 'GitHub Repository',
     backLabel: 'Back to home',
     lastCommitLabel: 'last commit',
-    aboutHeading: 'Academic & Professional Curriculum',
-    aboutHeadingHighlight: 'Curriculum',
+    aboutHeading: 'Academic & Professional CV',
+    aboutHeadingHighlight: 'CV',
     aboutSubtitle:
-      'Compiled from the [CNPq Lattes CV (ID 8185221944541336)](http://lattes.cnpq.br/8185221944541336), the FAPESP Curricular Summary, and academic records at [UFSCar](https://www.ppgcc.dc.ufscar.br/) and [UFV](https://www.crp.ufv.br/).',
-    lattesSummaryHeading: 'Curricular Summary (Lattes CV)',
+      'Compiled from the [CNPq Lattes CV (ID 8185221944541336)](http://lattes.cnpq.br/8185221944541336), the FAPESP CV summary, and academic records at [UFSCar](https://www.ppgcc.dc.ufscar.br/) and [UFV](https://www.crp.ufv.br/).',
+    lattesSummaryHeading: 'CV Summary (Lattes)',
     lattesSummaryQuote:
       'Machine Learning Engineer and Computer Vision researcher with experience in applied AI research and Deep Learning model development. Works with CNNs, object detection and image processing, with a track record of training and deploying models within MLOps pipelines and scalable systems.',
     aboutBody: [
@@ -1028,7 +1031,7 @@ export const UI: Record<Locale, UiStrings> = {
         label: 'Bibliographic citation names',
         value: 'REIS, M. V. D.; REIS, MARCUS VINICIUS DINIZ DOS; dos Reis, Marcus V. Diniz; REIS, Marcus Vinicius Diniz dos',
       },
-      { label: 'Birth date & Nationality', value: '08/03/2004 · Brazilian' },
+      { label: 'Birth date & Nationality', value: '8 Mar 2004 · Brazilian' },
       { label: 'Location', value: 'São Carlos, SP · Rio Paranaíba / Viçosa, MG — Brazil' },
       { label: 'Industry role', value: 'Pix Force Tecnologia Ltda. · Computer Vision Engineer (Full-time, 40h/wk)' },
       {
@@ -1047,7 +1050,7 @@ export const UI: Record<Locale, UiStrings> = {
         href: 'https://orcid.org/0009-0002-1464-431X',
       },
     ],
-    indicatorsHeading: 'Production Indicators',
+    indicatorsHeading: 'Research Output',
     indicators: [
       {
         value: '3+ yrs',
@@ -1062,7 +1065,7 @@ export const UI: Record<Locale, UiStrings> = {
       {
         value: '3',
         label: 'Conference Papers',
-        detail: 'Full papers published in WSIS 2024 and XV WSIS 2025 (SBC).',
+        detail: 'Full papers published in WSIS 2024 and XVI WSIS 2025 (SBC).',
       },
       {
         value: '7',
@@ -1072,12 +1075,12 @@ export const UI: Record<Locale, UiStrings> = {
       {
         value: '5',
         label: 'Awards & Fellowships',
-        detail: 'Best Paper WSIS, 1st Place WVC Hackathon, FAPESP Fellowship, Best Poster, and Marathon.',
+        detail: 'Best Paper WSIS, 1st Place WVC Hackathon, FAPESP Fellowship, Best Poster, and Programming Contest.',
       },
       {
         value: 'h = 1',
         label: 'Google Scholar',
-        detail: 'Indexed citations on Google Scholar (ID 5jCt_wYAAAAJ).',
+        detail: 'h-index on Google Scholar (ID 5jCt_wYAAAAJ).',
       },
     ],
     experienceHeading: 'Professional Experience',
@@ -1168,7 +1171,7 @@ export const UI: Record<Locale, UiStrings> = {
       {
         year: '2025',
         title: 'Best Paper Award',
-        venue: 'XV Information Systems Workshop (WSIS), UFV / SBC',
+        venue: 'XVI Information Systems Workshop (WSIS), UFV / SBC',
         href: 'https://doi.org/10.5753/wsis.2025.15733',
       },
       {
@@ -1188,7 +1191,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       {
         year: '2023',
-        title: '2nd Place — Programming Marathon',
+        title: '2nd Place — Programming Contest',
         venue: 'Federal University of Viçosa (UFV)',
       },
     ],
@@ -1197,14 +1200,14 @@ export const UI: Record<Locale, UiStrings> = {
       {
         year: '2025',
         kind: 'Workshop · Award-Winning Paper',
-        event: 'XV Information Systems Workshop (WSIS 2025)',
+        event: 'XVI Information Systems Workshop (WSIS 2025)',
         work: 'Unsupervised Specialization of Visual Subclasses Using K-Means in YOLO-Based Detection Pipelines',
         href: 'https://doi.org/10.5753/wsis.2025.15733',
       },
       {
         year: '2025',
         kind: 'Workshop · Full Paper Presentation',
-        event: 'XV Information Systems Workshop (WSIS 2025)',
+        event: 'XVI Information Systems Workshop (WSIS 2025)',
         work: 'Automated Correction of Multiple Choice Tests Using Computer Vision',
         href: 'https://doi.org/10.5753/wsis.2025.15732',
       },
@@ -1298,12 +1301,12 @@ export const UI: Record<Locale, UiStrings> = {
       {
         language: 'Portuguese',
         level: 'Native',
-        detail: 'Listens well · Speaks well · Reads well · Writes well',
+        detail: 'Understands well · Speaks well · Reads well · Writes well',
       },
       {
         language: 'English',
         level: 'Scientific Reading & Writing',
-        detail: 'Listens well · Reads well · Writes well · Intermediate spoken',
+        detail: 'Understands well · Reads well · Writes well · Intermediate spoken',
       },
     ],
     contactHeading: 'Academic Profiles & Contact',
@@ -1347,7 +1350,7 @@ export const UI: Record<Locale, UiStrings> = {
     heroRolePrimary: 'Computer Vision Engineer · Pix Force',
     heroRoleSecondary: 'M.Sc. Student in Computer Science · UFSCar',
     heroDegreeLine: 'B.Sc. in Information Systems · UFV',
-    birthAndNationality: '08/03/2004 · Brazil',
+    birthAndNationality: '8 Mar 2004 · Brazil',
     locationLabel: 'São Carlos, SP · MG, Brazil',
     portraitAlt: 'Repository telemetry and architectural notes panel',
     authorPhotoAlt: 'Portrait of Marcus Vinicius Diniz dos Reis',
@@ -1395,7 +1398,7 @@ export const UI: Record<Locale, UiStrings> = {
         title: 'Multi-seed replicates and protocol verification',
         formula: 'μ ± CI₉₅(t, K=5 seeds) + bootstrap · run.json',
         summary:
-          'In [VisionForge](/en/project/visionforge), each training run writes environment versions and hyperparameters to `run.json` and compares models across multi-seed replicates. In [custody-watch](/en/project/custody-watch), `evaluate.py` aborts `P_miss` at 25 s on CAVIAR because the longest annotated abandonment lasts 13.3 s.',
+          'In [VisionForge](/en/project/visionforge), each training run writes environment versions and hyperparameters to run.json and compares models across multi-seed replicates. In [custody-watch](/en/project/custody-watch), evaluate.py refuses to compute P_miss for the 25 s threshold on CAVIAR because the longest annotated abandonment lasts 13.3 s.',
         projectLinks: [
           { label: 'VisionForge', href: '/en/project/visionforge' },
           { label: 'custody-watch', href: '/en/project/custody-watch' },
@@ -1418,6 +1421,7 @@ export const UI: Record<Locale, UiStrings> = {
     filterActive: 'Active',
     filterGraduated: 'Graduated',
     commits90dSuffix: 'commits / 90d',
+    commits90dSuffixOne: 'commit / 90d',
     starsSuffix: 'stars',
     inspectLabel: 'Spec sheet',
     schematicLabel: 'Architectural schematic',
@@ -1471,10 +1475,10 @@ export const UI: Record<Locale, UiStrings> = {
       'custody-watch': {
         body: [
           'custody-watch follows luggage custody in video, without facial recognition. The ablation switches off one principle at a time, only inside the benchmark.',
-          'Without noise, switching off any of the three changes the verdict of at least one scenario. Under forte noise, sem_p1 scores like the full system: there the data neither support nor refute P1.',
+          'Without noise, switching off any of the three changes the verdict of at least one scenario. Under heavy noise, sem_p1 scores like the full system: there the data neither support nor refute P1.',
         ],
         caption:
-          'Hit rate of the full system and of the variant with one principle switched off, on that principle\'s scenarios ({p1}, {p2} and {p3} scenarios), at {fps} fps, without noise and with leve, moderado and forte noise. The drop is the system rate minus the variant rate: with noise, mean over {seeds} paired seeds with a 95% CI (Student t); without noise, a single run with no interval. Synthetic positions, no detector.',
+          'Hit rate of the full system and of the variant with one principle switched off, on that principle\'s scenarios ({p1}, {p2} and {p3} scenarios), at {fps} fps, without noise and with light, moderate and heavy noise. The drop is the system rate minus the variant rate: with noise, mean over {seeds} paired seeds with a 95% CI (Student t); without noise, a single run with no interval. Synthetic positions, no detector.',
         code: 'FIG. 02-A // HIT RATE WITH EACH PRINCIPLE SWITCHED OFF, {fps} FPS',
         setup: 'synthetic mode · {scenarios} scenarios, {bucketed} of them in P1–P3 · {seeds} seeds',
         principles: {
@@ -1486,7 +1490,7 @@ export const UI: Record<Locale, UiStrings> = {
         bucketLabel: '{n} scenarios',
         xLabel: "hit rate on the principle's scenarios",
         noiseLabel: 'noise',
-        noise: { sem_ruido: 'none', leve: 'leve', moderado: 'moderado', forte: 'forte' },
+        noise: { sem_ruido: 'none', leve: 'light', moderado: 'moderate', forte: 'heavy' },
         dropLabel: 'drop · 95% CI',
         noCi: 'no CI (1 run)',
         legendVariant: 'principle off',
@@ -1544,7 +1548,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       plotter: {
         code: 'FIG. 07 // MPEG7 SHAPE DESCRIPTOR SPACE',
-        formula: 'Silhouette → Descriptors(scikit-image) → Projection → k-NN (k=3) vs. SVM',
+        formula: 'Silhouette → Descriptors(scikit-image) → Normalization → k-NN (k=3) vs. SVM',
         stages: ['MPEG7 Silhouette', 'Geometric Descriptors', 'k-NN / SVM Boundary'],
         invariant:
           'Extracts morphological contour and region descriptors to compare neighbourhood boundaries (k-NN) against maximum-margin (SVM).',
@@ -1589,7 +1593,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       {
         year: '2025',
-        venue: 'Proceedings of the XV Information Systems Workshop (WSIS 2025, SBC, pp. 11–19)',
+        venue: 'Proceedings of the XVI Information Systems Workshop (WSIS 2025, SBC, pp. 11–19)',
         badge: 'Best Paper Award',
         title:
           'Unsupervised Specialization of Visual Subclasses Using K-Means in YOLO-Based Detection Pipelines',
@@ -1600,7 +1604,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       {
         year: '2025',
-        venue: 'Proceedings of the XV Information Systems Workshop (WSIS 2025, SBC, pp. 1–10)',
+        venue: 'Proceedings of the XVI Information Systems Workshop (WSIS 2025, SBC, pp. 1–10)',
         badge: 'Full Paper',
         title: 'Automated Correction of Multiple Choice Tests Using Computer Vision',
         authors: 'MOREIRA, Pedro Henrique Campos; FERREIRA, Bianca Panacho; REIS, Marcus Vinicius Diniz dos',
@@ -1610,7 +1614,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       {
         year: '2024',
-        venue: 'Proceedings of the XIV Information Systems Workshop (WSIS 2024, SBC, pp. 33–38)',
+        venue: 'Proceedings of the XV Information Systems Workshop (WSIS 2024, SBC, pp. 33–38)',
         badge: 'Full Paper · 1st Author',
         title:
           'Quality Assessment of Coffee Beans Using Convolutional Neural Networks with Wavelet and CLAHE Techniques',

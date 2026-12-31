@@ -167,10 +167,10 @@ test('display uma vez por página: com JavaScript, também com o painel aberto',
   expect(displays, displays.join(' | ')).toHaveLength(1);
 });
 
-test('caixa alta só em rótulo: período e regime da trajetória ficam em caixa normal', async ({ page }) => {
+test('caixa alta só em rótulo: período, regime, métrica e localização ficam em caixa normal', async ({ page }) => {
   await page.goto('/');
   const transforms = await page
-    .locator('.timeline-period, .timeline-regime, .language-level, .proj-code')
+    .locator('.timeline-period, .timeline-regime, .language-level, .proj-code, .schematic-metric, .location-line')
     .evaluateAll((els) => [...new Set(els.map((el) => getComputedStyle(el).textTransform))]);
   expect(transforms).toEqual(['none']);
 });

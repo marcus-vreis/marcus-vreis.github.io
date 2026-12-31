@@ -1,5 +1,5 @@
 import { buildPath, type Locale } from './i18n';
-import { resolveMood, type Mood, type Status } from './mood';
+import { calendarDaysBetween, resolveMood, type Mood, type Status } from './mood';
 import { entriesFor, slugOf, type Kind } from './projects';
 import { formatSince } from './relative-time';
 import type { Snapshot } from './github/snapshot';
@@ -42,6 +42,7 @@ export interface IndexRow {
   group: IndexGroup;
   commits90d: number;
   latestTag: string | null;
+  latestTagAt?: string | null;
   stars: number;
   /** "último commit há 24 dias · v0.10.0" */
   detail: string;
@@ -79,6 +80,25 @@ function normalizeCharacter(value?: string): CharacterId {
 }
 
 /**
+ * A linha com a release mais recente, pela data da tag. Sem data (instantâneo
+ * de antes do campo), a tag vale como a mais antiga; empate fica com a primeira.
+ */
+export function latestRelease<T extends { latestTag: string | null; latestTagAt?: string | null }>(
+  rows: readonly T[],
+): T | undefined {
+  const at = (row: T) => (row.latestTagAt ? Date.parse(row.latestTagAt) : -Infinity);
+  return rows
+    .filter((row) => row.latestTag)
+    .reduce<T | undefined>((best, row) => (best && at(best) >= at(row) ? best : row), undefined);
+}
+
+/** "340 commits / 90d", ou "1 commit / 90d". */
+export function commits90dText(count: number, locale: Locale): string {
+  const t = UI[locale];
+  return `${count} ${count === 1 ? t.commits90dSuffixOne : t.commits90dSuffix}`;
+}
+
+/**
  * As linhas do índice: só `kind: projeto`, na ordem do conteúdo, com o humor
  * calculado contra o dia do instantâneo — nunca contra o relógio, para o
  * build ser reproduzível.
@@ -108,7 +128,7 @@ export function buildIndexRows(
 
       const result = resolveMood(status, repo, snapshot.generatedAt);
       if (result.warning) warnings.push(result.warning);
-      const since = formatSince(result.daysSinceCommit, locale);
+      const since = formatSince(calendarDaysBetween(repo.lastCommitAt, snapshot.generatedAt), locale);
 
       return {
         slug,
@@ -127,6 +147,7 @@ export function buildIndexRows(
         group: GROUP_BY_STATUS[result.effectiveStatus],
         commits90d: repo.commits90d,
         latestTag: result.versionBadge,
+        latestTagAt: repo.latestTagAt,
         stars: repo.stars,
         detail: result.versionBadge
           ? `${t.lastCommitLabel} ${since} · ${result.versionBadge}`

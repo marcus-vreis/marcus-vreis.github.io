@@ -33,6 +33,15 @@ export function daysBetween(fromIso: string, toIso: string): number {
   return Math.max(0, Math.floor((Date.parse(toIso) - Date.parse(fromIso)) / DAY_MS));
 }
 
+/**
+ * Dias de calendário (UTC) entre duas datas ISO, para o texto que aparece ao
+ * lado da data do commit: um commit de ontem à 01h é "ontem", ainda que faltem
+ * horas para completar um dia inteiro. O humor segue com `daysBetween`.
+ */
+export function calendarDaysBetween(fromIso: string, toIso: string): number {
+  return daysBetween(fromIso.slice(0, 10), toIso.slice(0, 10));
+}
+
 export interface MoodResult {
   mood: Mood;
   /** O status depois da correção pelo dado. */

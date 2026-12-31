@@ -4,7 +4,7 @@ import InlineText from './InlineText.astro';
 import ProjectScene from './ProjectScene.astro';
 import Schematic from './Schematic.astro';
 import type { Locale } from '../lib/i18n';
-import type { IndexRow } from '../lib/index-rows';
+import { commits90dText, type IndexRow } from '../lib/index-rows';
 import { UI, type SceneSlug } from '../lib/ui-strings';
 
 interface Props {
@@ -84,7 +84,7 @@ const hasScene = (slug: string): slug is SceneSlug => slug in t.scenes;
               <p class="dossier-telemetry tabular">
                 {row.commits90d > 0 && (
                   <span class="commits-pill">
-                    +{row.commits90d} {t.commits90dSuffix}
+                    +{commits90dText(row.commits90d, locale)}
                   </span>
                 )}
                 <span class="sep">{', '}</span>

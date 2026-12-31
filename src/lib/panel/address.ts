@@ -42,6 +42,15 @@ export function leaveBy(state: unknown): 'back' | 'push' {
 }
 
 /**
+ * Estado a gravar quando a página já chega com o painel de `slug` aberto. Ao
+ * recarregar um painel aberto por clique, `state` ainda traz a marca `pushed`:
+ * a home continua sendo a entrada anterior.
+ */
+export function arrivedState(state: unknown, slug: string): PanelState {
+  return panelState(slug, isPanelState(state, slug) && leaveBy(state) === 'back');
+}
+
+/**
  * Seletores, em ordem de preferência, do link da home para onde o foco volta
  * quando o painel fecha: a linha do índice; sem ela (pesquisa), o primeiro
  * link da página principal que leva ao projeto.

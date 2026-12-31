@@ -79,6 +79,26 @@ describe('UI strings & schematics parity', () => {
     }
   });
 
+  it('nenhum texto traz marcação que o site mostraria crua', () => {
+    // InlineText só converte links: crase apareceria literal na página.
+    const strings = (value: unknown): string[] =>
+      typeof value === 'string'
+        ? [value]
+        : value && typeof value === 'object'
+          ? Object.values(value).flatMap(strings)
+          : [];
+    expect(strings(UI).filter((s) => s.includes('`'))).toEqual([]);
+
+    // O build não tem plugin de matemática: LaTeX nos MDX sairia com os cifrões.
+    for (const locale of ['pt', 'en'] as const) {
+      const dir = join(process.cwd(), 'src/content/projects', locale);
+      for (const file of readdirSync(dir)) {
+        const mdx = readFileSync(join(dir, file), 'utf-8');
+        expect(mdx.match(/\$[^$\n]+\$/g) ?? [], `${locale}/${file}`).toEqual([]);
+      }
+    }
+  });
+
   it('parseInlineLinks extrai links internos e externos preservando o texto ao redor', () => {
     const parsed = parseInlineLinks(
       'Estudo na [UFSCar](https://www.ppgcc.dc.ufscar.br/) sobre o [VisionForge](/projeto/visionforge).',

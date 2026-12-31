@@ -6,7 +6,7 @@ import About, { type ResearchItem } from './About.astro';
 import LocaleToggle from './LocaleToggle.astro';
 import ProjectPanel from './ProjectPanel.astro';
 import { snapshot } from '../lib/github/load';
-import { buildIndexRows } from '../lib/index-rows';
+import { buildIndexRows, latestRelease as latestReleaseOf } from '../lib/index-rows';
 import { assertParity } from '../lib/parity';
 import { entriesFor, slugOf } from '../lib/projects';
 import { buildPath, type Locale } from '../lib/i18n';
@@ -45,7 +45,7 @@ if (locale === 'pt') {
 const snapshotDate = snapshot.generatedAt.slice(0, 10);
 const totalCommits90d = rows.reduce((sum, r) => sum + r.commits90d, 0);
 const activeCount = rows.filter((r) => r.group === 'active').length;
-const latestReleaseRow = rows.find((r) => r.latestTag);
+const latestReleaseRow = latestReleaseOf(rows);
 const latestRelease = latestReleaseRow?.latestTag ?? '—';
 const latestReleaseProject = latestReleaseRow?.title ?? '';
 const latestReleaseHref = latestReleaseRow?.href ?? '#projetos';

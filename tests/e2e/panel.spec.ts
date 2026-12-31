@@ -190,3 +190,64 @@ test('em inglês a linha abre o painel em /en/project/<slug>, com o seletor de i
   // O detalhe da cena é outro diálogo e continua fechado.
   await expect(page.locator('dialog[data-scene-detail="visionforge"]')).toBeHidden();
 });
+
+test('o título da aba acompanha o painel: abrir, fechar, voltar e avançar', async ({ page }) => {
+  await page.goto('/projeto/visionforge');
+  const projectTitle = await page.title();
+  await page.goto('/');
+  const homeTitle = await page.title();
+  expect(projectTitle).not.toBe(homeTitle);
+
+  const panel = page.locator(panelOf('visionforge'));
+  await page.locator(rowOf('visionforge')).click();
+  await expect(panel).toBeVisible();
+  await expect(page).toHaveTitle(projectTitle);
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(page).toHaveTitle(homeTitle);
+  await page.goForward();
+  await expect(page).toHaveTitle(projectTitle);
+  await page.goBack();
+  await expect(page).toHaveTitle(homeTitle);
+});
+
+test('no endereço direto, fechar o painel devolve o título da home', async ({ page }) => {
+  await page.goto('/');
+  const homeTitle = await page.title();
+  await page.goto('/projeto/uda-ovd');
+  await expect(page.locator(panelOf('uda-ovd'))).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(HOME);
+  await expect(page).toHaveTitle(homeTitle);
+});
+
+test('o detalhe aberto de dentro da cena também leva o título do projeto', async ({ page }) => {
+  await page.goto('/');
+  const homeTitle = await page.title();
+  await page.locator('[data-scene="visionforge"] [data-scene-more]').click();
+  await expect(page.locator('dialog[data-scene-detail="visionforge"]')).toBeVisible();
+  await expect(page).toHaveTitle(`VisionForge — ${homeTitle}`);
+  await page.goBack();
+  await expect(page).toHaveTitle(homeTitle);
+  await page.goForward();
+  await expect(page).toHaveTitle(`VisionForge — ${homeTitle}`);
+});
+
+test('recarregar com o painel aberto pela linha: fechar ainda volta à home, sem empilhar outra', async ({ page }) => {
+  await page.goto('/');
+  await page.locator(rowOf('airwatch')).click();
+  const panel = page.locator(panelOf('airwatch'));
+  await expect(panel).toBeVisible();
+  await page.reload();
+  await expect(panel).toBeVisible();
+
+  const entries = await page.evaluate(() => history.length);
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(HOME);
+  await expect(panel).toBeHidden();
+  expect(await page.evaluate(() => history.length)).toBe(entries);
+  // Voltou uma entrada: o avançar reabre.
+  await page.goForward();
+  await expect(page).toHaveURL(/\/projeto\/airwatch$/);
+  await expect(panel).toBeVisible();
+});

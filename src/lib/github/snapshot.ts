@@ -8,6 +8,8 @@ export interface RepoSnapshot {
   commits90d: number;
   /** Tag mais recente por data de commit, ou `null` se não houver. */
   latestTag: string | null;
+  /** ISO 8601. Data do commit de `latestTag`; ausente em instantâneo de antes do campo. */
+  latestTagAt?: string | null;
   stars: number;
 }
 
@@ -66,6 +68,9 @@ export function parseSnapshot(raw: unknown): Snapshot {
       lastCommitAt: isoAt(value.lastCommitAt, `${path}.lastCommitAt`),
       commits90d: countAt(value.commits90d, `${path}.commits90d`),
       latestTag,
+      ...(value.latestTagAt === undefined
+        ? {}
+        : { latestTagAt: value.latestTagAt === null ? null : isoAt(value.latestTagAt, `${path}.latestTagAt`) }),
       stars: countAt(value.stars, `${path}.stars`),
     };
   }

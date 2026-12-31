@@ -16,7 +16,7 @@ links:
     href: 'https://scholar.google.com/citations?user=5jCt_wYAAAAJ'
 ---
 
-Pesquisa de mestrado em Ciência da Computação no [PPGCC da UFSCar](https://www.ppgcc.dc.ufscar.br/), sob orientação do [Prof. Dr. Jurandy Gomes de Almeida Junior](https://scholar.google.com/citations?user=a4L1sbcAAAAJ). O trabalho avalia detectores de objetos e pipelines de autotreinamento professor-aluno quando as imagens de teste sofrem deslocamento de domínio, cobrindo corrupções sintéticas paramétricas (COCO-C), neblina densa (Foggy Cityscapes, $\beta \in \{0,005; 0,01; 0,02\}$) e transição dia para noite (BDD100K).
+Pesquisa de mestrado em Ciência da Computação no [PPGCC da UFSCar](https://www.ppgcc.dc.ufscar.br/), sob orientação do [Prof. Dr. Jurandy Gomes de Almeida Junior](https://scholar.google.com/citations?user=a4L1sbcAAAAJ). O trabalho avalia detectores de objetos e pipelines de autotreinamento professor-aluno quando as imagens de teste sofrem deslocamento de domínio, cobrindo corrupções sintéticas paramétricas (COCO-C), neblina densa (Foggy Cityscapes, β ∈ \{0,005; 0,01; 0,02\}) e transição dia para noite (BDD100K).
 
 Os experimentos partiram da avaliação de classificadores visão-linguagem de recorte (CLIP e SigLIP) e representações densas (DINOv2 k-NN) como filtros semânticos sobre pseudo-rótulos gerados por um detector professor (Faster R-CNN e RetinaNet). Filtrar recortes reduziu o AUPRC em 100% das condições testadas (Achado A1). A análise de teto identificou dois fatores para essa queda. O escore de um recorte isolado descarta o contexto espacial que o detector já utilizou, e sob desvio severo a falha dominante do professor é o colapso de recall, não o excesso de falsos positivos (Achado A3).
 

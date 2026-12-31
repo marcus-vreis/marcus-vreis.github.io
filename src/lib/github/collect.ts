@@ -10,7 +10,13 @@ export const REPO_QUERY = `query($owner: String!, $name: String!, $since: GitTim
       nodes { name target { ... on Commit { committedDate } } }
     }
     tags: refs(refPrefix: "refs/tags/", first: 1, orderBy: { field: TAG_COMMIT_DATE, direction: DESC }) {
-      nodes { name }
+      nodes {
+        name
+        target {
+          ... on Commit { committedDate }
+          ... on Tag { target { ... on Commit { committedDate } } }
+        }
+      }
     }
   }
 }`;
@@ -20,7 +26,8 @@ export interface RepoQueryResult {
   stargazerCount: number;
   defaultBranchRef: { target: { history?: { totalCount: number } } } | null;
   refs: { nodes: { name: string; target: { committedDate?: string } }[]; pageInfo: { hasNextPage: boolean } };
-  tags: { nodes: { name: string }[] };
+  /** Tag leve aponta direto para o commit; a anotada, para um objeto que aponta para ele. */
+  tags: { nodes: { name: string; target?: { committedDate?: string; target?: { committedDate?: string } } | null }[] };
 }
 
 /** Tamanho da janela de atividade, em dias. */
@@ -55,11 +62,14 @@ export function toRepoSnapshot(repo: string, data: RepoQueryResult): RepoSnapsho
   }
   const lastCommitAt = dates.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));
 
+  const tag = data.tags.nodes[0];
+
   return {
     repo,
     lastCommitAt,
     commits90d: data.defaultBranchRef?.target.history?.totalCount ?? 0,
-    latestTag: data.tags.nodes[0]?.name ?? null,
+    latestTag: tag?.name ?? null,
+    latestTagAt: tag?.target?.committedDate ?? tag?.target?.target?.committedDate ?? null,
     stars: data.stargazerCount,
   };
 }

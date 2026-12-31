@@ -35,3 +35,14 @@ export function switchLocale(pathname: string, target: Locale): string {
   const { route } = parsePath(pathname);
   return buildPath(route, target);
 }
+
+/**
+ * A página de `pathname` em cada idioma, em URL absoluta, para o canonical e os
+ * hreflang. Com barra final: o build gera diretórios, e o GitHub Pages
+ * redireciona o endereço sem ela.
+ */
+export function pageUrls(pathname: string, site: URL): Record<Locale, string> {
+  const url = (locale: Locale) =>
+    new URL(switchLocale(pathname, locale).replace(/\/?$/, '/'), site).href;
+  return { pt: url('pt'), en: url('en') };
+}

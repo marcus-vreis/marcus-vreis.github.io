@@ -1,5 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { MARK } from '../../src/lib/brand';
+import { parseSnapshot } from '../../src/lib/github/snapshot';
+import { latestRelease } from '../../src/lib/index-rows';
 import { PALETTE } from '../../src/lib/tokens';
 import { UI } from '../../src/lib/ui-strings';
 
@@ -48,7 +52,17 @@ test('a pesquisa de mestrado e as publicações ficam no Sobre, com links direto
   await expect(page.locator('#publicacoes .pub-card')).toHaveCount(4);
   await expect(page.locator('#publicacoes .pub-title-link')).toHaveCount(4);
   await expect(page.locator('.topbar-icons .icon-btn')).toHaveCount(6);
-  await expect(page.locator('.stat-release-project')).toHaveText('VisionForge');
+});
+
+// O projeto muda com os dados de cada dia: vale a tag mais nova do instantâneo.
+test('a última release publicada é a tag mais recente do instantâneo', async ({ page }) => {
+  const snapshot = parseSnapshot(
+    JSON.parse(readFileSync(join(process.cwd(), 'src/data/github-snapshot.json'), 'utf-8')),
+  );
+  const release = latestRelease(Object.values(snapshot.repos))!;
+  await page.goto('/');
+  await expect(page.locator('.stat-release-project')).toHaveText(release.repo.split('/')[1]);
+  await expect(page.locator('.stat-release .cr-tag')).toHaveText(release.latestTag!);
 });
 
 // O endereço do projeto é a home com o painel aberto (spec §7.2).
@@ -164,4 +178,46 @@ test('a aba mostra o nome curto e o ícone da marca, com versão no endereço', 
   await expect(page).toHaveTitle(UI.en.siteTitle);
   await page.goto('/projeto/visionforge/');
   await expect(page).toHaveTitle(new RegExp(`^VisionForge — ${UI.pt.siteTitle}$`));
+});
+
+// O sumário do leitor de tela: a pesquisa e as publicações são seções próprias,
+// não itens dentro de "Projetos", e nenhum nível é pulado.
+for (const path of ['/', '/en/']) {
+  test(`os títulos de ${path} formam um sumário sem saltos`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('#pesquisa h2')).toHaveCount(1);
+    await expect(page.locator('#publicacoes h2')).toHaveCount(1);
+    const levels = await page
+      .locator('h1, h2, h3, h4, h5, h6')
+      .evaluateAll((els) =>
+        els.filter((el) => el.checkVisibility()).map((el) => Number(el.tagName.slice(1))),
+      );
+    levels.forEach((level, i) => {
+      if (i > 0) expect(level, `título ${i + 1}`).toBeLessThanOrEqual(levels[i - 1] + 1);
+    });
+  });
+}
+
+// O GitHub Pages redireciona o endereço sem a barra final: canonical e
+// alternates apontam para o que responde direto.
+test('cada página declara o endereço canônico e as versões PT e EN', async ({ page }) => {
+  const SITE = 'https://marcus-vreis.github.io';
+  const pages: [string, string, string, string][] = [
+    ['/', '/', '/', '/en/'],
+    ['/en/', '/en/', '/', '/en/'],
+    ['/projeto/uda-ovd/', '/projeto/uda-ovd/', '/projeto/uda-ovd/', '/en/project/uda-ovd/'],
+    ['/en/project/uda-ovd/', '/en/project/uda-ovd/', '/projeto/uda-ovd/', '/en/project/uda-ovd/'],
+  ];
+  for (const [path, canonical, pt, en] of pages) {
+    await page.goto(path);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', SITE + canonical);
+    const alternates = await page
+      .locator('link[rel="alternate"][hreflang]')
+      .evaluateAll((els) => els.map((el) => [el.getAttribute('hreflang'), el.getAttribute('href')]));
+    expect(alternates, path).toEqual([
+      ['pt', SITE + pt],
+      ['en', SITE + en],
+      ['x-default', SITE + pt],
+    ]);
+  }
 });

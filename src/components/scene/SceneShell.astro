@@ -64,6 +64,7 @@ const base = [
 
 <script>
   import { originAt } from '../../lib/panel/flip';
+  import { syncTitle } from '../../lib/panel/title';
 
   const EASE = 'cubic-bezier(0.2, 0.7, 0.1, 1)';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -137,6 +138,7 @@ const base = [
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       history.pushState({ sceneDetail: slug }, '', more.href);
+      syncTitle();
       open();
     });
     dialog.querySelector('[data-detail-close]')?.addEventListener('click', requestClose);

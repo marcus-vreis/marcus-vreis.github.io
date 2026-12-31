@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildIndexRows, type ProjectLike } from '../../src/lib/index-rows';
+import { buildIndexRows, commits90dText, latestRelease, type ProjectLike } from '../../src/lib/index-rows';
 import type { Snapshot } from '../../src/lib/github/snapshot';
 
 // generatedAt 2026-09-22: forge a 24 dias, knn a 672, stale a 264.
@@ -33,6 +33,48 @@ const all: ProjectLike[] = ['pt', 'en'].flatMap((l) => [
   entry(`${l}/stale`, 4, { status: 'ativo', github: 'o/stale' }),
 ]);
 
+describe('latestRelease', () => {
+  const row = (slug: string, latestTag: string | null, latestTagAt?: string | null) => ({ slug, latestTag, latestTagAt });
+
+  it('é a tag mais nova, não a do primeiro projeto da lista', () => {
+    const rows = [
+      row('velho', 'v0.24.0', '2026-12-22T17:55:29Z'),
+      row('sem-tag', null, null),
+      row('novo', 'v0.3.0', '2026-12-30T10:00:00Z'),
+    ];
+    expect(latestRelease(rows)?.slug).toBe('novo');
+  });
+
+  it('instantâneo ainda sem data de tag: a primeira linha com tag', () => {
+    expect(latestRelease([row('sem-tag', null), row('a', 'v1'), row('b', 'v2')])?.slug).toBe('a');
+  });
+
+  it('sem nenhuma tag, nenhuma release', () => {
+    expect(latestRelease([row('sem-tag', null)])).toBeUndefined();
+  });
+
+  it('as linhas do índice levam a data da tag do instantâneo', () => {
+    const dated: Snapshot = {
+      ...snapshot,
+      repos: {
+        ...snapshot.repos,
+        'o/forge': { ...snapshot.repos['o/forge'], latestTagAt: '2026-08-01T00:00:00Z' },
+        'o/stale': { ...snapshot.repos['o/stale'], latestTag: 'v9', latestTagAt: '2026-08-02T00:00:00Z' },
+      },
+    };
+    expect(latestRelease(buildIndexRows(all, dated, 'pt').rows)?.slug).toBe('stale');
+  });
+});
+
+describe('commits90dText', () => {
+  it('um commit fica no singular; os demais valores, no plural', () => {
+    expect(commits90dText(1, 'pt')).toBe('1 commit / 90d');
+    expect(commits90dText(1, 'en')).toBe('1 commit / 90d');
+    expect(commits90dText(0, 'pt')).toBe('0 commits / 90d');
+    expect(commits90dText(340, 'en')).toBe('340 commits / 90d');
+  });
+});
+
 describe('buildIndexRows', () => {
   it('só projetos, na ordem do conteúdo', () => {
     expect(buildIndexRows(all, snapshot, 'pt').rows.map((r) => r.slug)).toEqual(['forge', 'knn', 'stale']);
@@ -55,6 +97,14 @@ describe('buildIndexRows', () => {
 
   it('o detalhe junta tempo e versão', () => {
     expect(buildIndexRows(all, snapshot, 'pt').rows[0].detail).toBe('último commit há 24 dias · v0.10.0');
+  });
+
+  it('o tempo do detalhe é em dias de calendário: commit da véspera é "ontem", não "hoje"', () => {
+    const eve: Snapshot = {
+      ...snapshot,
+      repos: { ...snapshot.repos, 'o/forge': { ...snapshot.repos['o/forge'], lastCommitAt: '2026-09-21T01:14:48Z' } },
+    };
+    expect(buildIndexRows(all, eve, 'pt').rows[0].detail).toBe('último commit ontem · v0.10.0');
   });
 
   it('sem versão, o detalhe é só o tempo', () => {

@@ -24,7 +24,7 @@ const [s1, s2, s3] = spec.stages;
 <div class:list={['schematic', `schematic--${variant}`]}>
   <div class="schematic-bar">
     <span class="t-label schematic-code">{spec.code}</span>
-    <span class="t-label schematic-metric">{metric}</span>
+    <span class="schematic-metric">{metric}</span>
   </div>
 
   <div class="schematic-canvas" aria-hidden="true">
@@ -336,7 +336,13 @@ const [s1, s2, s3] = spec.stages;
     color: var(--ink);
   }
 
+  /* A métrica é valor, não rótulo: a fonte do t-label sem a caixa alta. */
   .schematic-metric {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.75rem;
+    line-height: 1.3333;
+    letter-spacing: 0.08em;
     color: var(--ink-muted);
     text-align: right;
   }

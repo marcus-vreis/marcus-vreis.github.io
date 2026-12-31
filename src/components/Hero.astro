@@ -95,7 +95,7 @@ const TAB_CUTS = ['cr-corte-canto', 'cr-corte-topo', 'cr-corte-esq', 'cr-corte-l
             <li class="role-secondary">{t.heroRoleSecondary}</li>
             <li class="role-degree">{t.heroDegreeLine}</li>
           </ul>
-          <p class="t-label location-line">{t.locationLabel}</p>
+          <p class="location-line">{t.locationLabel}</p>
         </div>
 
         <ul class="hero-links" aria-label={t.contactHeading}>
@@ -383,7 +383,13 @@ const TAB_CUTS = ['cr-corte-canto', 'cr-corte-topo', 'cr-corte-esq', 'cr-corte-l
     font-size: 0.875rem;
   }
 
+  /* Valor, não rótulo: a fonte do t-label sem a caixa alta. */
   .location-line {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.75rem;
+    line-height: 1.3333;
+    letter-spacing: 0.08em;
     color: var(--ink-muted);
     margin-top: var(--space-1);
   }

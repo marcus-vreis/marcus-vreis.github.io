@@ -14,6 +14,8 @@
  *   clique é interceptado: o painel (que veio num <template>) abre como modal
  *   crescendo a partir da linha (FLIP, Web Animations), e `pushState` leva ao
  *   endereço do projeto, sem carregar outro documento.
+ * - `data-document-title` e `data-home-title` dizem o título da aba com o painel
+ *   aberto e fechado (`src/lib/panel/title.ts`); valem também para a cena.
  * - Esc ou o link de volta fecham e devolvem o foco à linha; o voltar e o
  *   avançar do navegador fecham e reabrem (`popstate`). Sob
  *   `prefers-reduced-motion`, sem animação.
@@ -22,6 +24,7 @@ import type { HTMLAttributes } from 'astro/types';
 import type { CollectionEntry } from 'astro:content';
 import ProjectSheet from './ProjectSheet.astro';
 import type { Locale } from '../lib/i18n';
+import { UI } from '../lib/ui-strings';
 
 interface Props extends Omit<HTMLAttributes<'dialog'>, 'class'> {
   entry: CollectionEntry<'projects'>;
@@ -32,9 +35,16 @@ interface Props extends Omit<HTMLAttributes<'dialog'>, 'class'> {
 }
 
 const { entry, locale, headingId, nav = false, ...attrs } = Astro.props;
+const { siteTitle } = UI[locale];
 ---
 
-<dialog class="panel" aria-labelledby={headingId} {...attrs}>
+<dialog
+  class="panel"
+  aria-labelledby={headingId}
+  data-home-title={siteTitle}
+  data-document-title={`${entry.data.title} — ${siteTitle}`}
+  {...attrs}
+>
   <ProjectSheet entry={entry} locale={locale} headingLevel="h2" headingId={headingId} nav={nav}>
     <Fragment slot="topbar"><slot name="topbar" /></Fragment>
   </ProjectSheet>
