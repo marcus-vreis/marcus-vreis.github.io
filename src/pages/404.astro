@@ -1,0 +1,54 @@
+---
+// O GitHub Pages serve este arquivo (`/404.html`) para todo endereço que não
+// existe, nos dois idiomas: a página traz os dois textos, o português primeiro.
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import { buildPath } from '../lib/i18n';
+import { UI } from '../lib/ui-strings';
+
+const { pt, en } = UI;
+const homePt = buildPath({ kind: 'home' }, 'pt');
+const homeEn = buildPath({ kind: 'home' }, 'en');
+---
+
+<Base title={`${pt.notFound.title} — ${pt.siteTitle}`} description={pt.notFound.body} locale="pt" noindex>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <Logo href={homePt} name={pt.brandName} />
+    </div>
+  </header>
+  <main class="wrap not-found">
+    <section class="message">
+      <h1 class="t-display">{pt.notFound.title}</h1>
+      <p>{pt.notFound.body}</p>
+      <p><a class="cr-btn" href={homePt}>{pt.backLabel}</a></p>
+    </section>
+    <section class="message" lang="en">
+      <h2 class="t-h2">{en.notFound.title}</h2>
+      <p>{en.notFound.body}</p>
+      <p><a class="cr-link" href={homeEn} hreflang="en">{en.backLabel}</a></p>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .topbar {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .topbar-inner {
+    padding-block: var(--space-4);
+  }
+
+  .not-found {
+    display: grid;
+    gap: var(--space-12);
+    padding-block: clamp(var(--space-8), 2rem + 3vw, var(--space-16));
+  }
+
+  .message {
+    display: grid;
+    gap: var(--space-6);
+    max-width: 42rem;
+  }
+</style>

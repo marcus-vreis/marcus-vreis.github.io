@@ -41,6 +41,20 @@ describe('UI strings & schematics parity', () => {
     expect(UI.en.localeNames).toEqual(UI.pt.localeNames);
   });
 
+  it('a 404 tem título e mensagem próprios em cada idioma', () => {
+    for (const key of ['title', 'body'] as const) {
+      expect(UI.pt.notFound[key].trim()).not.toBe('');
+      expect(UI.en.notFound[key].trim()).not.toBe('');
+      expect(UI.en.notFound[key]).not.toBe(UI.pt.notFound[key]);
+    }
+    // Os textos saem daqui: a página não traz nenhum fixo.
+    const src = readFileSync(join(process.cwd(), 'src/pages/404.astro'), 'utf-8');
+    for (const locale of ['pt', 'en'] as const) {
+      const { notFound, backLabel } = UI[locale];
+      for (const text of [notFound.title, notFound.body, backLabel]) expect(src).not.toContain(text);
+    }
+  });
+
   it('LocaleToggle não carrega rótulos de idioma fixos', () => {
     const src = readFileSync(join(process.cwd(), 'src/components/LocaleToggle.astro'), 'utf-8');
     expect(src).not.toMatch(/Português|English/);
@@ -76,6 +90,14 @@ describe('UI strings & schematics parity', () => {
       const mdx = readFileSync(join(process.cwd(), `src/content/projects/${locale}/visionforge.mdx`), 'utf-8');
       expect(mdx, locale).not.toMatch(/intervalos de confiança por bootstrap|bootstrap confidence interval/i);
       expect(mdx, locale).toMatch(/t de Student|Student-t/);
+    }
+  });
+
+  it('a ficha do CoffeeBean não promete os pesos, que o repositório não tem', () => {
+    // O repositório público traz cadernos, gráficos e o artigo: nenhum .pth/.pt, nenhuma release.
+    for (const locale of ['pt', 'en'] as const) {
+      const mdx = readFileSync(join(process.cwd(), `src/content/projects/${locale}/coffeebean.mdx`), 'utf-8');
+      expect(mdx, locale).not.toMatch(/\bpesos\b|\bweights\b|checkpoints?/i);
     }
   });
 

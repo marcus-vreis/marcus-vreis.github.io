@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MARK } from '../../src/lib/brand';
+import { githubFieldOf } from '../../src/lib/github/content-repos';
 import { parseSnapshot } from '../../src/lib/github/snapshot';
 import { latestRelease } from '../../src/lib/index-rows';
 import { PALETTE } from '../../src/lib/tokens';
@@ -60,8 +61,19 @@ test('a última release publicada é a tag mais recente do instantâneo', async 
     JSON.parse(readFileSync(join(process.cwd(), 'src/data/github-snapshot.json'), 'utf-8')),
   );
   const release = latestRelease(Object.values(snapshot.repos))!;
+  // O título da ficha é livre e pode não ser o nome do repositório: quem liga
+  // os dois é o campo `github` do MDX, e o nome exibido é o da linha do índice.
+  const slug = PROJECTS.find(
+    (s) =>
+      githubFieldOf(readFileSync(join(process.cwd(), `src/content/projects/pt/${s}.mdx`), 'utf-8')) ===
+      release.repo,
+  );
+  expect(slug, `nenhum projeto do índice tem github: ${release.repo}`).toBeDefined();
   await page.goto('/');
-  await expect(page.locator('.stat-release-project')).toHaveText(release.repo.split('/')[1]);
+  const row = page.locator(`#projetos a[data-slug="${slug}"]`);
+  await expect(row.locator('.detail')).toContainText(release.latestTag!);
+  await expect(page.locator('.stat-release-link')).toHaveAttribute('href', (await row.getAttribute('href'))!);
+  await expect(page.locator('.stat-release-project')).toHaveText((await row.locator('.title').innerText()).trim());
   await expect(page.locator('.stat-release .cr-tag')).toHaveText(release.latestTag!);
 });
 

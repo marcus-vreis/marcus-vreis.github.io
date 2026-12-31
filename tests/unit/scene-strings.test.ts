@@ -113,6 +113,11 @@ describe('anotações e controles da cena', () => {
     expect(Object.keys(pt.noise)).toEqual(['sem_ruido', 'leve', 'moderado', 'forte']);
     // As chaves são as do bench; os nomes exibidos em inglês são em inglês.
     expect(leaves(en).join(' ')).not.toMatch(/\b(leve|moderado|forte)\b/);
+    // O mesmo vale para a variante: "sem P1" no PT, nunca o id `sem_p1` na prosa.
+    expect(leaves(pt).join(' ')).not.toMatch(/\bsem_/);
+    expect(leaves(en).join(' ')).not.toMatch(/\bsem(_|\b)/);
+    expect(pt.body[1]).toContain('sem P1');
+    expect(en.body[1]).toContain('without P1');
     expect(Object.keys(pt.principles)).toEqual(['P1', 'P2', 'P3']);
   });
 });
