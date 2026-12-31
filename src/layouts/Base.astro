@@ -20,9 +20,11 @@ interface Props {
   title: string;
   description: string;
   locale: Locale;
+  /** Página que não é conteúdo (a 404): fora dos buscadores, sem canonical nem hreflang. */
+  noindex?: boolean;
 }
 
-const { title, description, locale } = Astro.props;
+const { title, description, locale, noindex = false } = Astro.props;
 if (!Astro.site) throw new Error('defina `site` no astro.config.mjs: canonical e hreflang dependem dele');
 const urls = pageUrls(Astro.url.pathname, Astro.site);
 ---
@@ -36,9 +38,15 @@ const urls = pageUrls(Astro.url.pathname, Astro.site);
     {/* A marca do Corrente, gerada no build a partir de tokens.ts
         (src/pages/favicon.svg.ts). */}
     <link rel="icon" type="image/svg+xml" href={`/favicon.svg?v=${faviconVersion()}`} />
-    <link rel="canonical" href={urls[locale]} />
-    {LOCALES.map((l) => <link rel="alternate" hreflang={l} href={urls[l]} />)}
-    <link rel="alternate" hreflang="x-default" href={urls[DEFAULT_LOCALE]} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={urls[locale]} />
+        {LOCALES.map((l) => <link rel="alternate" hreflang={l} href={urls[l]} />)}
+        <link rel="alternate" hreflang="x-default" href={urls[DEFAULT_LOCALE]} />
+      </>
+    )}
     <style is:inline set:html={themeCss()} />
     {/* O tema do Corrente é `data-theme` no <html>. Este script roda antes da
         primeira pintura (sem flash) e segue a preferência do sistema, inclusive

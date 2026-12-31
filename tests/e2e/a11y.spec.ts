@@ -16,6 +16,7 @@ const PAGES = [
   { name: 'home en', path: '/en/' },
   { name: 'página de projeto pt', path: '/projeto/visionforge' },
   { name: 'página de projeto en', path: '/en/project/visionforge' },
+  { name: 'página 404', path: '/nao-existe' },
 ];
 
 for (const scheme of ['light', 'dark'] as const) {

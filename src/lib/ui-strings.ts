@@ -229,6 +229,8 @@ export interface UiStrings {
   stackLabel: string;
   repoLabel: string;
   backLabel: string;
+  /** Página 404: um arquivo só serve os dois idiomas, com os dois textos. */
+  notFound: { title: string; body: string };
   lastCommitLabel: string;
   aboutHeading: string;
   aboutHeadingHighlight: string;
@@ -337,6 +339,10 @@ export const UI: Record<Locale, UiStrings> = {
     stackLabel: 'Stack',
     repoLabel: 'Repositório no GitHub',
     backLabel: 'Voltar para o início',
+    notFound: {
+      title: 'Página não encontrada',
+      body: 'Este endereço não existe no site. Os projetos e a pesquisa estão na página inicial.',
+    },
     lastCommitLabel: 'último commit',
     aboutHeading: 'Currículo Acadêmico & Profissional',
     aboutHeadingHighlight: 'Currículo',
@@ -1012,6 +1018,10 @@ export const UI: Record<Locale, UiStrings> = {
     stackLabel: 'Stack',
     repoLabel: 'GitHub Repository',
     backLabel: 'Back to home',
+    notFound: {
+      title: 'Page not found',
+      body: 'This address does not exist on the site. The projects and the research are on the home page.',
+    },
     lastCommitLabel: 'last commit',
     aboutHeading: 'Academic & Professional CV',
     aboutHeadingHighlight: 'CV',
