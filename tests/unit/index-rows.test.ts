@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildIndexRows, commits90dText, type ProjectLike } from '../../src/lib/index-rows';
+import { buildIndexRows, commits90dText, latestRelease, type ProjectLike } from '../../src/lib/index-rows';
 import type { Snapshot } from '../../src/lib/github/snapshot';
 
 // generatedAt 2026-09-22: forge a 24 dias, knn a 672, stale a 264.
@@ -32,6 +32,39 @@ const all: ProjectLike[] = ['pt', 'en'].flatMap((l) => [
   entry(`${l}/pesquisa`, 2, { kind: 'pesquisa' }),
   entry(`${l}/stale`, 4, { status: 'ativo', github: 'o/stale' }),
 ]);
+
+describe('latestRelease', () => {
+  const row = (slug: string, latestTag: string | null, latestTagAt?: string | null) => ({ slug, latestTag, latestTagAt });
+
+  it('é a tag mais nova, não a do primeiro projeto da lista', () => {
+    const rows = [
+      row('velho', 'v0.24.0', '2026-12-22T17:55:29Z'),
+      row('sem-tag', null, null),
+      row('novo', 'v0.3.0', '2026-12-30T10:00:00Z'),
+    ];
+    expect(latestRelease(rows)?.slug).toBe('novo');
+  });
+
+  it('instantâneo ainda sem data de tag: a primeira linha com tag', () => {
+    expect(latestRelease([row('sem-tag', null), row('a', 'v1'), row('b', 'v2')])?.slug).toBe('a');
+  });
+
+  it('sem nenhuma tag, nenhuma release', () => {
+    expect(latestRelease([row('sem-tag', null)])).toBeUndefined();
+  });
+
+  it('as linhas do índice levam a data da tag do instantâneo', () => {
+    const dated: Snapshot = {
+      ...snapshot,
+      repos: {
+        ...snapshot.repos,
+        'o/forge': { ...snapshot.repos['o/forge'], latestTagAt: '2026-08-01T00:00:00Z' },
+        'o/stale': { ...snapshot.repos['o/stale'], latestTag: 'v9', latestTagAt: '2026-08-02T00:00:00Z' },
+      },
+    };
+    expect(latestRelease(buildIndexRows(all, dated, 'pt').rows)?.slug).toBe('stale');
+  });
+});
 
 describe('commits90dText', () => {
   it('um commit fica no singular; os demais valores, no plural', () => {

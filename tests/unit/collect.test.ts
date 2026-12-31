@@ -94,4 +94,14 @@ describe('toRepoSnapshot', () => {
       'v0.10.0',
     );
   });
+
+  it('a data da tag é a do commit, com tag leve ou anotada', () => {
+    const at = (target?: RepoQueryResult['tags']['nodes'][number]['target']) =>
+      toRepoSnapshot('o/r', result({ tags: { nodes: [{ name: 'v1', target }] } })).latestTagAt;
+    expect(at({ committedDate: '2026-10-20T17:25:24Z' })).toBe('2026-10-20T17:25:24Z');
+    expect(at({ target: { committedDate: '2026-12-22T17:55:29Z' } })).toBe('2026-12-22T17:55:29Z');
+    // Tag que não aponta para commit: sem data, sem quebrar a coleta.
+    expect(at({ target: {} })).toBeNull();
+    expect(toRepoSnapshot('o/r', result()).latestTagAt).toBeNull();
+  });
 });

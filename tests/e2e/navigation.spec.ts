@@ -1,5 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { MARK } from '../../src/lib/brand';
+import { parseSnapshot } from '../../src/lib/github/snapshot';
+import { latestRelease } from '../../src/lib/index-rows';
 import { PALETTE } from '../../src/lib/tokens';
 import { UI } from '../../src/lib/ui-strings';
 
@@ -48,7 +52,17 @@ test('a pesquisa de mestrado e as publicações ficam no Sobre, com links direto
   await expect(page.locator('#publicacoes .pub-card')).toHaveCount(4);
   await expect(page.locator('#publicacoes .pub-title-link')).toHaveCount(4);
   await expect(page.locator('.topbar-icons .icon-btn')).toHaveCount(6);
-  await expect(page.locator('.stat-release-project')).toHaveText('VisionForge');
+});
+
+// O projeto muda com os dados de cada dia: vale a tag mais nova do instantâneo.
+test('a última release publicada é a tag mais recente do instantâneo', async ({ page }) => {
+  const snapshot = parseSnapshot(
+    JSON.parse(readFileSync(join(process.cwd(), 'src/data/github-snapshot.json'), 'utf-8')),
+  );
+  const release = latestRelease(Object.values(snapshot.repos))!;
+  await page.goto('/');
+  await expect(page.locator('.stat-release-project')).toHaveText(release.repo.split('/')[1]);
+  await expect(page.locator('.stat-release .cr-tag')).toHaveText(release.latestTag!);
 });
 
 // O endereço do projeto é a home com o painel aberto (spec §7.2).

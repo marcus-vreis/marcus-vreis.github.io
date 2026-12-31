@@ -46,6 +46,18 @@ describe('parseSnapshot', () => {
     expect(() => parseSnapshot(broken)).toThrow('commits90d');
   });
 
+  it('latestTagAt é opcional, mas se vier tem de ser data ou null', () => {
+    const withTagAt = (latestTagAt: unknown) => ({
+      generatedAt: valid.generatedAt,
+      repos: {
+        'a/b': { repo: 'a/b', lastCommitAt: '2026-01-01T00:00:00Z', commits90d: 0, latestTag: 'v1', latestTagAt, stars: 0 },
+      },
+    });
+    expect(parseSnapshot(withTagAt('2026-01-01T00:00:00Z')).repos['a/b'].latestTagAt).toBe('2026-01-01T00:00:00Z');
+    expect(parseSnapshot(withTagAt(null)).repos['a/b'].latestTagAt).toBeNull();
+    expect(() => parseSnapshot(withTagAt('ontem'))).toThrow('latestTagAt');
+  });
+
   it('recusa latestTag que não é string nem null', () => {
     const broken = {
       generatedAt: valid.generatedAt,
