@@ -296,6 +296,8 @@ export interface UiStrings {
   filterActive: string;
   filterGraduated: string;
   commits90dSuffix: string;
+  /** O mesmo rótulo quando há um só commit na janela. */
+  commits90dSuffixOne: string;
   starsSuffix: string;
   inspectLabel: string;
   schematicLabel: string;
@@ -744,6 +746,7 @@ export const UI: Record<Locale, UiStrings> = {
     filterActive: 'Em operação',
     filterGraduated: 'Formados',
     commits90dSuffix: 'commits / 90d',
+    commits90dSuffixOne: 'commit / 90d',
     starsSuffix: 'estrelas',
     inspectLabel: 'Ficha técnica',
     schematicLabel: 'Esquemático arquitetural',
@@ -1418,6 +1421,7 @@ export const UI: Record<Locale, UiStrings> = {
     filterActive: 'Active',
     filterGraduated: 'Graduated',
     commits90dSuffix: 'commits / 90d',
+    commits90dSuffixOne: 'commit / 90d',
     starsSuffix: 'stars',
     inspectLabel: 'Spec sheet',
     schematicLabel: 'Architectural schematic',

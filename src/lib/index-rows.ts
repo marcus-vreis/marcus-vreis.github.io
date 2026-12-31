@@ -78,6 +78,12 @@ function normalizeCharacter(value?: string): CharacterId {
   return 'lente';
 }
 
+/** "340 commits / 90d", ou "1 commit / 90d". */
+export function commits90dText(count: number, locale: Locale): string {
+  const t = UI[locale];
+  return `${count} ${count === 1 ? t.commits90dSuffixOne : t.commits90dSuffix}`;
+}
+
 /**
  * As linhas do índice: só `kind: projeto`, na ordem do conteúdo, com o humor
  * calculado contra o dia do instantâneo — nunca contra o relógio, para o

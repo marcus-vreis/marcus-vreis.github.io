@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildIndexRows, type ProjectLike } from '../../src/lib/index-rows';
+import { buildIndexRows, commits90dText, type ProjectLike } from '../../src/lib/index-rows';
 import type { Snapshot } from '../../src/lib/github/snapshot';
 
 // generatedAt 2026-09-22: forge a 24 dias, knn a 672, stale a 264.
@@ -32,6 +32,15 @@ const all: ProjectLike[] = ['pt', 'en'].flatMap((l) => [
   entry(`${l}/pesquisa`, 2, { kind: 'pesquisa' }),
   entry(`${l}/stale`, 4, { status: 'ativo', github: 'o/stale' }),
 ]);
+
+describe('commits90dText', () => {
+  it('um commit fica no singular; os demais valores, no plural', () => {
+    expect(commits90dText(1, 'pt')).toBe('1 commit / 90d');
+    expect(commits90dText(1, 'en')).toBe('1 commit / 90d');
+    expect(commits90dText(0, 'pt')).toBe('0 commits / 90d');
+    expect(commits90dText(340, 'en')).toBe('340 commits / 90d');
+  });
+});
 
 describe('buildIndexRows', () => {
   it('só projetos, na ordem do conteúdo', () => {

@@ -12,6 +12,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Schematic from './Schematic.astro';
 import { snapshot } from '../lib/github/load';
+import { commits90dText } from '../lib/index-rows';
 import { calendarDaysBetween, resolveMood } from '../lib/mood';
 import { formatSince } from '../lib/relative-time';
 import { buildPath, type Locale } from '../lib/i18n';
@@ -112,7 +113,7 @@ const LINK_CUTS = ['cr-corte-canto', 'cr-corte-topo', 'cr-corte-esq'];
         </div>
         <div class="meta-cell">
           <dt class="t-label">{t.commits90dLabel}</dt>
-          <dd class="tabular">{repoSnap.commits90d} {t.commits90dSuffix}</dd>
+          <dd class="tabular">{commits90dText(repoSnap.commits90d, locale)}</dd>
         </div>
       </>
     )}
