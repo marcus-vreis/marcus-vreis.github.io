@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysBetween, resolveMood } from '../../src/lib/mood';
+import { calendarDaysBetween, daysBetween, resolveMood } from '../../src/lib/mood';
 import type { RepoSnapshot } from '../../src/lib/github/snapshot';
 
 const TODAY = '2026-09-22T00:00:00Z';
@@ -36,6 +36,21 @@ describe('daysBetween', () => {
 
   it('nunca é negativo — commit com relógio adiantado vira zero', () => {
     expect(daysBetween('2026-09-25T00:00:00Z', TODAY)).toBe(0);
+  });
+});
+
+describe('calendarDaysBetween', () => {
+  it('conta a virada do dia em UTC, não blocos de 24 horas', () => {
+    expect(calendarDaysBetween('2026-12-30T01:14:48Z', '2026-12-31T00:00:00Z')).toBe(1);
+    expect(calendarDaysBetween('2026-12-25T23:53:23Z', '2026-12-31T00:00:00Z')).toBe(6);
+  });
+
+  it('é zero no mesmo dia, mesmo com o commit depois da meia-noite do instantâneo', () => {
+    expect(calendarDaysBetween('2026-12-31T05:00:00Z', '2026-12-31T00:00:00Z')).toBe(0);
+  });
+
+  it('nunca é negativo', () => {
+    expect(calendarDaysBetween('2027-01-02T00:00:00Z', '2026-12-31T00:00:00Z')).toBe(0);
   });
 });
 

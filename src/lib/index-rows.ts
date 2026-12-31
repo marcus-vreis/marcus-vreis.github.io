@@ -1,5 +1,5 @@
 import { buildPath, type Locale } from './i18n';
-import { resolveMood, type Mood, type Status } from './mood';
+import { calendarDaysBetween, resolveMood, type Mood, type Status } from './mood';
 import { entriesFor, slugOf, type Kind } from './projects';
 import { formatSince } from './relative-time';
 import type { Snapshot } from './github/snapshot';
@@ -108,7 +108,7 @@ export function buildIndexRows(
 
       const result = resolveMood(status, repo, snapshot.generatedAt);
       if (result.warning) warnings.push(result.warning);
-      const since = formatSince(result.daysSinceCommit, locale);
+      const since = formatSince(calendarDaysBetween(repo.lastCommitAt, snapshot.generatedAt), locale);
 
       return {
         slug,

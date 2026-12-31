@@ -12,7 +12,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Schematic from './Schematic.astro';
 import { snapshot } from '../lib/github/load';
-import { resolveMood } from '../lib/mood';
+import { calendarDaysBetween, resolveMood } from '../lib/mood';
 import { formatSince } from '../lib/relative-time';
 import { buildPath, type Locale } from '../lib/i18n';
 import { entriesFor, slugOf } from '../lib/projects';
@@ -43,7 +43,9 @@ const homeHref = buildPath({ kind: 'home' }, locale);
 const repoSnap = d.github ? snapshot.repos[d.github] : undefined;
 const moodInfo =
   d.status && repoSnap ? resolveMood(d.status, repoSnap, snapshot.generatedAt) : undefined;
-const sinceText = moodInfo ? formatSince(moodInfo.daysSinceCommit, locale) : undefined;
+const sinceText = repoSnap
+  ? formatSince(calendarDaysBetween(repoSnap.lastCommitAt, snapshot.generatedAt), locale)
+  : undefined;
 
 const allLocale = entriesFor(await getCollection('projects'), locale);
 const currentIndex = allLocale.findIndex((e) => e.id === entry.id);

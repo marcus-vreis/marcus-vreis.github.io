@@ -57,6 +57,14 @@ describe('buildIndexRows', () => {
     expect(buildIndexRows(all, snapshot, 'pt').rows[0].detail).toBe('último commit há 24 dias · v0.10.0');
   });
 
+  it('o tempo do detalhe é em dias de calendário: commit da véspera é "ontem", não "hoje"', () => {
+    const eve: Snapshot = {
+      ...snapshot,
+      repos: { ...snapshot.repos, 'o/forge': { ...snapshot.repos['o/forge'], lastCommitAt: '2026-09-21T01:14:48Z' } },
+    };
+    expect(buildIndexRows(all, eve, 'pt').rows[0].detail).toBe('último commit ontem · v0.10.0');
+  });
+
   it('sem versão, o detalhe é só o tempo', () => {
     const knn = buildIndexRows(all, snapshot, 'pt').rows[1];
     expect(knn.mood).toBe('formado');
