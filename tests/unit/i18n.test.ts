@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPath, parsePath, switchLocale } from '../../src/lib/i18n';
+import { buildPath, pageUrls, parsePath, switchLocale } from '../../src/lib/i18n';
 
 describe('parsePath', () => {
   it('trata a raiz como home em português', () => {
@@ -59,5 +59,22 @@ describe('switchLocale', () => {
 
   it('é idempotente para o mesmo idioma', () => {
     expect(switchLocale('/projeto/coffeebean', 'pt')).toBe('/projeto/coffeebean');
+  });
+});
+
+describe('pageUrls', () => {
+  const site = new URL('https://exemplo.test');
+
+  it('dá a mesma página nos dois idiomas, em URL absoluta com barra final', () => {
+    const project = {
+      pt: 'https://exemplo.test/projeto/ritmo/',
+      en: 'https://exemplo.test/en/project/ritmo/',
+    };
+    expect(pageUrls('/projeto/ritmo', site)).toEqual(project);
+    expect(pageUrls('/en/project/ritmo/', site)).toEqual(project);
+  });
+
+  it('não dobra a barra da home', () => {
+    expect(pageUrls('/', site)).toEqual({ pt: 'https://exemplo.test/', en: 'https://exemplo.test/en/' });
   });
 });
