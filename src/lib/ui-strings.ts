@@ -403,7 +403,7 @@ export const UI: Record<Locale, UiStrings> = {
       {
         value: 'h = 1',
         label: 'Google Scholar',
-        detail: 'Citações indexadas no perfil acadêmico (ID 5jCt_wYAAAAJ).',
+        detail: 'Índice h no Google Scholar (ID 5jCt_wYAAAAJ).',
       },
     ],
     experienceHeading: 'Experiência Profissional',
@@ -1077,7 +1077,7 @@ export const UI: Record<Locale, UiStrings> = {
       {
         value: 'h = 1',
         label: 'Google Scholar',
-        detail: 'Indexed citations on Google Scholar (ID 5jCt_wYAAAAJ).',
+        detail: 'h-index on Google Scholar (ID 5jCt_wYAAAAJ).',
       },
     ],
     experienceHeading: 'Professional Experience',
