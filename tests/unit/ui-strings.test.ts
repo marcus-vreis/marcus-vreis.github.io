@@ -79,6 +79,14 @@ describe('UI strings & schematics parity', () => {
     }
   });
 
+  it('a ficha do CoffeeBean não promete os pesos, que o repositório não tem', () => {
+    // O repositório público traz cadernos, gráficos e o artigo: nenhum .pth/.pt, nenhuma release.
+    for (const locale of ['pt', 'en'] as const) {
+      const mdx = readFileSync(join(process.cwd(), `src/content/projects/${locale}/coffeebean.mdx`), 'utf-8');
+      expect(mdx, locale).not.toMatch(/\bpesos\b|\bweights\b|checkpoints?/i);
+    }
+  });
+
   it('nenhum texto traz marcação que o site mostraria crua', () => {
     // InlineText só converte links: crase apareceria literal na página.
     const strings = (value: unknown): string[] =>
