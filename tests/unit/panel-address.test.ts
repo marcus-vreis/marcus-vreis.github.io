@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  arrivedState,
   isPanelState,
   leaveBy,
   panelSlugOf,
@@ -49,6 +50,18 @@ describe('como sair do endereço do projeto ao fechar', () => {
     expect(leaveBy(null)).toBe('push');
     expect(leaveBy({ pushed: true })).toBe('push');
     expect(leaveBy({ sceneDetail: 'visionforge' })).toBe('push');
+  });
+});
+
+describe('página que chega com o painel aberto', () => {
+  it('recarregada depois de um clique, guarda que a entrada anterior é a home', () => {
+    expect(arrivedState(panelState('airwatch', true), 'airwatch')).toEqual(panelState('airwatch', true));
+  });
+
+  it('pelo endereço direto, ou com o estado de outro painel, não há home antes', () => {
+    expect(arrivedState(null, 'airwatch')).toEqual(panelState('airwatch'));
+    expect(arrivedState(panelState('airwatch'), 'airwatch')).toEqual(panelState('airwatch'));
+    expect(arrivedState(panelState('imagelab', true), 'airwatch')).toEqual(panelState('airwatch'));
   });
 });
 

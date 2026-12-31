@@ -4,8 +4,16 @@
  * volta, foco, e o FLIP a partir da linha. Carregado só pela `Home`; a parte
  * pura (estado do histórico, geometria) mora em `address.ts` e `flip.ts`.
  */
-import { isPanelState, leaveBy, panelSlugOf, panelState, returnLinkSelectors } from './address';
+import {
+  arrivedState,
+  isPanelState,
+  leaveBy,
+  panelSlugOf,
+  panelState,
+  returnLinkSelectors,
+} from './address';
 import { flipFrom } from './flip';
+import { syncTitle } from './title';
 
 const EASE = 'cubic-bezier(0.2, 0.7, 0.1, 1)';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -108,7 +116,10 @@ function setup(dialog: HTMLDialogElement): Panel {
       }
       return;
     }
-    if (isPanelState(state, slug)) history.pushState(null, '', home);
+    if (isPanelState(state, slug)) {
+      history.pushState(null, '', home);
+      syncTitle();
+    }
     void close();
   };
 
@@ -156,7 +167,7 @@ function panelFor(slug: string): Panel | undefined {
 const arrived = document.querySelector<HTMLDialogElement>('dialog[data-project-panel][open]');
 if (arrived) {
   const slug = arrived.dataset.projectPanel ?? '';
-  history.replaceState(panelState(slug), '', location.href);
+  history.replaceState(arrivedState(history.state, slug), '', location.href);
   arrived.close();
   panelFor(slug)?.open();
 }
@@ -170,6 +181,7 @@ for (const row of document.querySelectorAll<HTMLAnchorElement>('#projetos a[data
     if (!panel) return;
     event.preventDefault();
     history.pushState(panelState(slug, true), '', row.href);
+    syncTitle();
     panel.open(row);
   });
 }
@@ -178,7 +190,8 @@ addEventListener('popstate', () => {
   goingBack = false;
   const slug = panelSlugOf(history.state);
   for (const [other, panel] of panels) if (other !== slug) void panel.close();
-  if (!slug) return;
-  const panel = panelFor(slug);
+  // O painel sai do <template> antes: é nele que está o título.
+  const panel = slug ? panelFor(slug) : undefined;
+  syncTitle();
   panel?.open(panel.target());
 });
