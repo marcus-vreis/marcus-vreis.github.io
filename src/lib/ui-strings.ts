@@ -1010,11 +1010,11 @@ export const UI: Record<Locale, UiStrings> = {
     repoLabel: 'GitHub Repository',
     backLabel: 'Back to home',
     lastCommitLabel: 'last commit',
-    aboutHeading: 'Academic & Professional Curriculum',
-    aboutHeadingHighlight: 'Curriculum',
+    aboutHeading: 'Academic & Professional CV',
+    aboutHeadingHighlight: 'CV',
     aboutSubtitle:
-      'Compiled from the [CNPq Lattes CV (ID 8185221944541336)](http://lattes.cnpq.br/8185221944541336), the FAPESP Curricular Summary, and academic records at [UFSCar](https://www.ppgcc.dc.ufscar.br/) and [UFV](https://www.crp.ufv.br/).',
-    lattesSummaryHeading: 'Curricular Summary (Lattes CV)',
+      'Compiled from the [CNPq Lattes CV (ID 8185221944541336)](http://lattes.cnpq.br/8185221944541336), the FAPESP CV summary, and academic records at [UFSCar](https://www.ppgcc.dc.ufscar.br/) and [UFV](https://www.crp.ufv.br/).',
+    lattesSummaryHeading: 'CV Summary (Lattes)',
     lattesSummaryQuote:
       'Machine Learning Engineer and Computer Vision researcher with experience in applied AI research and Deep Learning model development. Works with CNNs, object detection and image processing, with a track record of training and deploying models within MLOps pipelines and scalable systems.',
     aboutBody: [
@@ -1028,7 +1028,7 @@ export const UI: Record<Locale, UiStrings> = {
         label: 'Bibliographic citation names',
         value: 'REIS, M. V. D.; REIS, MARCUS VINICIUS DINIZ DOS; dos Reis, Marcus V. Diniz; REIS, Marcus Vinicius Diniz dos',
       },
-      { label: 'Birth date & Nationality', value: '08/03/2004 · Brazilian' },
+      { label: 'Birth date & Nationality', value: '8 Mar 2004 · Brazilian' },
       { label: 'Location', value: 'São Carlos, SP · Rio Paranaíba / Viçosa, MG — Brazil' },
       { label: 'Industry role', value: 'Pix Force Tecnologia Ltda. · Computer Vision Engineer (Full-time, 40h/wk)' },
       {
@@ -1047,7 +1047,7 @@ export const UI: Record<Locale, UiStrings> = {
         href: 'https://orcid.org/0009-0002-1464-431X',
       },
     ],
-    indicatorsHeading: 'Production Indicators',
+    indicatorsHeading: 'Research Output',
     indicators: [
       {
         value: '3+ yrs',
@@ -1072,7 +1072,7 @@ export const UI: Record<Locale, UiStrings> = {
       {
         value: '5',
         label: 'Awards & Fellowships',
-        detail: 'Best Paper WSIS, 1st Place WVC Hackathon, FAPESP Fellowship, Best Poster, and Marathon.',
+        detail: 'Best Paper WSIS, 1st Place WVC Hackathon, FAPESP Fellowship, Best Poster, and Programming Contest.',
       },
       {
         value: 'h = 1',
@@ -1188,7 +1188,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       {
         year: '2023',
-        title: '2nd Place — Programming Marathon',
+        title: '2nd Place — Programming Contest',
         venue: 'Federal University of Viçosa (UFV)',
       },
     ],
@@ -1298,12 +1298,12 @@ export const UI: Record<Locale, UiStrings> = {
       {
         language: 'Portuguese',
         level: 'Native',
-        detail: 'Listens well · Speaks well · Reads well · Writes well',
+        detail: 'Understands well · Speaks well · Reads well · Writes well',
       },
       {
         language: 'English',
         level: 'Scientific Reading & Writing',
-        detail: 'Listens well · Reads well · Writes well · Intermediate spoken',
+        detail: 'Understands well · Reads well · Writes well · Intermediate spoken',
       },
     ],
     contactHeading: 'Academic Profiles & Contact',
@@ -1347,7 +1347,7 @@ export const UI: Record<Locale, UiStrings> = {
     heroRolePrimary: 'Computer Vision Engineer · Pix Force',
     heroRoleSecondary: 'M.Sc. Student in Computer Science · UFSCar',
     heroDegreeLine: 'B.Sc. in Information Systems · UFV',
-    birthAndNationality: '08/03/2004 · Brazil',
+    birthAndNationality: '8 Mar 2004 · Brazil',
     locationLabel: 'São Carlos, SP · MG, Brazil',
     portraitAlt: 'Repository telemetry and architectural notes panel',
     authorPhotoAlt: 'Portrait of Marcus Vinicius Diniz dos Reis',
