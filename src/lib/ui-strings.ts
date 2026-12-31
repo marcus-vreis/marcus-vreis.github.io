@@ -1471,10 +1471,10 @@ export const UI: Record<Locale, UiStrings> = {
       'custody-watch': {
         body: [
           'custody-watch follows luggage custody in video, without facial recognition. The ablation switches off one principle at a time, only inside the benchmark.',
-          'Without noise, switching off any of the three changes the verdict of at least one scenario. Under forte noise, sem_p1 scores like the full system: there the data neither support nor refute P1.',
+          'Without noise, switching off any of the three changes the verdict of at least one scenario. Under heavy noise, sem_p1 scores like the full system: there the data neither support nor refute P1.',
         ],
         caption:
-          'Hit rate of the full system and of the variant with one principle switched off, on that principle\'s scenarios ({p1}, {p2} and {p3} scenarios), at {fps} fps, without noise and with leve, moderado and forte noise. The drop is the system rate minus the variant rate: with noise, mean over {seeds} paired seeds with a 95% CI (Student t); without noise, a single run with no interval. Synthetic positions, no detector.',
+          'Hit rate of the full system and of the variant with one principle switched off, on that principle\'s scenarios ({p1}, {p2} and {p3} scenarios), at {fps} fps, without noise and with light, moderate and heavy noise. The drop is the system rate minus the variant rate: with noise, mean over {seeds} paired seeds with a 95% CI (Student t); without noise, a single run with no interval. Synthetic positions, no detector.',
         code: 'FIG. 02-A // HIT RATE WITH EACH PRINCIPLE SWITCHED OFF, {fps} FPS',
         setup: 'synthetic mode · {scenarios} scenarios, {bucketed} of them in P1–P3 · {seeds} seeds',
         principles: {
@@ -1486,7 +1486,7 @@ export const UI: Record<Locale, UiStrings> = {
         bucketLabel: '{n} scenarios',
         xLabel: "hit rate on the principle's scenarios",
         noiseLabel: 'noise',
-        noise: { sem_ruido: 'none', leve: 'leve', moderado: 'moderado', forte: 'forte' },
+        noise: { sem_ruido: 'none', leve: 'light', moderado: 'moderate', forte: 'heavy' },
         dropLabel: 'drop · 95% CI',
         noCi: 'no CI (1 run)',
         legendVariant: 'principle off',
