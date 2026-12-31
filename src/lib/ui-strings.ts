@@ -388,7 +388,7 @@ export const UI: Record<Locale, UiStrings> = {
       {
         value: '3',
         label: 'Artigos em Anais',
-        detail: 'Artigos completos publicados no WSIS 2024 e no XV WSIS 2025 (SBC).',
+        detail: 'Artigos completos publicados no WSIS 2024 e no XVI WSIS 2025 (SBC).',
       },
       {
         value: '7',
@@ -494,7 +494,7 @@ export const UI: Record<Locale, UiStrings> = {
       {
         year: '2025',
         title: 'Prêmio de Melhor Artigo',
-        venue: 'XV Workshop de Sistemas de Informação (WSIS), UFV / SBC',
+        venue: 'XVI Workshop de Sistemas de Informação (WSIS), UFV / SBC',
         href: 'https://doi.org/10.5753/wsis.2025.15733',
       },
       {
@@ -523,14 +523,14 @@ export const UI: Record<Locale, UiStrings> = {
       {
         year: '2025',
         kind: 'Oficina · Artigo Premiado',
-        event: 'XV Workshop de Sistemas de Informação (WSIS 2025)',
+        event: 'XVI Workshop de Sistemas de Informação (WSIS 2025)',
         work: 'Unsupervised Specialization of Visual Subclasses Using K-Means in YOLO-Based Detection Pipelines',
         href: 'https://doi.org/10.5753/wsis.2025.15733',
       },
       {
         year: '2025',
         kind: 'Oficina · Artigo Completo',
-        event: 'XV Workshop de Sistemas de Informação (WSIS 2025)',
+        event: 'XVI Workshop de Sistemas de Informação (WSIS 2025)',
         work: 'Automated Correction of Multiple Choice Tests Using Computer Vision',
         href: 'https://doi.org/10.5753/wsis.2025.15732',
       },
@@ -912,7 +912,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       {
         year: '2025',
-        venue: 'Anais do XV Workshop de Sistemas de Informação (WSIS 2025, SBC, pp. 11–19)',
+        venue: 'Anais do XVI Workshop de Sistemas de Informação (WSIS 2025, SBC, pp. 11–19)',
         badge: 'Prêmio de Melhor Artigo',
         title:
           'Unsupervised Specialization of Visual Subclasses Using K-Means in YOLO-Based Detection Pipelines',
@@ -923,7 +923,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       {
         year: '2025',
-        venue: 'Anais do XV Workshop de Sistemas de Informação (WSIS 2025, SBC, pp. 1–10)',
+        venue: 'Anais do XVI Workshop de Sistemas de Informação (WSIS 2025, SBC, pp. 1–10)',
         badge: 'Artigo Completo',
         title: 'Automated Correction of Multiple Choice Tests Using Computer Vision',
         authors: 'MOREIRA, Pedro Henrique Campos; FERREIRA, Bianca Panacho; REIS, Marcus Vinicius Diniz dos',
@@ -933,7 +933,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       {
         year: '2024',
-        venue: 'Anais do XIV Workshop de Sistemas de Informação (WSIS 2024, SBC, pp. 33–38)',
+        venue: 'Anais do XV Workshop de Sistemas de Informação (WSIS 2024, SBC, pp. 33–38)',
         badge: 'Artigo Completo · 1º Autor',
         title:
           'Quality Assessment of Coffee Beans Using Convolutional Neural Networks with Wavelet and CLAHE Techniques',
@@ -1062,7 +1062,7 @@ export const UI: Record<Locale, UiStrings> = {
       {
         value: '3',
         label: 'Conference Papers',
-        detail: 'Full papers published in WSIS 2024 and XV WSIS 2025 (SBC).',
+        detail: 'Full papers published in WSIS 2024 and XVI WSIS 2025 (SBC).',
       },
       {
         value: '7',
@@ -1168,7 +1168,7 @@ export const UI: Record<Locale, UiStrings> = {
       {
         year: '2025',
         title: 'Best Paper Award',
-        venue: 'XV Information Systems Workshop (WSIS), UFV / SBC',
+        venue: 'XVI Information Systems Workshop (WSIS), UFV / SBC',
         href: 'https://doi.org/10.5753/wsis.2025.15733',
       },
       {
@@ -1197,14 +1197,14 @@ export const UI: Record<Locale, UiStrings> = {
       {
         year: '2025',
         kind: 'Workshop · Award-Winning Paper',
-        event: 'XV Information Systems Workshop (WSIS 2025)',
+        event: 'XVI Information Systems Workshop (WSIS 2025)',
         work: 'Unsupervised Specialization of Visual Subclasses Using K-Means in YOLO-Based Detection Pipelines',
         href: 'https://doi.org/10.5753/wsis.2025.15733',
       },
       {
         year: '2025',
         kind: 'Workshop · Full Paper Presentation',
-        event: 'XV Information Systems Workshop (WSIS 2025)',
+        event: 'XVI Information Systems Workshop (WSIS 2025)',
         work: 'Automated Correction of Multiple Choice Tests Using Computer Vision',
         href: 'https://doi.org/10.5753/wsis.2025.15732',
       },
@@ -1589,7 +1589,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       {
         year: '2025',
-        venue: 'Proceedings of the XV Information Systems Workshop (WSIS 2025, SBC, pp. 11–19)',
+        venue: 'Proceedings of the XVI Information Systems Workshop (WSIS 2025, SBC, pp. 11–19)',
         badge: 'Best Paper Award',
         title:
           'Unsupervised Specialization of Visual Subclasses Using K-Means in YOLO-Based Detection Pipelines',
@@ -1600,7 +1600,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       {
         year: '2025',
-        venue: 'Proceedings of the XV Information Systems Workshop (WSIS 2025, SBC, pp. 1–10)',
+        venue: 'Proceedings of the XVI Information Systems Workshop (WSIS 2025, SBC, pp. 1–10)',
         badge: 'Full Paper',
         title: 'Automated Correction of Multiple Choice Tests Using Computer Vision',
         authors: 'MOREIRA, Pedro Henrique Campos; FERREIRA, Bianca Panacho; REIS, Marcus Vinicius Diniz dos',
@@ -1610,7 +1610,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       {
         year: '2024',
-        venue: 'Proceedings of the XIV Information Systems Workshop (WSIS 2024, SBC, pp. 33–38)',
+        venue: 'Proceedings of the XV Information Systems Workshop (WSIS 2024, SBC, pp. 33–38)',
         badge: 'Full Paper · 1st Author',
         title:
           'Quality Assessment of Coffee Beans Using Convolutional Neural Networks with Wavelet and CLAHE Techniques',
