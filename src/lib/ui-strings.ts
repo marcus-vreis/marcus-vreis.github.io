@@ -721,7 +721,7 @@ export const UI: Record<Locale, UiStrings> = {
         title: 'Réplicas multi-seed e validação de protocolo',
         formula: 'μ ± CI₉₅(t, K=5 seeds) + bootstrap · run.json',
         summary:
-          'No [VisionForge](/projeto/visionforge), cada treino registra ambiente e hiperparâmetros em `run.json` e compara modelos com intervalos de confiança multi-seed. No [custody-watch](/projeto/custody-watch), o script `evaluate.py` interrompe o cálculo de `P_miss` a 25 s no CAVIAR porque o maior abandono anotado dura 13,3 s.',
+          'No [VisionForge](/projeto/visionforge), cada treino registra ambiente e hiperparâmetros em run.json e compara modelos com intervalos de confiança multi-seed. No [custody-watch](/projeto/custody-watch), o script evaluate.py interrompe o cálculo de P_miss a 25 s no CAVIAR porque o maior abandono anotado dura 13,3 s.',
         projectLinks: [
           { label: 'VisionForge', href: '/projeto/visionforge' },
           { label: 'custody-watch', href: '/projeto/custody-watch' },
@@ -1395,7 +1395,7 @@ export const UI: Record<Locale, UiStrings> = {
         title: 'Multi-seed replicates and protocol verification',
         formula: 'μ ± CI₉₅(t, K=5 seeds) + bootstrap · run.json',
         summary:
-          'In [VisionForge](/en/project/visionforge), each training run writes environment versions and hyperparameters to `run.json` and compares models across multi-seed replicates. In [custody-watch](/en/project/custody-watch), `evaluate.py` aborts `P_miss` at 25 s on CAVIAR because the longest annotated abandonment lasts 13.3 s.',
+          'In [VisionForge](/en/project/visionforge), each training run writes environment versions and hyperparameters to run.json and compares models across multi-seed replicates. In [custody-watch](/en/project/custody-watch), evaluate.py refuses to compute P_miss for the 25 s threshold on CAVIAR because the longest annotated abandonment lasts 13.3 s.',
         projectLinks: [
           { label: 'VisionForge', href: '/en/project/visionforge' },
           { label: 'custody-watch', href: '/en/project/custody-watch' },
