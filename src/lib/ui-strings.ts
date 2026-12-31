@@ -867,7 +867,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       plotter: {
         code: 'FIG. 07 // ESPAÇO DE DESCRITORES DE FORMA MPEG7',
-        formula: 'Silhueta → Descritores(scikit-image) → Projeção → k-NN (k=3) vs. SVM',
+        formula: 'Silhueta → Descritores(scikit-image) → Normalização → k-NN (k=3) vs. SVM',
         stages: ['Silhueta MPEG7', 'Descritores Geométricos', 'Fronteira k-NN / SVM'],
         invariant:
           'Extração de descritores morfológicos de contorno e região para comparar fronteiras por vizinhança (k-NN) e margem máxima (SVM).',
@@ -1544,7 +1544,7 @@ export const UI: Record<Locale, UiStrings> = {
       },
       plotter: {
         code: 'FIG. 07 // MPEG7 SHAPE DESCRIPTOR SPACE',
-        formula: 'Silhouette → Descriptors(scikit-image) → Projection → k-NN (k=3) vs. SVM',
+        formula: 'Silhouette → Descriptors(scikit-image) → Normalization → k-NN (k=3) vs. SVM',
         stages: ['MPEG7 Silhouette', 'Geometric Descriptors', 'k-NN / SVM Boundary'],
         invariant:
           'Extracts morphological contour and region descriptors to compare neighbourhood boundaries (k-NN) against maximum-margin (SVM).',
